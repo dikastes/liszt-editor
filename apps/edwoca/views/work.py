@@ -1,6 +1,6 @@
 from .base import *
 from ..models.work import *
-from ..forms.work import WorkForm, WorkTitleForm, WorkTitleFormSet, WorkCreateForm, WorkIdentificationForm, RelatedWorkForm, WorkContributorForm, WorkBibForm, WorkHeadCommentForm
+from ..forms.work import WorkForm, WorkTitleForm, WorkTitleFormSet, WorkCreateForm, WorkRelationsForm, RelatedWorkForm, WorkContributorForm, WorkBibForm, WorkHeadCommentForm
 from ..forms.dedication import WorkPersonDedicationForm, WorkCorporationDedicationForm
 from dmad_on_django.models import Work as DmadWork, Person, Place, Corporation, SubjectTerm, Status
 from edwoca.forms import EdwocaSearchForm
@@ -17,6 +17,11 @@ from django.views.generic.detail import DetailView
 
 class WorkDetailView(EntityMixin, DetailView):
     model = Work
+
+
+class WorkUpdateView(EntityMixin, UpdateView):
+    model = Work
+    form = WorkForm
 
 
 class WorkListView(EdwocaListView):
@@ -156,10 +161,55 @@ class WorkTitleUpdateView(EntityMixin, TitleUpdateView):
         return context
 
 
-class WorkRelationsUpdateView(EntityMixin, RelationsUpdateView):
-    template_name = 'edwoca/work_relations.html'
-    model = Work
-    form_class = RelatedWorkForm
+def work_relations(request, pk):
+    path = 'edwoca/work_relations.html'
+    delete_expression_string = 'delete-expression'
+    add_expression_string = 'add-expression'
+    remove_from_collection_string = 'remove-from-collection'
+    work = get_object_or_404(Work, pk=pk)
+
+    context = {
+        'object': work,
+        'delete_expression_string': delete_expression_string,
+        'add_expression_string': add_expression_string,
+        'remove_from_collection_string': remove_from_collection_string,
+        'entity_type': 'work'
+    }
+
+    if request.method == 'POST':
+        form = WorkRelationsForm(request.POST, instance = work)
+
+        if delete_expression_string in request.POST:
+            pk = request.POST.get(delete_expression_string, '')
+            expression = get_object_or_404(Expression, pk = pk)
+            expression.delete()
+
+        if add_expression_string in request.POST:
+            Expression.objects.create(
+                work = work
+            )
+
+        if remove_from_collection_string in request.POST:
+            work.parent_work = None
+
+        if form.is_valid():
+            form.save()
+        else:
+            context.update({
+                'form': form
+            })
+            return render(request, path, context)
+
+        return redirect('edwoca:work_relations', pk = work.pk)
+
+    else:
+        form = WorkRelationsForm(instance = work)
+
+        context.update({
+            'form': form
+        })
+
+        return render(request, path, context)
 
 
 class RelatedWorkAddView(RelatedEntityAddView):
@@ -274,13 +324,7 @@ class WorkBibliographyUpdateView(EntityMixin, UpdateView):
 class WorkCommentUpdateView(SimpleFormView):
     model = Work
     property = 'comment'
-
-
-class WorkHeadCommentUpdateView(SimpleFormView):
-    model = Work
-    property = 'private_head_comment'
-
-
+    template_name = 'edwoca/work_comment.html'
 
 
 class WorkBibAddView(FormView):

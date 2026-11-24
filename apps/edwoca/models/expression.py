@@ -6,14 +6,21 @@ from django.utils.translation import gettext_lazy as _
 from dmad_on_django.models import Status
 from liszt_util.models import Sortable
 from dmrism.models import BaseContributor, BaseBib, RelatedEntity, BasePersonDedication, BaseCorporationDedication
+from dmrism.models.base import TrackedModel
 
-class Expression(Sortable,WeBaseClass):
+class Expression(Sortable, WeBaseClass, TrackedModel):
     work_catalog_number = models.CharField(
             max_length=20,
             unique=True,
             null=True,
             blank=True,
             verbose_name=_('work catalog number')
+        )
+    opus_number = models.TextField(
+            max_length = 10,
+            null = True,
+            blank = True,
+            verbose_name = _('opus number')
         )
     incipit_music = models.TextField(
         verbose_name=_('incipit music')
@@ -53,8 +60,33 @@ class Expression(Sortable,WeBaseClass):
             'Manifestation',
             related_name = 'expressions'
         )
+    private_relations_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('private relations comment')
+        )
+    private_head_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('private head comment')
+        )
+    private_title_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('private title comment')
+        )
+    private_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('private comment')
+        )
+    public_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('public comment')
+        )
 
-    _group_field_name = 'work'
+    _group_field_names = ['work']
 
     def __str__(self):
         #return ' | '.join(str(index_number) for index_number in self.index_numbers.all()) or 'ohne WV-Nr.'
@@ -129,7 +161,7 @@ class Metronom(models.Model):
         HALF = '1/2', _('1/2')
         DOTTED_HALF = '1/2.', _('1/2.')
 
-    expression = models.ForeignKey(
+    movement = models.OneToOneField(
             'Expression',
             on_delete=models.CASCADE,
             null=True,
@@ -164,6 +196,21 @@ class Movement(models.Model):
             blank=True,
             verbose_name=_('title')
         )
+    language = models.CharField(
+            max_length = 15,
+            choices = Language,
+            default = None,
+            null = True,
+            verbose_name = _('language')
+        )
+    textual_incipit = models.TextField(
+            null = True,
+            blank = True
+        )
+    musical_incipit = models.TextField(
+            null = True,
+            blank = True
+        )
     tempo = models.CharField(
             max_length=10,
             unique=True,
@@ -177,6 +224,11 @@ class Movement(models.Model):
             null=True,
             blank=True,
             verbose_name=_('meter')
+        )
+    extent = models.CharField(
+            max_length = 20,
+            blank = True,
+            null = True
         )
 
 

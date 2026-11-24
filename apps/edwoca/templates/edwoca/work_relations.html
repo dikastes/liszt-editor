@@ -1,86 +1,108 @@
 {% extends 'edwoca/base.html' %}
+{% load i18n %}
 
 {% block content %}
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-    <div class="prose">
-        <h2> Bezugswerke </h2>
+<form id="form" method="post" class="hidden">
+    {% csrf_token %}
+    <input type="submit" id="submit-form" />
+</form>
 
-        <h3> verknüpfte Werke </h3>
-        <ul>
-        {% for work_relation in object.source_work_of.all %}
-            <li>
-                <div class="flex">
-                    <a href="{% url 'edwoca:work_relations' work_relation.target_work.id %}" class="flex-1">
-                        {{ work_relation.target_work }} ({{ work_relation.label }})
-                    </a>
-                    <form method="post" action="{% url 'edwoca:related_work_remove' work_relation.id %}" class="flex-0">
-                        {% csrf_token %}
-                        <input type="submit" class="btn btn-small" value="entfernen">
-                    </form>
-                </div>
-            </li>
-        {% empty %}
-            <li> <em> keine Werke verknüpft </em> </li>
-        {% endfor %}
-        </ul>
+<h2 class="my-5">
+    {% translate 'expressions' %}
+</h2>
 
-        <h3> eingehende Verknüpfungen </h3>
-        <ul>
-        {% for work_relation in object.target_work_of.all %}
-            <li>
-                <a href="{% url 'edwoca:work_relations' work_relation.source_work.id %}" class="flex-1">
-                    {{ work_relation.source_work }} ({{ work_relation.label }})
-                </a>
-            </li>
-        {% empty %}
-            <li> <em> keine eingehenden Verknüpfungen </em> </li>
-        {% endfor %}
-        </ul>
+{% for expression in object.expressions.all %}
+    <div class="flex">
+        <div class="flex-1">
+            <a href="{% url 'edwoca:expression_relations' expression.id %}">
+                {{ expression }}
+            </a>
+        </div>
+        <div class="flex-0">
+            <button form="form" class="btn btn-primary btn-outline" name="{{ delete_expression_string }}" value="{{ expression.pk }}">
+                {% translate 'remove' %}
+            </button>
+        </div>
+    </div>
+{% endfor %}
 
-        <h3> neues Werk verknüpfen </h3>
-
-        {% if show_search_form == True %}
-
-        <form action="{% url 'edwoca:work_relations' object.id %}" method="get">
-            {{ searchform.q }}
-            <input type="hidden" name="target_model" value="work" />
-            <input type="submit" id="submit-form" class="btn" />
-        </form>
-        
-        <ul>
-        {% if query %}
-            {% for found_work in found_works %}
-                <li>
-                    <a href="{% url 'edwoca:related_work_add' object.id found_work.object.id %}">
-                        {{ found_work.object }}
-                    </a>
-                </li>
-            {% empty %}
-                <li> <em> keine Suchergebnisse </em> </li>
-            {% endfor %}
-        {% else %}
-            <li> <em> bitte Suchbegriff eingeben </em> </li>
-        {% endif %}
-        </ul>
-
-        {% else %}
-
-        <form method="post">
-            {% csrf_token %}
-            {{ object }} mit {{ target_work }} verknüpfen als:
-            {{ form }}
-            <input type="submit" id="submit-form" class="btn" />
-        </form>
-
-        {% endif %}
-
-        {% comment %}
-        <a href="{% url 'edwoca:work_create' %}" class="btn btn-primary"> neues Werk anlegen </a>
-        {% endcomment %}
+<div class="flex">
+    <div class="flex-1"></div>
+    <div class="flex-0">
+        <button form="form" class="btn btn-outline" name="{{ add_expression_string }}">
+            {% translate 'add expression' %}
+        </button>
     </div>
 </div>
 
+<h2 class="my-5">
+    {% translate 'parent relations' %}
+</h2>
+
+{% if object.parent_work %}
+    {% translate 'this object is part of' %}
+    <a href="{% url 'work_relations' object.parent_work %}">
+        {{ object.parent_work }}
+    </a>
+    <div class="flex">
+        <div class="flex-1"></div>
+        <div class="flex-0">
+            <button form="form" class="btn btn-primary btn-ouline" name="{{ remove_from_collection_string }}">
+                {% translate 'remove from collection' %}
+            </button>
+        </div>
+    </div>
+{% else %}
+{# use htmx stuff here #}
+    <form>
+        <label class="form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'collection' %}
+                </span>
+            </div>
+            <div class="flex">
+                <div class="flex-1">
+                    {{ collection_search_form.q }}
+                </div>
+                <input type="submit" value="{% translate 'search' %}" class="btn btn-outline border-l-0">
+            </div>
+        </label>
+    </form>
+{% endif %}
+
+<h2>
+    {% translate 'sibling relations' %}
+</h2>
+
+🚧 <p class="note"> under construction </p> 🚧
+
+{% if object.child_works.count %}
+    <h2>
+        {% translate 'child relations' %}
+    </h2>
+
+    {% for child in object.child_works %}
+        <div class="flex">
+            <div class="flex-1">
+                {{ child }}
+            </div>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<h2 class="my-5">
+    {% translate 'relations comment' %}
+</h2>
+
+<form method="post" id="form">
+    {% csrf_token %}
+    {{ form.as_daisy }}
+    <input type="submit" id="submit-form" class="hidden">
+</form>
+
+{# what's this? #}
 {# HIER WIRD DER EXPRESSIONEN-BLOCK DURCH DEN HTMX-CONTAINER ERSETZT #}
 <div id="expression-list-container">
     {% include 'edwoca/partials/work/expression_list.html' %}

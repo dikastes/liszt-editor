@@ -3,38 +3,51 @@ from ..models.work import *
 from dominate.tags import div, label, span
 from dominate.util import raw
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from liszt_util.forms.forms import GenericAsDaisyMixin
 from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea
 from django.forms.models import inlineformset_factory, formset_factory
 from django.utils.safestring import mark_safe
 
 
-class WorkForm(ModelForm):
-    class Meta:
-        model = Work
-        fields = []
+class WorkRelationsForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
 
-class WorkIdentificationForm(ModelForm):
     class Meta:
         model = Work
-        fields = ['work_catalog_number', 'gnd_id']
+        fields = ['private_relations_comment']
         widgets = {
-                'work_catalog_number': TextInput( attrs = {
-                        'class': 'grow'
-                    }),
-                'gnd_id': TextInput( attrs = {
-                        'class': 'grow'
-                    })
-            }
+            'private_relations_comment':  Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            })
+        }
 
-    def as_daisy(self):
-        form = div()
-        for field in self.visible_fields():
-            field_label = label(field.label, _for=field.id_for_label, cls='input input-bordered flex items-center gap-2 my-5')
-            field_label.add(raw(str(field)))
-            form.add(field_label)
 
-        return mark_safe(str(form))
+class WorkForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = Work
+        fields = [
+            'work_catalog_number',
+            'gnd_id',
+            'private_head_comment'
+        ]
+        widgets = {
+            'work_catalog_number': TextInput( attrs = {
+                    'class': SimpleFormMixin.text_input_classes,
+                    'form': 'form'
+                }),
+            'gnd_id': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_input_classes,
+                    'form': 'form'
+                }),
+            'private_head_comment': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_input_classes,
+                    'form': 'form'
+                }),
+        }
 
 
 class WorkTitleForm(TitleForm):
@@ -55,11 +68,46 @@ class WorkHistoryForm(ModelForm, SimpleFormMixin):
             }
 
 
-class WorkCommentForm(CommentForm):
+class WorkCommentForm(BaseTrackedModelForm, CommentForm):
     class Meta:
         model = Work
-        fields = CommentForm.Meta.fields
-        widgets = CommentForm.Meta.widgets
+        fields = CommentForm.Meta.fields + BaseTrackedModelForm.Meta.fields
+        widgets = dict(
+                CommentForm.Meta.widgets,
+                **BaseTrackedModelForm.Meta.widgets
+            )
+
+    first_save = forms.DateTimeField(
+            label=_('first save') + '*',
+            required = False,
+            disabled = True,
+            widget = SelectDateWidget( attrs = { 'class': SimpleFormMixin.select_classes + ' disabled:!bg-white disabled:!border-black disabled:!text-black' })
+        )
+    last_save = forms.DateTimeField(
+            label=_('last save'),
+            required = False,
+            disabled = True,
+            widget = SelectDateWidget( attrs = { 'class': SimpleFormMixin.select_classes + ' disabled:!bg-white disabled:!border-black disabled:!text-black'})
+        )
+
+    def as_daisy(self):
+        form = div()
+
+        private_comment_field = self['private_comment']
+        public_comment_field = self['public_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(private_comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(private_comment_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(public_comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(public_comment_field))
+            self.get_editing_history_div()
+
+        return mark_safe(str(form))
 
 
 class WorkHeadCommentForm(ModelForm, SimpleFormMixin):
