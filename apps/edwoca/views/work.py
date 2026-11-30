@@ -1,6 +1,6 @@
 from .base import *
 from ..models.work import *
-from ..forms.work import WorkForm, WorkTitleForm, WorkTitleFormSet, WorkCreateForm, WorkIdentificationForm, RelatedWorkForm, WorkContributorForm, WorkBibForm, WorkHeadCommentForm
+from ..forms.work import WorkForm, WorkTitleForm, WorkCreateForm, WorkRelationsForm, RelatedWorkForm, WorkContributorForm, WorkBibForm, WorkHeadCommentForm
 from ..forms.dedication import WorkPersonDedicationForm, WorkCorporationDedicationForm
 from dmad_on_django.models import Work as DmadWork, Person, Place, Corporation, SubjectTerm, Status
 from edwoca.forms import EdwocaSearchForm
@@ -17,6 +17,11 @@ from django.views.generic.detail import DetailView
 
 class WorkDetailView(EntityMixin, DetailView):
     model = Work
+
+
+class WorkUpdateView(EntityMixin, UpdateView):
+    model = Work
+    form = WorkForm
 
 
 class WorkListView(EdwocaListView):
@@ -68,7 +73,7 @@ class WorkDeleteView(EntityMixin, DeleteView):
 
 class WorkTitleUpdateView(EntityMixin, TitleUpdateView):
     model = Work
-    form_class = WorkTitleFormSet
+    #form_class = WorkTitleFormSet
     formset_property = 'titles'
     template_name = 'edwoca/work_title.html'
 
@@ -156,10 +161,115 @@ class WorkTitleUpdateView(EntityMixin, TitleUpdateView):
         return context
 
 
-class WorkRelationsUpdateView(EntityMixin, RelationsUpdateView):
-    template_name = 'edwoca/work_relations.html'
-    model = Work
-    form_class = RelatedWorkForm
+def work_title(request, pk):
+    work = get_object_or_404(Work, pk = pk)
+    template = 'edwoca/work_title.html'
+    add_alternative_title_string = 'add-alternative-title'
+    delete_alternative_title_string = 'delete-alternative-title'
+
+    context = {
+        'object': work,
+        'entity_type': 'work'
+    }
+
+    def get_alternative_title_form_prefix(title):
+        return f'alternative-title-{title.pk}'
+
+    if request.method == 'POST':
+        title_form = WorkTitleForm(request.POST, instance = work)
+
+        if add_alternative_title_string in request.POST:
+            AlternativeWorkTitle.objects.create(work = work)
+
+        if delete_alternative_title_string in request.POST:
+            alternative_title_id = request.POST.get(delete_alternative_title_string)
+            alternative_title = get_object_or_404(AlternativeWorkTitle, pk = alternative_title_id)
+            alternative.title.delete()
+
+        alternative_title_forms = []
+        for alternative_title in work.alternative_titles.all():
+            prefix = get_alternative_title_form_prefix(alternative_title)
+            alternative_title_form = AlternativeWorkTitleForm(request.POST, instance = alternative_title, prefix = prefix)
+            alternative_title_forms += [ alternative_title_form ]
+
+        all_forms = alternative_title_forms + [ title_form ]
+
+        if all(f.is_valid() for f in all_forms):
+            for f in all_forms:
+                f.save()
+        else:
+            context.update({
+                'form': title_form,
+                'alternative_title_forms': alternative_title_forms
+            })
+            return render(request, template, context)
+        return redirect('edwoca:work_title', pk = pk)
+
+    else:
+        title_form = WorkTitleForm(instance = work)
+
+        alternative_title_forms = []
+        for alternative_title in work.alternative_titles.all():
+            prefix = get_alternative_title_form_prefix(alternative_title)
+            alternative_title_form = AlternativeWorkTitleForm(instance = alternative_title, prefix = prefix)
+            alternative_title_forms += [ alternative_title_form ]
+
+        context.update({
+            'form': title_form,
+            'alternative_title_forms': alternative_title_forms
+        })
+        return render(request, template, context)
+
+
+def work_relations(request, pk):
+    path = 'edwoca/work_relations.html'
+    delete_expression_string = 'delete-expression'
+    add_expression_string = 'add-expression'
+    remove_from_collection_string = 'remove-from-collection'
+    work = get_object_or_404(Work, pk=pk)
+
+    context = {
+        'object': work,
+        'delete_expression_string': delete_expression_string,
+        'add_expression_string': add_expression_string,
+        'remove_from_collection_string': remove_from_collection_string,
+        'entity_type': 'work'
+    }
+
+    if request.method == 'POST':
+        form = WorkRelationsForm(request.POST, instance = work)
+
+        if delete_expression_string in request.POST:
+            pk = request.POST.get(delete_expression_string, '')
+            expression = get_object_or_404(Expression, pk = pk)
+            expression.delete()
+
+        if add_expression_string in request.POST:
+            Expression.objects.create(
+                work = work
+            )
+
+        if remove_from_collection_string in request.POST:
+            work.parent_work = None
+
+        if form.is_valid():
+            form.save()
+        else:
+            context.update({
+                'form': form
+            })
+            return render(request, path, context)
+
+        return redirect('edwoca:work_relations', pk = work.pk)
+
+    else:
+        form = WorkRelationsForm(instance = work)
+
+        context.update({
+            'form': form
+        })
+
+        return render(request, path, context)
 
 
 class RelatedWorkAddView(RelatedEntityAddView):
@@ -274,13 +384,7 @@ class WorkBibliographyUpdateView(EntityMixin, UpdateView):
 class WorkCommentUpdateView(SimpleFormView):
     model = Work
     property = 'comment'
-
-
-class WorkHeadCommentUpdateView(SimpleFormView):
-    model = Work
-    property = 'private_head_comment'
-
-
+    template_name = 'edwoca/work_comment.html'
 
 
 class WorkBibAddView(FormView):

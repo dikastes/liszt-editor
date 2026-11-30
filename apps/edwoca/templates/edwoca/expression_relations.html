@@ -1,123 +1,83 @@
 {% extends 'edwoca/base.html' %}
+{% load i18n %}
 
 {% block content %}
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Werk </h2>
+<form id="form" method="post" class="hidden">
+    {% csrf_token %}
+    <input type="submit" id="submit-form" />
+</form>
 
-		<a href="{% url 'edwoca:work_relations' object.work.id %}"> {{ object.work }} </a>
-	</div>
-</div>
+<h2 class="my-5">
+    {% translate 'work' %}
+</h2>
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Quellen </h2>
+{% if object.work %}
+    {% translate 'this object is an expression of' %}
+    <a href="{% url 'edwoca:work_relations' object.work.id %}" class="font-bold">
+        &rarr; {{ object.work }}
+    </a>
+{% else %}
+    <button class="btn btn-outline" form="form" name="{{ add_work_string }}">
+        {% translate 'create work' %}
+    </button>
+{% endif %}
 
-		<ul>
-		{% for manifestation in object.manifestations.all %}
-			<li>
-				<div class="flex">
-					<a href="{% url 'edwoca:manifestation_update' manifestation.id %}" class="flex-1">
-						{{ manifestation }}
-					</a>
-					<form method="post" action="{% url 'edwoca:manifestation_relation_remove' object.id manifestation.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Quellen verknüpft </em> <span class="badge badge-primary">!</span> </li>
-		{% endfor %}
-		</ul>
+<h2 class="my-5">
+    {% translate 'parent relations' %}
+</h2>
 
-		<h3> neue Quelle verknüpfen </h3>
+{% if object.parent_expression %}
+    {% translate 'this object is part of' %}
+    <a href="{% url 'expression_relations' object.parent_expression %}">
+        {{ object.parent_expression }}
+    </a>
+    <div class="flex">
+        <div class="flex-1"></div>
+        <div class="flex-0">
+            <button form="form" class="btn btn-primary btn-ouline" name="{{ remove_from_collection_string }}">
+                {% translate 'remove from collection' %}
+            </button>
+        </div>
+    </div>
+{% else %}
+    {% include 'edwoca/partials/htmx/search.html' with label='parent expression' search_type='expression' field_name='parent_expression' app='edwoca' model_name='expression' target_app='edwoca' target_model='expression' target_id='expression' id=object.id placeholder='search expressions' %}
+{% endif %}
 
-		{% if show_search_form == True %}
+<h2>
+    {% translate 'sibling relations' %}
+</h2>
 
-		<form action="{% url 'edwoca:expression_relations' object.id %}" method="get">
-			{{ searchform.q }}
-			<input type="hidden" name="target_model" value="manifestation">
-			<input type="submit" id="submit-form" class="btn" />
-		</form>
-		
-		<ul>
-		{% if query %}
-			{% for found_manifestation in found_manifestations %}
-				<li>
-					<a href="{% url 'edwoca:related_manifestation_add' object.id found_manifestation.object.id %}">
-						{{ found_manifestation.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
+<p class="note"> 🚧 under construction 🚧 </p>
 
-		{% else %}
+{% if object.child_expressions.count %}
+    <h2>
+        {% translate 'child relations' %}
+    </h2>
 
-		<form method="post">
-			{% csrf_token %}
-			{{ object }} mit {{ target_manifestation }} verknüpfen als:
-			{{ related_manifestation_form }}
-			<input type="submit" id="submit-form" class="btn" />
-		</form>
+    {% if object.child_expressions.count %}
+        <h2>
+            {% translate 'child relations' %}
+        </h2>
 
-		{% endif %}
+        {% for child in object.child_expressions %}
+            <div class="flex">
+                <div class="flex-1">
+                    {{ child }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endif %}
 
-		{% comment %}
-		<a href="{% url 'edwoca:manifestation_create' %}" class="btn btn-primary"> neue Quelle anlegen </a>
-		{% endcomment %}
-	</div>
-</div>
+<h2 class="my-5">
+    {% translate 'relations comment' %}
+</h2>
 
-<div class="bg-white border border-base-300 p-5">
-	<div class="prose">
-		<h2> Expressionen </h2>
-
-		<ul>
-		{% for expression in object.expressions.all %}
-			<li>
-				<a href="{% url 'edwoca:expression_update' expression.id %}">
-					{{ expression }}
-				</a>
-			</li>
-		{% empty %}
-			<li> <em> keine Expressionen verknüpft </li>
-		{% endfor %}
-		</ul>
-
-		<a href="{% url 'edwoca:expression_create' object.id %}" class="btn btn-primary"> neue Expression anlegen </a>
-	</div>
-</div>
-
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bearbeitungsschichten </h2>
-		<em> Bearbeitungsschichten, die auf diese Manifestation verweisen, erscheinen hier </em>
-		<ul>
-		{% for modification in object.relating_modifications.all %}
-			<li>
-				{% if modification.item.manifestation.is_singleton %}
-					<a href="{% url 'edwoca:manifestation_manuscript' modification.item.manifestation.id %}" class="flex-1">
-						{{ modification.item.manifestation }} &ndash; {{ modification }}
-					</a>
-				{% else %}
-					<a href="{% url 'edwoca:item_manuscript' modification.item.id %}" class="flex-1">
-						{{ modification.item }} &ndash; {{ modification }}
-					</a>
-				{% endif %}
-			</li>
-		{% empty %}
-			<li> <em> keine eingehenden Verknüpfungen </em> </li>
-		{% endfor %}
-		</ul>
-
-	</div>
-</div>
+<form method="post" id="form">
+    {% csrf_token %}
+    {{ form.as_daisy }}
+    <input type="submit" id="submit-form" class="hidden">
+</form>
 
 {% endblock %}

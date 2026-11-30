@@ -1,0 +1,13 @@
+{% if entity_type == 'expression' %}
+    E-{{ object.id }}
+{% elif entity_type == 'work' %}
+    W-{{ object.id }}
+{% elif entity_type == 'manifestation' and object.is_singleton %}
+    M/I-{{ object.id }}
+{% elif entity_type == 'manifestation' and not object.is_singleton %}
+    M-{{ object.id }}
+{% elif entity_type == 'item' %}
+    I-{{ object.id }}
+{% elif entity_type == 'letter' %}
+    L-{{ object.id }}
+{% endif %}

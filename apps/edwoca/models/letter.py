@@ -124,6 +124,10 @@ class Letter(TrackedModel):
             'Manifestation',
             related_name = 'letters'
         )
+    work = models.ManyToManyField(
+            'Work',
+            related_name = 'letters'
+        )
     expression = models.ManyToManyField(
             'Expression',
             related_name = 'letters'

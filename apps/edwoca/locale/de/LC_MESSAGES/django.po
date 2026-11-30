@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 11:16+0100\n"
+"POT-Creation-Date: 2026-11-30 10:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -121,13 +121,15 @@ msgstr "Zeitpunkt"
 msgid "open"
 msgstr "öffnen"
 
-#: apps/edwoca/forms/base.py:608 apps/edwoca/forms/item.py:169
-#: apps/edwoca/forms/letter.py:198 apps/edwoca/forms/manifestation.py:256
+#: apps/edwoca/forms/base.py:608 apps/edwoca/forms/expression.py:167
+#: apps/edwoca/forms/item.py:169 apps/edwoca/forms/letter.py:198
+#: apps/edwoca/forms/manifestation.py:256 apps/edwoca/forms/work.py:178
 msgid "first save"
 msgstr "Datum"
 
-#: apps/edwoca/forms/base.py:614 apps/edwoca/forms/item.py:175
-#: apps/edwoca/forms/letter.py:204 apps/edwoca/forms/manifestation.py:262
+#: apps/edwoca/forms/base.py:614 apps/edwoca/forms/expression.py:173
+#: apps/edwoca/forms/item.py:175 apps/edwoca/forms/letter.py:204
+#: apps/edwoca/forms/manifestation.py:262 apps/edwoca/forms/work.py:184
 msgid "last save"
 msgstr "letzte Bearbeitung"
 
@@ -244,7 +246,8 @@ msgstr "Verlag"
 msgid "search publisher"
 msgstr "Verlag suchen"
 
-#: apps/edwoca/forms/manifestation.py:793
+#: apps/edwoca/forms/manifestation.py:793 apps/edwoca/models/expression.py:16
+#: apps/edwoca/models/work.py:60 apps/edwoca/models/work.py:65
 msgid "working title"
 msgstr "Arbeitstitel"
 
@@ -285,9 +288,11 @@ msgid "Dedicatee"
 msgstr "Widmungsträger"
 
 #: apps/edwoca/models/base.py:1166 apps/edwoca/models/base.py:1275
-#: apps/edwoca/models/expression.py:165
+#: apps/edwoca/models/expression.py:210
 #: apps/edwoca/templates/edwoca/bib_update.html:29
+#: apps/edwoca/templates/edwoca/expression_title.html:13
 #: apps/edwoca/templates/edwoca/partials/forms/provenance_station_form.html:100
+#: apps/edwoca/templates/edwoca/work_title.html:13
 msgid "title"
 msgstr "Titel"
 
@@ -295,7 +300,7 @@ msgstr "Titel"
 msgid "status"
 msgstr "Status"
 
-#: apps/edwoca/models/base.py:1178
+#: apps/edwoca/models/base.py:1178 apps/edwoca/models/expression.py:218
 msgid "language"
 msgstr "Sprache"
 
@@ -308,7 +313,7 @@ msgid "description of modification"
 msgstr "Beschreibung der Modifikationen"
 
 #: apps/edwoca/models/base.py:1259 apps/edwoca/models/base.py:1271
-#: apps/edwoca/models/expression.py:247
+#: apps/edwoca/models/expression.py:318
 msgid "note"
 msgstr "Notiz"
 
@@ -328,181 +333,205 @@ msgstr "<Schreiber>"
 msgid "<handwriting>"
 msgstr "<Handschrift>"
 
-#: apps/edwoca/models/composite.py:72 apps/edwoca/models/work.py:44
+#: apps/edwoca/models/composite.py:72 apps/edwoca/models/expression.py:83
+#: apps/edwoca/models/work.py:55
 msgid "private head comment"
 msgstr "Kommentar"
 
-#: apps/edwoca/models/expression.py:16
+#: apps/edwoca/models/expression.py:29
 msgid "work catalog number"
 msgstr "Werkverzeichnisnummer"
 
-#: apps/edwoca/models/expression.py:19
+#: apps/edwoca/models/expression.py:35
+msgid "opus number"
+msgstr "Opusnummer"
+
+#: apps/edwoca/models/expression.py:38
 msgid "incipit music"
 msgstr "musikalisches Incipit"
 
-#: apps/edwoca/models/expression.py:22
+#: apps/edwoca/models/expression.py:41
 msgid "incipit text"
 msgstr "Textincipit"
 
-#: apps/edwoca/models/expression.py:32
+#: apps/edwoca/models/expression.py:51
 msgid "period comment"
 msgstr "Kommentar zur Datierung"
 
-#: apps/edwoca/models/expression.py:35
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:58
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:37
+#: apps/edwoca/models/expression.py:54
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:52
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:52
 msgid "history"
-msgstr ""
+msgstr "Entstehung"
 
-#: apps/edwoca/models/expression.py:92
+#: apps/edwoca/models/expression.py:78
+msgid "private relations comment"
+msgstr "Kommentar"
+
+#: apps/edwoca/models/expression.py:88 apps/edwoca/models/work.py:70
+#: apps/edwoca/models/work.py:75
+msgid "private title comment"
+msgstr "Kommentar"
+
+#: apps/edwoca/models/expression.py:93 apps/edwoca/models/work.py:127
+#: apps/edwoca/templates/edwoca/manifestation_print_readonly.html:232
+msgid "private comment"
+msgstr "interner Kommentar"
+
+#: apps/edwoca/models/expression.py:98
+msgid "public comment"
+msgstr "öffentlicher Kommentar"
+
+#: apps/edwoca/models/expression.py:137
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:155
 msgid "is component of"
 msgstr "ist Komponente von"
 
-#: apps/edwoca/models/expression.py:93 apps/edwoca/models/work.py:99
+#: apps/edwoca/models/expression.py:138 apps/edwoca/models/work.py:21
+#: apps/edwoca/models/work.py:231
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:141
 msgid "is part of"
 msgstr "ist Teil von"
 
-#: apps/edwoca/models/expression.py:94 apps/edwoca/models/work.py:100
+#: apps/edwoca/models/expression.py:139 apps/edwoca/models/work.py:232
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:377
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:522
 msgid "is derivative of"
 msgstr "ist abgeleitet von"
 
-#: apps/edwoca/models/expression.py:95
+#: apps/edwoca/models/expression.py:140
 msgid "is incorporated in"
 msgstr "ist inkorporiert in"
 
-#: apps/edwoca/models/expression.py:96
+#: apps/edwoca/models/expression.py:141
 msgid "has alternative"
 msgstr "hat Alternative"
 
-#: apps/edwoca/models/expression.py:102
+#: apps/edwoca/models/expression.py:147
 msgid "label"
 msgstr ""
 
-#: apps/edwoca/models/expression.py:126
+#: apps/edwoca/models/expression.py:171
 msgid "1/8"
 msgstr "1/8"
 
-#: apps/edwoca/models/expression.py:127
+#: apps/edwoca/models/expression.py:172
 msgid "1/4"
 msgstr "1/4"
 
-#: apps/edwoca/models/expression.py:128
+#: apps/edwoca/models/expression.py:173
 msgid "1/4."
 msgstr "1/4."
 
-#: apps/edwoca/models/expression.py:129
+#: apps/edwoca/models/expression.py:174
 msgid "1/2"
 msgstr "1/2"
 
-#: apps/edwoca/models/expression.py:130
+#: apps/edwoca/models/expression.py:175
 msgid "1/2."
 msgstr "1/2."
 
-#: apps/edwoca/models/expression.py:143
+#: apps/edwoca/models/expression.py:188
 msgid "reference value"
 msgstr "Referenzwert"
 
-#: apps/edwoca/models/expression.py:148
+#: apps/edwoca/models/expression.py:193
 msgid "bpm"
 msgstr "bpm"
 
-#: apps/edwoca/models/expression.py:172
+#: apps/edwoca/models/expression.py:233
 msgid "tempo"
 msgstr "Tempo"
 
-#: apps/edwoca/models/expression.py:179
+#: apps/edwoca/models/expression.py:240
 msgid "meter"
 msgstr "Metrum"
 
-#: apps/edwoca/models/expression.py:185
+#: apps/edwoca/models/expression.py:256
 msgid "Raabe"
 msgstr "Raabe"
 
-#: apps/edwoca/models/expression.py:186
+#: apps/edwoca/models/expression.py:257
 msgid "Müller/Eckhardt"
 msgstr "Müller/Eckhardt"
 
-#: apps/edwoca/models/expression.py:187
+#: apps/edwoca/models/expression.py:258
 msgid "Searle"
 msgstr "Searle"
 
-#: apps/edwoca/models/expression.py:188
+#: apps/edwoca/models/expression.py:259
 msgid "Chiappari"
 msgstr "Chiappari"
 
-#: apps/edwoca/models/expression.py:189
+#: apps/edwoca/models/expression.py:260
 msgid "LQWV"
 msgstr "LQWV"
 
-#: apps/edwoca/models/expression.py:202
+#: apps/edwoca/models/expression.py:273
 msgid "index"
 msgstr "Verzeichnis"
 
-#: apps/edwoca/models/expression.py:208
+#: apps/edwoca/models/expression.py:279
 msgid "number"
 msgstr "Nummer"
 
-#: apps/edwoca/models/expression.py:217
+#: apps/edwoca/models/expression.py:288
 msgid "Major"
 msgstr "Dur"
 
-#: apps/edwoca/models/expression.py:218
+#: apps/edwoca/models/expression.py:289
 msgid "Minor"
 msgstr "Moll"
 
-#: apps/edwoca/models/expression.py:221
+#: apps/edwoca/models/expression.py:292
 msgid "A"
 msgstr "A"
 
-#: apps/edwoca/models/expression.py:222
+#: apps/edwoca/models/expression.py:293
 msgid "B"
 msgstr "H"
 
-#: apps/edwoca/models/expression.py:223
+#: apps/edwoca/models/expression.py:294
 msgid "C"
 msgstr "C"
 
-#: apps/edwoca/models/expression.py:224
+#: apps/edwoca/models/expression.py:295
 msgid "D"
 msgstr "D"
 
-#: apps/edwoca/models/expression.py:225
+#: apps/edwoca/models/expression.py:296
 msgid "e"
 msgstr "E"
 
-#: apps/edwoca/models/expression.py:226
+#: apps/edwoca/models/expression.py:297
 msgid "F"
 msgstr "F"
 
-#: apps/edwoca/models/expression.py:227
+#: apps/edwoca/models/expression.py:298
 msgid "G"
 msgstr "G"
 
-#: apps/edwoca/models/expression.py:231
+#: apps/edwoca/models/expression.py:302
 msgid "#"
 msgstr "#"
 
-#: apps/edwoca/models/expression.py:232
+#: apps/edwoca/models/expression.py:303
 msgid "##"
 msgstr "##"
 
-#: apps/edwoca/models/expression.py:233
+#: apps/edwoca/models/expression.py:304
 msgid "b"
 msgstr "b"
 
-#: apps/edwoca/models/expression.py:234
+#: apps/edwoca/models/expression.py:305
 msgid "bb"
 msgstr "bb"
 
-#: apps/edwoca/models/expression.py:253
+#: apps/edwoca/models/expression.py:325
 msgid "accidental"
 msgstr "Vorzeichen"
 
-#: apps/edwoca/models/expression.py:259
+#: apps/edwoca/models/expression.py:332
 msgid "mode"
 msgstr "Modus"
 
@@ -560,11 +589,11 @@ msgstr "Kategorie"
 #: apps/edwoca/templates/edwoca/manifestation_print_readonly.html:225
 #: apps/edwoca/templates/edwoca/manifestation_title.html:186
 #: apps/edwoca/templates/edwoca/manifestation_update.html:132
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:70
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:82
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:74
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:96
 #: apps/edwoca/templates/edwoca/partials/manifestation/preview-paragraphs/manuscript.html:27
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:56
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:71
 #: apps/edwoca/templates/edwoca/provenance.html:64
 #: apps/edwoca/views/manifestation/common.py:449
 msgid "comment"
@@ -574,70 +603,114 @@ msgstr "Kommentar"
 msgid "work mentionings"
 msgstr "Werkerwähnungen"
 
-#: apps/edwoca/models/letter.py:142
+#: apps/edwoca/models/letter.py:146
 msgid "diplomatic date on source"
 msgstr "Datierung diplomatisch (nach Originalquelle)"
 
-#: apps/edwoca/models/letter.py:152
+#: apps/edwoca/models/letter.py:156
 msgid "sender corporation name according to edition"
 msgstr "Name der Körperschaft (nach Edition)"
 
-#: apps/edwoca/models/letter.py:157
+#: apps/edwoca/models/letter.py:161
 msgid "sender corporation name according to source"
 msgstr "Name der Körperschaft (nach Originalquelle)"
 
-#: apps/edwoca/models/letter.py:163
+#: apps/edwoca/models/letter.py:167
 msgid "sort edition"
 msgstr "Edition"
 
-#: apps/edwoca/models/letter.py:163
+#: apps/edwoca/models/letter.py:167
 msgid "A-Z"
 msgstr "A-Z"
 
-#: apps/edwoca/models/letter.py:163
+#: apps/edwoca/models/letter.py:167
 msgid "Z-A"
 msgstr "Z-A"
 
-#: apps/edwoca/models/letter.py:237
+#: apps/edwoca/models/letter.py:241
 msgid "no proof"
 msgstr "ohne Nachweis"
 
-#: apps/edwoca/models/letter.py:248
+#: apps/edwoca/models/letter.py:252
 msgid "unknown"
 msgstr "unbekannt"
 
-#: apps/edwoca/models/letter.py:249
+#: apps/edwoca/models/letter.py:253
 msgid "writing to"
 msgstr "an"
 
-#: apps/edwoca/models/letter.py:250
+#: apps/edwoca/models/letter.py:254
 msgid "et al."
 msgstr "u. a."
 
-#: apps/edwoca/models/letter.py:291
+#: apps/edwoca/models/letter.py:295
 msgid "letter number"
 msgstr "Briefnummer"
 
-#: apps/edwoca/models/work.py:101
+#: apps/edwoca/models/work.py:15
+msgid "MGG"
+msgstr "MGG"
+
+#: apps/edwoca/models/work.py:16
+msgid "New Grove"
+msgstr "New Grove"
+
+#: apps/edwoca/models/work.py:17
+msgid "RISM"
+msgstr "RISM"
+
+#: apps/edwoca/models/work.py:18
+msgid "GND"
+msgstr "GND"
+
+#: apps/edwoca/models/work.py:80
+msgid "private reference comment"
+msgstr "Kommentar"
+
+#: apps/edwoca/models/work.py:85
+msgid "private performances comment"
+msgstr "Kommentar"
+
+#: apps/edwoca/models/work.py:90
+msgid "private creation comment"
+msgstr "Kommentar"
+
+#: apps/edwoca/models/work.py:172
+msgid "subtitle"
+msgstr "Untertitel"
+
+#: apps/edwoca/models/work.py:173
+msgid "popular title"
+msgstr "Populärtitel"
+
+#: apps/edwoca/models/work.py:174
+msgid "short title"
+msgstr "Kurztitel"
+
+#: apps/edwoca/models/work.py:175
+msgid "other language"
+msgstr "andere Sprachform"
+
+#: apps/edwoca/models/work.py:233
 msgid "is successor of"
 msgstr "ist Nachfolger von"
 
-#: apps/edwoca/models/work.py:102
+#: apps/edwoca/models/work.py:234
 msgid "is inspired by"
 msgstr "ist inspiriert durch"
 
-#: apps/edwoca/models/work.py:103
+#: apps/edwoca/models/work.py:235
 msgid "uses expression of"
 msgstr "nutzt Expression von"
 
-#: apps/edwoca/models/work.py:104
+#: apps/edwoca/models/work.py:236
 msgid "accompanies or complements"
 msgstr "begleitet oder ergänzt"
 
 #: apps/edwoca/templates/edwoca/bib_update.html:20
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:60
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:80
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:49
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:64
 msgid "bibliography"
 msgstr "Literatur"
 
@@ -711,6 +784,7 @@ msgstr "Briefe"
 #: apps/edwoca/templates/edwoca/partials/forms/provenance_station_form.html:140
 #: apps/edwoca/templates/edwoca/partials/letter/contributor_form.html:19
 #: apps/edwoca/templates/edwoca/partials/manifestation/item_list.html:59
+#: apps/edwoca/templates/edwoca/work_relations.html:24
 msgid "remove"
 msgstr "entfernen"
 
@@ -730,6 +804,74 @@ msgstr "Bitte bestätigen Sie, dass Sie %(object)s löschen möchten."
 #: apps/edwoca/templates/edwoca/delete.html:23
 msgid "confirm"
 msgstr "bestätigen"
+
+#: apps/edwoca/templates/edwoca/expression_movements.html:13
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:70
+msgid "movements"
+msgstr "Sätze"
+
+#: apps/edwoca/templates/edwoca/expression_movements.html:24
+msgid "no title"
+msgstr "keine Titel"
+
+#: apps/edwoca/templates/edwoca/expression_movements.html:33
+msgid "remove movement"
+msgstr "Satz entfernen"
+
+#: apps/edwoca/templates/edwoca/expression_movements.html:43
+msgid "add movement"
+msgstr "Satz anlegen"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:12
+#: apps/edwoca/templates/edwoca/list.html:152
+#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:43
+#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:61
+#: apps/edwoca/templates/edwoca/work_update.html:7
+#: apps/edwoca/templatetags/entity_labels.py:13
+msgid "work"
+msgstr "Werk"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:16
+msgid "this object is an expression of"
+msgstr "Dieses Objekt ist eine Expression von"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:22
+msgid "create work"
+msgstr "Werk anlegen"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:27
+#: apps/edwoca/templates/edwoca/work_relations.html:40
+msgid "parent relations"
+msgstr "übergeordnete Bezüge"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:31
+#: apps/edwoca/templates/edwoca/manifestation_relations.html:52
+#: apps/edwoca/templates/edwoca/work_relations.html:44
+msgid "this object is part of"
+msgstr "Dieses Objekt ist Teil von"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:39
+#: apps/edwoca/templates/edwoca/work_relations.html:52
+msgid "remove from collection"
+msgstr "Aus Überordnung entfernen"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:48
+#: apps/edwoca/templates/edwoca/work_relations.html:61
+msgid "sibling relations"
+msgstr "gleichrangige Bezüge"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:55
+#: apps/edwoca/templates/edwoca/expression_relations.html:60
+#: apps/edwoca/templates/edwoca/work_relations.html:68
+#: apps/edwoca/templates/edwoca/work_relations.html:73
+msgid "child relations"
+msgstr "untergeordnete Bezüge"
+
+#: apps/edwoca/templates/edwoca/expression_relations.html:74
+#: apps/edwoca/templates/edwoca/manifestation_relations.html:540
+#: apps/edwoca/templates/edwoca/work_relations.html:87
+msgid "relations comment"
+msgstr "Kommentar"
 
 #: apps/edwoca/templates/edwoca/history.html:15
 #: apps/edwoca/templates/edwoca/letter_update.html:7
@@ -1016,13 +1158,14 @@ msgstr "Bibliothek"
 msgid "corporation"
 msgstr "Körperschaft"
 
-#: apps/edwoca/templates/edwoca/list.html:12 apps/edwoca/views/work.py:27
-#: apps/edwoca/views/work.py:217
+#: apps/edwoca/templates/edwoca/list.html:12 apps/edwoca/views/work.py:32
+#: apps/edwoca/views/work.py:327
 msgid "works"
 msgstr "Werke"
 
-#: apps/edwoca/templates/edwoca/list.html:22 apps/edwoca/views/expression.py:27
-#: apps/edwoca/views/expression.py:36
+#: apps/edwoca/templates/edwoca/list.html:22
+#: apps/edwoca/templates/edwoca/work_relations.html:12
+#: apps/edwoca/views/expression.py:27 apps/edwoca/views/expression.py:36
 msgid "expressions"
 msgstr "Fassungen"
 
@@ -1056,13 +1199,6 @@ msgstr "Bibliotheken"
 #: apps/edwoca/templates/edwoca/list.html:147
 msgid "create"
 msgstr "neu"
-
-#: apps/edwoca/templates/edwoca/list.html:152
-#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:43
-#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:61
-#: apps/edwoca/templatetags/entity_labels.py:13
-msgid "work"
-msgstr "Werk"
 
 #: apps/edwoca/templates/edwoca/list.html:155
 #: apps/edwoca/templates/edwoca/manifestation_update.html:15
@@ -1105,7 +1241,7 @@ msgstr "absteigend"
 
 #: apps/edwoca/templates/edwoca/manifestation_comment.html:28
 msgid "there are no items yet"
-msgstr ""
+msgstr "noch keine Items vorhanden"
 
 #: apps/edwoca/templates/edwoca/manifestation_comment.html:31
 msgid "create items"
@@ -1237,10 +1373,6 @@ msgstr "Programm"
 msgid "explanation"
 msgstr "Erläuterung"
 
-#: apps/edwoca/templates/edwoca/manifestation_print_readonly.html:232
-msgid "private comment"
-msgstr "interner Kommentar"
-
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:14
 msgid "set collection status"
 msgstr "Sammlungsstatus setzen"
@@ -1257,10 +1389,6 @@ msgstr "Übergeordnete Bezüge"
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:108
 msgid "collection"
 msgstr "Sammlung"
-
-#: apps/edwoca/templates/edwoca/manifestation_relations.html:52
-msgid "this object is part of"
-msgstr "Dieses Objekt ist Teil von"
 
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:55
 msgid "this object is part of (separated)"
@@ -1423,10 +1551,6 @@ msgstr "ist Stichvorlage von (nach Vorlage)"
 msgid "is stitch template (inferred)"
 msgstr "ist Stichvorlage von (angenommen)"
 
-#: apps/edwoca/templates/edwoca/manifestation_relations.html:540
-msgid "relations comment"
-msgstr "Kommentar"
-
 #: apps/edwoca/templates/edwoca/manifestation_title.html:10
 msgid "front matter"
 msgstr "Titelei"
@@ -1490,7 +1614,8 @@ msgid "add expression relation"
 msgstr "Arbeitstitel anlegen"
 
 #: apps/edwoca/templates/edwoca/manifestation_update.html:78
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:23
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:16
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:16
 msgid "identification"
 msgstr "Identifizierung"
 
@@ -1523,9 +1648,9 @@ msgstr "keine Exemplare"
 msgid "detail"
 msgstr "Ansicht"
 
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:16
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:23
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:39
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:16
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:23
 msgid "title and dedication"
 msgstr "Titelei und Widmung"
 
@@ -1533,40 +1658,38 @@ msgstr "Titelei und Widmung"
 #: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:38
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:23
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:32
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:23
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:30
 msgid "relations"
 msgstr "Bezüge"
 
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:37
-msgid "categorisation"
-msgstr "Kategorisierung"
-
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:44
-msgid "medium of performance"
-msgstr "Besetzung"
-
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:51
-msgid "movements"
-msgstr "Sätze"
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:41
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:41
+msgid "references"
+msgstr "Referenzen"
 
 #: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:63
-msgid "performance"
+msgid "expression characteristics"
+msgstr "Expressionsspezifika"
+
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:75
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:57
+msgid "performances"
 msgstr "Aufführungen"
 
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:79
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:91
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:87
 #: apps/edwoca/templates/edwoca/partials/library/library_menu.html:35
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:115
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:65
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:80
 msgid "delete"
 msgstr "löschen"
 
-#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:84
+#: apps/edwoca/templates/edwoca/partials/expression/expression_menu.html:96
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:92
 #: apps/edwoca/templates/edwoca/partials/library/library_menu.html:40
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:121
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:127
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:70
+#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:85
 msgid "back"
 msgstr "zurück"
 
@@ -1832,14 +1955,6 @@ msgstr "kein*e Erstbearbeiter*in"
 msgid "last update"
 msgstr "letzte Bearbeitung"
 
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:30
-msgid "reference"
-msgstr "Referenzen"
-
-#: apps/edwoca/templates/edwoca/partials/work/work_menu.html:42
-msgid "first performance"
-msgstr "Uraufführung"
-
 #: apps/edwoca/templates/edwoca/provenance.html:20
 msgid "provenance persons"
 msgstr "Vorbesitzende Person"
@@ -1860,6 +1975,10 @@ msgstr "Vorbesitzende Körperschaft"
 #: apps/edwoca/templates/edwoca/provenance.html:59
 msgid "add corporation provenance station"
 msgstr "Provenienz anlegen"
+
+#: apps/edwoca/templates/edwoca/work_relations.html:34
+msgid "add expression"
+msgstr "Fassung anlegen"
 
 #: apps/edwoca/templatetags/entity_labels.py:15
 msgid "singleton"
@@ -1915,6 +2034,15 @@ msgstr "Personen durchsuchen"
 #: apps/edwoca/views/manifestation/update.py:84
 msgid "search expressions"
 msgstr "Fassungen durchsuchen"
+
+#~ msgid "categorisation"
+#~ msgstr "Kategorisierung"
+
+#~ msgid "medium of performance"
+#~ msgstr "Besetzung"
+
+#~ msgid "first performance"
+#~ msgstr "Uraufführung"
 
 #~ msgid "not before"
 #~ msgstr "nicht vor"
@@ -2266,9 +2394,6 @@ msgstr "Fassungen durchsuchen"
 
 #~ msgid "textual incipit"
 #~ msgstr "Textincipit"
-
-#~ msgid "GND id"
-#~ msgstr "GND-ID"
 
 #~ msgid "English"
 #~ msgstr "Englisch"
