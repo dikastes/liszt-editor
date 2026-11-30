@@ -13,17 +13,14 @@
             <a href="{% url 'edwoca:work_update' object.id %}"
                 {% if 'update' in request.path %}class="active"{% endif %}
                 >
-                {% translate 'update' %}
+                {% translate 'identification' %}
             </a>
         </li>
         <li>
-            {% comment %}
             <a href="{% url 'edwoca:work_title' object.id %}"
                 {% if 'title' in request.path %}class="active"{% endif %}
                 >
-            {% endcomment %}
-            <a href="#">
-                🚧 {% translate 'title and dedication' %} 🚧
+                {% translate 'title and dedication' %}
             </a>
         </li>
         <li>

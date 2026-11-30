@@ -4,36 +4,143 @@ from ..models.work import Work
 from dominate.tags import div, label, span
 from dominate.util import raw
 from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea
+from django.db.models.fields import BLANK_CHOICE_DASH
+from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.forms.models import inlineformset_factory
 from django.utils.safestring import mark_safe
+
+
+class ExpressionRelationsForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = Expression
+        fields = ['private_relations_comment']
+        widgets = {
+            'private_relations_comment':  Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            })
+        }
 
 
 class ExpressionForm(ModelForm):
     class Meta:
         model = Expression
-        fields = [ 'work', 'work_catalog_number' ]
+        fields = [
+            'work_catalog_number',
+            'opus_number',
+            'private_head_comment'
+        ]
         widgets = {
-                'work': HiddenInput(),
                 'work_catalog_number': TextInput( attrs = {
-                        'class': 'grow'
+                        'class': SimpleFormMixin.text_input_classes,
+                        'form': 'form'
+                    }),
+                'opus_number': TextInput( attrs = {
+                        'class': SimpleFormMixin.text_input_classes,
+                        'form': 'form'
+                    }),
+                'private_head_comment': Textarea( attrs = {
+                        'class': SimpleFormMixin.text_area_classes,
+                        'form': 'form'
                     }),
             }
 
-    def as_daisy(self):
-        form = div()
-        for field in self.visible_fields():
-            field_label = label(field.label, _for=field.id_for_label, cls='input input-bordered flex items-center gap-2 my-5')
-            field_label.add(raw(str(field)))
-            form.add(field_label)
+    def number_as_daisy(self):
+        form = div(cls='my-5')
+
+        number_field = self['work_catalog_number']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(number_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(number_field))
+
+        return mark_safe(str(form))
+
+    def opus_number_as_daisy(self):
+        form = div(cls='my-5')
+
+        opus_number_field = self['opus_number']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(opus_number_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(opus_number_field))
+
+        return mark_safe(str(form))
+
+    def comment_as_daisy(self):
+        form = div(cls='my-5')
+
+        comment_field = self['private_head_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(comment_field))
 
         return mark_safe(str(form))
 
 
-class ExpressionTitleForm(TitleForm):
+class ExpressionTitleForm(ModelForm):
     class Meta(TitleForm.Meta):
-        model = ExpressionTitle
-        fields = TitleForm.Meta.fields + ['expression']
-        widgets = dict(TitleForm.Meta.widgets, **{ 'expression': HiddenInput() })
+        model = Expression
+        fields = [
+            'working_title',
+            'base_of_standardization',
+            'private_title_comment'
+        ]
+        widgets = {
+            'working_title': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            }),
+            'base_of_standardization': Select( attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }),
+            'private_title_comment': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            }),
+        }
+
+    def as_daisy(self):
+        form = div(cls='my-5')
+
+        working_title_field = self['working_title']
+        standardization_field = self['base_of_standardization']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(working_title_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(working_title_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(standardization_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(standardization_field))
+
+        return mark_safe(str(form))
+
+    def comment_as_daisy(self):
+        form = div(cls='my-5')
+
+        comment_field = self['private_title_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(comment_field))
+
+        return mark_safe(str(form))
 
 
 class ExpressionHistoryForm(ModelForm, SimpleFormMixin):
@@ -47,11 +154,47 @@ class ExpressionHistoryForm(ModelForm, SimpleFormMixin):
             }
 
 
-class ExpressionCommentForm(CommentForm):
+class ExpressionCommentForm(BaseTrackedModelForm, CommentForm):
     class Meta:
         model = Expression
-        fields = CommentForm.Meta.fields
-        widgets = CommentForm.Meta.widgets
+        fields = CommentForm.Meta.fields + BaseTrackedModelForm.Meta.fields
+        widgets = dict(
+                CommentForm.Meta.widgets,
+                **BaseTrackedModelForm.Meta.widgets
+            )
+
+    first_save = forms.DateTimeField(
+            label=_('first save') + '*',
+            required = False,
+            disabled = True,
+            widget = SelectDateWidget( attrs = { 'class': SimpleFormMixin.select_classes + ' disabled:!bg-white disabled:!border-black disabled:!text-black' })
+        )
+    last_save = forms.DateTimeField(
+            label=_('last save'),
+            required = False,
+            disabled = True,
+            widget = SelectDateWidget( attrs = { 'class': SimpleFormMixin.select_classes + ' disabled:!bg-white disabled:!border-black disabled:!text-black'})
+        )
+
+    # this may probably be unified for all commentforms
+    def as_daisy(self):
+        form = div()
+
+        private_comment_field = self['private_comment']
+        public_comment_field = self['public_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(private_comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(private_comment_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(public_comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(public_comment_field))
+            self.get_editing_history_div()
+
+        return mark_safe(str(form))
 
 
 class ExpressionContributorForm(ContributorForm):
@@ -87,89 +230,142 @@ class RelatedExpressionForm(ModelForm):
 class MovementForm(ModelForm):
     class Meta:
         model = Movement
-        fields = '__all__'
+        fields = [
+            'title',
+            'language',
+            'musical_incipit',
+            'textual_incipit',
+            'extent',
+            #'tempo',
+            #'meter'
+        ]
         widgets = {
-                'title': TextInput( attrs = {
-                        'class': 'grow w-full'
-                    }),
+                'title': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
                 'tempo': TextInput( attrs = {
-                        'class': 'grow w-full'
-                    }),
-                'meter': TextInput( attrs = {
-                        'class': 'grow w-full'
-                    }),
-                'id': HiddenInput(),
-                'DELETE': CheckboxInput( attrs = {
-                        'class': 'flex-0'
-                    })
+                    'class': SimpleFormMixin.text_input_classes,
+                    'form': 'form'
+                }),
+                'musical_incipit': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
+                'textual_incipit': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
+                'language': Select( attrs = {
+                    'class': SimpleFormMixin.select_classes,
+                    'form': 'form'
+                }),
+                'extent': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
             }
+
+    note = forms.ChoiceField(
+        label = Key._meta.get_field('note').verbose_name,
+        choices = BLANK_CHOICE_DASH + Key.Note.choices,
+        required = False,
+        widget = Select(
+            attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }
+        )
+    )
+    accidental = forms.ChoiceField(
+        label = Key._meta.get_field('accidental').verbose_name,
+        choices = BLANK_CHOICE_DASH + Key.Acc.choices,
+        required = False,
+        widget = Select(
+            attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }
+        )
+    )
+    mode = forms.ChoiceField(
+        label = Key._meta.get_field('mode').verbose_name,
+        choices = BLANK_CHOICE_DASH + Key.Mode.choices,
+        required = False,
+        widget = Select(
+            attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }
+        )
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        self.key_instance = getattr(self.instance, 'key', None) or Key()
-        self.key_form = KeyForm(instance=self.key_instance, prefix=f'key-{self.prefix}', **self._get_key_form_data())
-
-        for name, field in self.key_form.fields.items():
-            self.fields[name] = field
-            if name in self.key_form.initial:
-                self.initial[name] = self.key_form.initial[name]
-
-    def _get_key_form_data(self):
-        if hasattr(self, 'data'):
-            return {'data': self.data}
-        return {}
-
-    def is_valid(self):
-        return super().is_valid() and self.key_form.is_valid()
+        if self.instance and self.instance.pk:
+            self.fields['mode'].initial = self.instance.key.mode
+            self.fields['note'].initial = self.instance.key.note
+            self.fields['accidental'].initial = self.instance.key.accidental
 
     def save(self, commit=True):
-        movement_instance = super().save(commit=commit)
-        self.key_instance.movement = movement_instance
-        self.key_form.instance = self.movement_instance
+        instance = super().save(commit = commit)
+
+        key = instance.key
+        key.mode = self.cleaned_data['mode']
+        key.note = self.cleaned_data['note']
+        key.accidental = self.cleaned_data['accidental']
 
         if commit:
-            self.movement_form.save()
-        else:
-            self._pending_save = self.movement_form.save(commit=False)
+            key.save()
 
-        return b_instance
+        return instance
 
     def as_daisy(self):
         form = div()
 
-        title_container = label(self['title'].label, cls='input input-bordered flex items-center gap-2 my-5')
-        title_container.add(raw(str(self['title'])))
-        tempo_container = label(self['tempo'].label, cls='input input-bordered flex items-center gap-2 my-5')
-        tempo_container.add(raw(str(self['tempo'])))
+        title_field = self['title']
+        language_field = self['language']
+        musical_incipit_field = self['musical_incipit']
+        textual_incipit_field = self['textual_incipit']
+        extent_field = self['extent']
+        mode_field = self['mode']
+        note_field = self['note']
+        accidental_field = self['accidental']
 
-        title_palette = div(cls='flex flex-rows w-full gap-10 my-5')
-        title_palette.add(title_container)
-        title_palette.add(tempo_container)
-
-        meter_container = label(self['meter'].label, cls='input input-bordered flex items-center gap-2 my-5')
-        meter_container.add(raw(str(self['meter'])))
-        note_container = div(cls='flex-1')
-        note_container.add(raw(str(self['note'])))
-        acc_container = div(cls='flex-1')
-        acc_container.add(raw(str(self['accidental'])))
-        mode_container = div(cls='flex-1')
-        mode_container.add(raw(str(self['mode'])))
-
-        meta_palette = div(cls='flex flex-rows w-full gap-10 my-5')
-        meta_palette.add(meter_container)
-        meta_palette.add(note_container)
-        meta_palette.add(acc_container)
-        meta_palette.add(mode_container)
-
-        if 'DELETE' in self.fields:
-            del_field = self['DELETE']
-            del_field_label = label(del_field.label, cls='input input-bordered flex items-center gap-2')
-            del_field_label.add(raw(str(del_field)))
-            meta_palette.add(del_field_label)
-
-        form.add(title_palette)
-        form.add(meta_palette)
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(title_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(title_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(language_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(language_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(musical_incipit_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(musical_incipit_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(extent_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(extent_field))
+            with div(cls=SimpleFormMixin.palette_classes):
+                with label(cls=SimpleFormMixin.palette_form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(note_field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(note_field))
+                with label(cls=SimpleFormMixin.palette_form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(accidental_field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(accidental_field))
+                with label(cls=SimpleFormMixin.palette_form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(mode_field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(mode_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(textual_incipit_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(textual_incipit_field))
 
         return mark_safe(str(form))
 
@@ -190,29 +386,6 @@ class KeyForm(ModelForm):
                     })
             }
 
-
-ExpressionTitleFormSet = inlineformset_factory(
-        Expression,
-        ExpressionTitle,
-        form = ExpressionTitleForm,
-        formset = SkipEmptyTitleFormSet,
-        extra = 1,
-        max_num = 100,
-        can_delete = True
-    )
-
-
-
-
-
-MovementFormSet = inlineformset_factory(
-        Expression,
-        Movement,
-        form = MovementForm,
-        extra = 1,
-        max_num = 100,
-        can_delete = True
-    )
 
 class IndexNumberForm(ModelForm):
     def as_daisy(self):
@@ -237,5 +410,3 @@ class IndexNumberForm(ModelForm):
                 'id': HiddenInput(),
                 'expression': HiddenInput(),
             }
-
-

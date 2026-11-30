@@ -54,6 +54,16 @@ class Work(WeBaseClass, TrackedModel):
             null = True,
             verbose_name = _('private head comment')
         )
+    working_title = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('working title')
+        )
+    preferred_title = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('working title')
+        )
     private_relations_comment = models.TextField(
             blank = True,
             null = True,
@@ -119,14 +129,15 @@ class Work(WeBaseClass, TrackedModel):
     public_comment = models.TextField(
             blank = True,
             null = True,
-            verbose_name = _('private public comment')
+            verbose_name = _('public comment')
         )
 
     def __str__(self):
-        if self.titles.filter(status = Status.TEMPORARY).first():
-            return self.titles.filter(status = Status.TEMPORARY).first().title
-        return "< ohne Titel >"
-        #return f"{self.work_catalog_number}: {self.get_pref_title()}"
+        return self.working_title or "< ohne Titel >"
+
+    @property
+    def title_body(self):
+        return self.working_title
 
     def to_mei(self):
         work = ET.Element('work')
@@ -155,6 +166,31 @@ class Work(WeBaseClass, TrackedModel):
 
         return work
 
+
+class AlternativeWorkTitle(models.Model):
+    class TitleType(models.TextChoices):
+        SUBTITLE = 'SB', _('subtitle'),
+        POPULAR_TITLE = 'PP', _('popular title')
+        SHORT_TITLE = 'ST', _('short title')
+        OTHER_LANGUAGE = 'OL', _('other language')
+
+    work = models.ForeignKey(
+        'Work',
+        on_delete = models.CASCADE,
+        related_name = 'alternative_titles'
+    )
+    title = models.TextField(
+        null = True,
+        blank = True,
+        verbose_name = 'title'
+    )
+    title_type = models.CharField(
+        max_length = 2,
+        null = True,
+        blank = True,
+        choices = TitleType,
+        default = None
+    )
 
 # probably there will be no m:n for this
 class ReferenceWork(RelatedEntity):

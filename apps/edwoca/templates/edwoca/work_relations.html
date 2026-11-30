@@ -13,7 +13,7 @@
 </h2>
 
 {% for expression in object.expressions.all %}
-    <div class="flex">
+    <div class="flex my-5">
         <div class="flex-1">
             <a href="{% url 'edwoca:expression_relations' expression.id %}">
                 {{ expression }}
@@ -54,42 +54,33 @@
         </div>
     </div>
 {% else %}
-{# use htmx stuff here #}
-    <form>
-        <label class="form-control">
-            <div class="label">
-                <span class="label-text">
-                    {% translate 'collection' %}
-                </span>
-            </div>
-            <div class="flex">
-                <div class="flex-1">
-                    {{ collection_search_form.q }}
-                </div>
-                <input type="submit" value="{% translate 'search' %}" class="btn btn-outline border-l-0">
-            </div>
-        </label>
-    </form>
+    {% include 'edwoca/partials/htmx/search.html' with label='parent work' search_type='work' field_name='parent_work' app='edwoca' model_name='work' target_app='edwoca' target_model='work' target_id='work' id=object.id placeholder='search works' %}
 {% endif %}
 
 <h2>
     {% translate 'sibling relations' %}
 </h2>
 
-🚧 <p class="note"> under construction </p> 🚧
+<p class="note"> 🚧 under construction 🚧 </p>
 
 {% if object.child_works.count %}
     <h2>
         {% translate 'child relations' %}
     </h2>
 
-    {% for child in object.child_works %}
-        <div class="flex">
-            <div class="flex-1">
-                {{ child }}
+    {% if object.child_works.count %}
+        <h2>
+            {% translate 'child relations' %}
+        </h2>
+
+        {% for child in object.child_works %}
+            <div class="flex">
+                <div class="flex-1">
+                    {{ child }}
+                </div>
             </div>
-        </div>
-    {% endfor %}
+        {% endfor %}
+    {% endif %}
 {% endif %}
 
 <h2 class="my-5">
@@ -101,37 +92,5 @@
     {{ form.as_daisy }}
     <input type="submit" id="submit-form" class="hidden">
 </form>
-
-{# what's this? #}
-{# HIER WIRD DER EXPRESSIONEN-BLOCK DURCH DEN HTMX-CONTAINER ERSETZT #}
-<div id="expression-list-container">
-    {% include 'edwoca/partials/work/expression_list.html' %}
-</div>
-
-
-<div class="bg-white border border-base-300 p-5 mb-10">
-    <div class="prose">
-        <h2> Bearbeitungsschichten </h2>
-        <em> Bearbeitungsschichten, die auf diese Manifestation verweisen, erscheinen hier </em>
-        <ul>
-        {% for modification in object.relating_modifications.all %}
-            <li>
-                {% if modification.item.manifestation.is_singleton %}
-                    <a href="{% url 'edwoca:manifestation_manuscript' modification.item.manifestation.id %}" class="flex-1">
-                        {{ modification.item.manifestation }} &ndash; {{ modification }}
-                    </a>
-                {% else %}
-                    <a href="{% url 'edwoca:item_manuscript' modification.item.id %}" class="flex-1">
-                        {{ modification.item }} &ndash; {{ modification }}
-                    </a>
-                {% endif %}
-            </li>
-        {% empty %}
-            <li> <em> keine eingehenden Verknüpfungen </em> </li>
-        {% endfor %}
-        </ul>
-
-    </div>
-</div>
 
 {% endblock %}

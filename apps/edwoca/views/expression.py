@@ -45,20 +45,10 @@ class ExpressionCreateView(EntityMixin, CreateView):
     def get_success_url(self):
         return reverse_lazy('edwoca:expression_update', kwargs = {'pk': self.object.id})
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if 'title_formset' not in context:
-            if self.request.POST:
-                context['title_formset'] = ExpressionTitleFormSet(self.request.POST, self.request.FILES)
-            else:
-                ExpressionTitleFormSet.can_delete = False
-                context['title_form_set'] = ExpressionTitleFormSet()
-        return context
-
     def form_valid(self, form):
         self.object = form.save(commit=False)
         self.object.work = Work.objects.get(id=self.kwargs['work_id'])
-        title_formset = ExpressionTitleFormSet(self.request.POST, self.request.FILES, instance=self.object)
+        #title_formset = ExpressionTitleFormSet(self.request.POST, self.request.FILES, instance=self.object)
 
         if title_formset.is_valid():
             self.object.save()
@@ -71,7 +61,6 @@ class ExpressionCreateView(EntityMixin, CreateView):
     def form_invalid(self, form, title_formset=None):
         context = self.get_context_data(form=form, title_formset=title_formset)
         return self.render_to_response(context)
-
 
 
 def expression_update(request, pk):
@@ -135,15 +124,39 @@ class IndexNumberDeleteView(DeleteView):
         return reverse_lazy('edwoca:expression_update', kwargs={'pk': self.object.expression.id})
 
 
+def expression_title(request, pk):
+    expression = get_object_or_404(Expression, pk = pk)
+    template = 'edwoca/expression_title.html'
+    add_alternative_title_string = 'add-alternative-title'
+    delete_alternative_title_string = 'delete-alternative-title'
 
-class ExpressionTitleUpdateView(EntityMixin, TitleUpdateView):
-    model = Expression
-    form_class = ExpressionTitleFormSet
-    formset_property = 'titles'
-    template_name = 'edwoca/expression_title.html'
+    context = {
+        'object': expression,
+        'entity_type': 'expression'
+    }
 
-    def get_success_url(self):
-        return reverse_lazy('edwoca:expression_title', kwargs = {'pk': self.object.id})
+    def get_alternative_title_form_prefix(title):
+        return f'alternative-title-{title.pk}'
+
+    if request.method == 'POST':
+        title_form = ExpressionTitleForm(request.POST, instance = expression)
+
+        if title_form.is_valid():
+            title_form.save()
+        else:
+            context.update({
+                'form': title_form,
+            })
+            return render(request, template, context)
+        return redirect('edwoca:expression_title', pk = pk)
+
+    else:
+        title_form = ExpressionTitleForm(instance = expression)
+
+        context.update({
+            'form': title_form,
+        })
+        return render(request, template, context)
 
 
 class ExpressionContributorsUpdateView(EntityMixin, ContributorsUpdateView):
@@ -162,10 +175,50 @@ class ExpressionContributorRemoveView(DeleteView):
         return reverse_lazy('edwoca:expression_contributors', kwargs={'pk': self.object.expression.id})
 
 
-class ExpressionRelationsUpdateView(EntityMixin, RelationsUpdateView):
-    template_name = 'edwoca/expression_relations.html'
-    model = Expression
-    form_class = RelatedExpressionForm
+def expression_relations(request, pk):
+    path = 'edwoca/expression_relations.html'
+    add_work_string = 'add-work'
+    remove_from_collection_string = 'remove-from-collection'
+    expression = get_object_or_404(Expression, pk=pk)
+
+    context = {
+        'object': expression,
+        'add_work_string': add_work_string,
+        'remove_from_collection_string': remove_from_collection_string,
+        'entity_type': 'expression'
+    }
+
+    if request.method == 'POST':
+        form = ExpressionRelationsForm(request.POST, instance = expression)
+
+        if add_work_string in request.POST:
+            work = Work.objects.create(
+                working_title = expression.working_title
+            )
+            expression.work = work
+            expression.save()
+
+        if remove_from_collection_string in request.POST:
+            expression.parent_expression = None
+
+        if form.is_valid():
+            form.save()
+        else:
+            context.update({
+                'form': form
+            })
+            return render(request, path, context)
+
+        return redirect('edwoca:expression_relations', pk = expression.pk)
+
+    else:
+        form = ExpressionRelationsForm(instance = expression)
+
+        context.update({
+            'form': form
+        })
+
+        return render(request, path, context)
 
 
 class RelatedExpressionAddView(RelatedEntityAddView):
@@ -201,21 +254,59 @@ class ExpressionMediumofperformanceUpdateView(EntityMixin, UpdateView):
     fields = []
 
 
-# probably make this a function
-class ExpressionMovementsUpdateView(EntityMixin, FormsetUpdateView):
-    model = Expression
-    form_class = MovementFormSet
-    template_name = 'edwoca/expression_movement.html'
-    formset_property = 'movements'
+def expression_movements(request, pk):
+    def get_movement_prefix(pk):
+        return f'movement-{pk}'
 
-    def get_success_url(self):
-        return reverse_lazy('edwoca:expression_movement', kwargs={'pk': self.object.pk})
+    expression = get_object_or_404(Expression, pk = pk)
+    template = 'edwoca/expression_movements.html'
+    add_movement_string = 'add-movement'
+    delete_movement_string = 'delete-movement'
+
+    context = {
+        'object': expression,
+        'entity_type': 'expression',
+        'add_movement_string': add_movement_string,
+        'delete_movement_string': delete_movement_string
+    }
+
+    if request.method == 'POST':
+        movement_forms = []
+
+        if add_movement_string in request.POST:
+            Movement.objects.create(expression = expression)
+
+        if delete_movement_string in request.POST:
+            movement_pk = request.POST.get(delete_movement_string, None)
+            movement = get_object_or_404(Movement, pk = movement_pk)
+            movement.delete()
+
+        for movement in expression.movements.all():
+            movement_forms += [ MovementForm(request.POST, instance = movement, prefix = get_movement_prefix(movement.pk)) ]
+
+        if all(f.is_valid() for f in movement_forms):
+            for f in movement_forms:
+                f.save()
+        else:
+            context.update({'movement_forms': movement_forms})
+            return render(request, template, context)
+
+        return redirect('edwoca:expression_movements', pk = expression.pk)
+
+    else:
+        movement_forms = []
+
+        for movement in expression.movements.all():
+            movement_forms += [ MovementForm(instance = movement, prefix = get_movement_prefix(movement.pk)) ]
+
+        context.update({'movement_forms': movement_forms})
+        return render(request, template, context)
 
 
 class ExpressionCommentUpdateView(EntityMixin, UpdateView):
     model = Expression
     form_class = ExpressionCommentForm
-    template_name = 'edwoca/simple_form.html'
+    template_name = 'edwoca/expression_comment.html'
 
     def get_success_url(self):
         return reverse_lazy('edwoca:expression_comment', kwargs={'pk': self.object.pk})

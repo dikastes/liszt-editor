@@ -7,8 +7,20 @@ from dmad_on_django.models import Status
 from liszt_util.models import Sortable
 from dmrism.models import BaseContributor, BaseBib, RelatedEntity, BasePersonDedication, BaseCorporationDedication
 from dmrism.models.base import TrackedModel
+from .work import Work
 
 class Expression(Sortable, WeBaseClass, TrackedModel):
+    working_title = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('working title')
+        )
+    base_of_standardization = models.CharField(
+            max_length = 4,
+            choices = Work.BaseOfStandardization,
+            default = None,
+            null = True
+        )
     work_catalog_number = models.CharField(
             max_length=20,
             unique=True,
@@ -89,10 +101,11 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
     _group_field_names = ['work']
 
     def __str__(self):
-        #return ' | '.join(str(index_number) for index_number in self.index_numbers.all()) or 'ohne WV-Nr.'
-        if temp_titles := self.titles.filter(status = Status.TEMPORARY):
-            return temp_titles.first().title
-        return '<ohne Titel>'
+        return self.working_title or "< ohne Titel >"
+
+    @property
+    def title_body(self):
+        return self.working_title
 
     def save(self, *args, **kwargs):
 
@@ -201,6 +214,7 @@ class Movement(models.Model):
             choices = Language,
             default = None,
             null = True,
+            blank = True,
             verbose_name = _('language')
         )
     textual_incipit = models.TextField(
@@ -226,10 +240,15 @@ class Movement(models.Model):
             verbose_name=_('meter')
         )
     extent = models.CharField(
-            max_length = 20,
+            max_length=100,
             blank = True,
             null = True
         )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.pk and not hasattr(self, 'key'):
+            self.key = Key.objects.create()
 
 
 class IndexNumber(models.Model):
@@ -296,19 +315,22 @@ class Key(models.Model):
             max_length=1,
             choices=Note,
             default=Note.C,
-            verbose_name=_('note')
+            verbose_name=_('note'),
+            null = True
         )
     accidental = models.CharField(
             max_length=2,
             choices=Acc,
             default=Acc.NULL,
-            verbose_name=_('accidental')
+            verbose_name=_('accidental'),
+            null = True
         )
     mode = models.CharField(
             max_length=2,
             choices=Mode,
             default=Mode.MAJOR,
-            verbose_name=_('mode')
+            verbose_name=_('mode'),
+            null = True
         )
 
 

@@ -49,12 +49,109 @@ class WorkForm(GenericAsDaisyMixin, ModelForm):
                 }),
         }
 
+    def catalog_number_as_daisy(self):
+        form = div(cls='my-5')
 
-class WorkTitleForm(TitleForm):
+        number_field = self['work_catalog_number']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(number_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(number_field))
+
+        return mark_safe(str(form))
+
+    def gnd_id_as_daisy(self):
+        form = div(cls='my-5')
+
+        id_field = self['gnd_id']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(id_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(id_field))
+
+        return mark_safe(str(form))
+
+    def comment_as_daisy(self):
+        form = div(cls='my-5')
+
+        comment_field = self['private_head_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(comment_field))
+
+        return mark_safe(str(form))
+
+
+class WorkTitleForm(ModelForm):
     class Meta(TitleForm.Meta):
-        model = WorkTitle
-        fields = TitleForm.Meta.fields + ['work']
-        widgets = dict(TitleForm.Meta.widgets, **{ 'work': HiddenInput() })
+        model = Work
+        fields = [
+            'working_title',
+            'base_of_standardization',
+            'preferred_title',
+            'private_title_comment'
+        ]
+        widgets = {
+            'working_title': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            }),
+            'base_of_standardization': Select( attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }),
+            'preferred_title': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            }),
+            'private_title_comment': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            }),
+        }
+
+    def as_daisy(self):
+        form = div(cls='my-5')
+
+        working_title_field = self['working_title']
+        standardization_field = self['base_of_standardization']
+        preferred_title_field = self['preferred_title']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(working_title_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(working_title_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(standardization_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(standardization_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(preferred_title_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(preferred_title_field))
+
+        return mark_safe(str(form))
+
+    def comment_as_daisy(self):
+        form = div(cls='my-5')
+
+        comment_field = self['private_title_comment']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(comment_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(comment_field))
+
+        return mark_safe(str(form))
 
 
 class WorkHistoryForm(ModelForm, SimpleFormMixin):
@@ -159,16 +256,6 @@ class RelatedWorkForm(ModelForm):
 
         return mark_safe(str(form))
 
-
-WorkTitleFormSet = inlineformset_factory(
-        Work,
-        WorkTitle,
-        form = WorkTitleForm,
-        formset = SkipEmptyTitleFormSet,
-        extra = 1,
-        max_num = 100,
-        can_delete = True
-    )
 
 class WorkCreateForm(GenericAsDaisyMixin, forms.Form):
     temporary_title = forms.CharField(label='Temporärer Titel', max_length=255, required=True, widget=TextInput(attrs={'class': 'input input-bordered w-full'}))

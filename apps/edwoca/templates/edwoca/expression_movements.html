@@ -1,0 +1,47 @@
+{% extends 'edwoca/base.html' %}
+
+{% load i18n %}
+
+{% block content %}
+
+<form id="form" class="hidden" method="post">
+    {% csrf_token %}
+    <input id="submit-form" type="submit" />
+</form>
+
+<h2 class="my-5">
+    {% translate 'movements' %}
+</h2>
+
+{% for form in movement_forms %}
+    <div class="collapse bg-base-100 my-5 collapse-arrow">
+        <input type="checkbox" />
+        <div class="collapse-title truncate">
+            {% if form.instance.title %}
+                {{ form.instance.title }}
+            {% else %}
+                &laquo;
+                {% translate 'no title' %}
+                &raquo;
+            {% endif %}
+        </div>
+        <div class="collapse-content">
+            {{ form.as_daisy }}
+            <div class="flex my-5">
+                <div class="flex-1"></div>
+                <button class="btn btn-outline btn-primary" form="form" name="{{ delete_movement_string }}" value="{{ form.instance.pk }}">
+                    {% translate 'remove movement' %}
+                </button>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+<div class="flex">
+    <div class="flex-1"></div>
+    <button class="btn btn-outline" form="form" name="{{ add_movement_string }}">
+        {% translate 'add movement' %}
+    </button>
+</div>
+
+{% endblock %}
