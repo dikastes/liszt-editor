@@ -1,0 +1,61 @@
+{% load i18n %}
+
+<div class="flex flex-col h-full">
+    <ul class="menu p-0 flex-1">
+        <li>
+            <a
+            href="{% url 'edwoca:tag_update' object.id %}"
+            {% if 'update' in request.path %}class="active"{% endif %}
+            >
+            {% translate 'update' %}
+            </a>
+        </li>
+        <li>
+            <a
+            href="{% url 'edwoca:tag_works' object.id %}"
+            {% if 'works' in request.path %}class="active"{% endif %}
+            >
+            {% translate 'works' %}
+            </a>
+        </li>
+        <li>
+            <a
+            href="{% url 'edwoca:tag_expressions' object.id %}"
+            {% if 'expressions' in request.path %}class="active"{% endif %}
+            >
+            {% translate 'expressions' %}
+            </a>
+        </li>
+        <li>
+            <a
+            href="{% url 'edwoca:tag_manifestations' object.id %}"
+            {% if 'manifestations' in request.path %}class="active"{% endif %}
+            >
+            {% translate 'manifestations' %}
+            </a>
+        </li>
+        <li>
+            <a
+            href="{% url 'edwoca:tag_items' object.id %}"
+            {% if 'items' in request.path %}class="active"{% endif %}
+            >
+            {% translate 'items' %}
+            </a>
+        </li>
+    </ul>
+    <div class="flex-1"></div>
+    <ul class="menu p-0 flex-0">
+        <li>
+            <a href="{% url 'edwoca:tag_delete' object.pk %}"
+            {% if 'delete' in request.path %}class="active"{% endif %}
+            >
+                {% translate 'delete' %}
+            </a>
+        </li>
+        <li>
+            <a class="primary" href="{% url 'edwoca:tag_list' %}">
+                {% translate 'back' %}
+            </a>
+        </li>
+    </ul>
+</div>

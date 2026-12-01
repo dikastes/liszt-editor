@@ -10,6 +10,7 @@ from dominate.util import raw
 from dmad_on_django.forms import SearchForm
 from dmad_on_django.models import Period
 from dominate.tags import div, label, span, a
+from ..models import Tag
 
 
 class SimpleFormMixin:
@@ -894,3 +895,17 @@ class BaseHistoryPlaceForm(ModelForm, SimpleFormMixin):
                             )
 
         return mark_safe(str(palette))
+
+
+class TagForm(ModelForm, SimpleFormMixin):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = Tag
+        fields = ['tag_label']
+        widgets = {
+            'tag_label': TextInput(attrs = {
+                'class': SimpleFormMixin.text_input_classes,
+                'form': 'form'
+            })
+        }

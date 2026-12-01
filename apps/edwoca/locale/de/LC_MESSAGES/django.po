@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 10:12+0100\n"
+"POT-Creation-Date: 2026-12-01 16:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/edwoca/forms/base.py:255 apps/edwoca/forms/base.py:722
+#: apps/edwoca/forms/base.py:256 apps/edwoca/forms/base.py:723
 #: apps/edwoca/forms/dedication.py:104 apps/edwoca/forms/dedication.py:196
 #: apps/edwoca/forms/dedication.py:288 apps/edwoca/forms/dedication.py:406
 #: apps/edwoca/forms/item.py:251 apps/edwoca/forms/item.py:351
@@ -27,7 +27,7 @@ msgstr ""
 msgid "imprecision"
 msgstr "Unschärfe"
 
-#: apps/edwoca/forms/base.py:261 apps/edwoca/forms/base.py:731
+#: apps/edwoca/forms/base.py:262 apps/edwoca/forms/base.py:732
 #: apps/edwoca/forms/dedication.py:113 apps/edwoca/forms/dedication.py:205
 #: apps/edwoca/forms/dedication.py:297 apps/edwoca/forms/dedication.py:415
 #: apps/edwoca/forms/item.py:260 apps/edwoca/forms/item.py:360
@@ -37,7 +37,7 @@ msgstr "Unschärfe"
 msgid "time mode"
 msgstr "Art der Datierung"
 
-#: apps/edwoca/forms/base.py:266 apps/edwoca/forms/base.py:739
+#: apps/edwoca/forms/base.py:267 apps/edwoca/forms/base.py:740
 #: apps/edwoca/forms/dedication.py:121 apps/edwoca/forms/dedication.py:213
 #: apps/edwoca/forms/dedication.py:305 apps/edwoca/forms/dedication.py:423
 #: apps/edwoca/forms/item.py:265 apps/edwoca/forms/item.py:365
@@ -47,7 +47,7 @@ msgstr "Art der Datierung"
 msgid "not before mode"
 msgstr "Typ"
 
-#: apps/edwoca/forms/base.py:272 apps/edwoca/forms/base.py:748
+#: apps/edwoca/forms/base.py:273 apps/edwoca/forms/base.py:749
 #: apps/edwoca/forms/dedication.py:130 apps/edwoca/forms/dedication.py:222
 #: apps/edwoca/forms/dedication.py:314 apps/edwoca/forms/dedication.py:432
 #: apps/edwoca/forms/item.py:271 apps/edwoca/forms/item.py:371
@@ -57,7 +57,7 @@ msgstr "Typ"
 msgid "not after mode"
 msgstr "Typ"
 
-#: apps/edwoca/forms/base.py:278 apps/edwoca/forms/base.py:757
+#: apps/edwoca/forms/base.py:279 apps/edwoca/forms/base.py:758
 #: apps/edwoca/forms/dedication.py:139 apps/edwoca/forms/dedication.py:231
 #: apps/edwoca/forms/dedication.py:323 apps/edwoca/forms/dedication.py:441
 #: apps/edwoca/forms/item.py:277 apps/edwoca/forms/item.py:377
@@ -67,7 +67,7 @@ msgstr "Typ"
 msgid "start"
 msgstr "Start"
 
-#: apps/edwoca/forms/base.py:283 apps/edwoca/forms/base.py:762
+#: apps/edwoca/forms/base.py:284 apps/edwoca/forms/base.py:763
 #: apps/edwoca/forms/dedication.py:144 apps/edwoca/forms/dedication.py:236
 #: apps/edwoca/forms/dedication.py:328 apps/edwoca/forms/dedication.py:446
 #: apps/edwoca/forms/item.py:282 apps/edwoca/forms/item.py:382
@@ -77,8 +77,8 @@ msgstr "Start"
 msgid "end"
 msgstr "Ende"
 
-#: apps/edwoca/forms/base.py:289 apps/edwoca/forms/base.py:775
-#: apps/edwoca/forms/base.py:846 apps/edwoca/forms/dedication.py:28
+#: apps/edwoca/forms/base.py:290 apps/edwoca/forms/base.py:776
+#: apps/edwoca/forms/base.py:847 apps/edwoca/forms/dedication.py:28
 #: apps/edwoca/forms/dedication.py:157 apps/edwoca/forms/dedication.py:249
 #: apps/edwoca/forms/dedication.py:341 apps/edwoca/forms/dedication.py:459
 #: apps/edwoca/forms/item.py:292 apps/edwoca/forms/item.py:392
@@ -86,13 +86,13 @@ msgstr "Ende"
 #: apps/edwoca/forms/letter.py:70 apps/edwoca/forms/letter.py:149
 #: apps/edwoca/forms/manifestation.py:364
 #: apps/edwoca/forms/manifestation.py:913
-#: apps/edwoca/forms/manifestation.py:1117
-#: apps/edwoca/forms/manifestation.py:1173 apps/edwoca/forms/modification.py:65
+#: apps/edwoca/forms/manifestation.py:1118
+#: apps/edwoca/forms/manifestation.py:1174 apps/edwoca/forms/modification.py:65
 msgid "based on source"
 msgstr "nach Vorlage"
 
-#: apps/edwoca/forms/base.py:289 apps/edwoca/forms/base.py:775
-#: apps/edwoca/forms/base.py:846 apps/edwoca/forms/dedication.py:28
+#: apps/edwoca/forms/base.py:290 apps/edwoca/forms/base.py:776
+#: apps/edwoca/forms/base.py:847 apps/edwoca/forms/dedication.py:28
 #: apps/edwoca/forms/dedication.py:157 apps/edwoca/forms/dedication.py:249
 #: apps/edwoca/forms/dedication.py:341 apps/edwoca/forms/dedication.py:459
 #: apps/edwoca/forms/item.py:292 apps/edwoca/forms/item.py:392
@@ -100,56 +100,56 @@ msgstr "nach Vorlage"
 #: apps/edwoca/forms/letter.py:70 apps/edwoca/forms/letter.py:149
 #: apps/edwoca/forms/letter.py:324 apps/edwoca/forms/manifestation.py:364
 #: apps/edwoca/forms/manifestation.py:913
-#: apps/edwoca/forms/manifestation.py:1117
-#: apps/edwoca/forms/manifestation.py:1173 apps/edwoca/forms/modification.py:65
+#: apps/edwoca/forms/manifestation.py:1118
+#: apps/edwoca/forms/manifestation.py:1174 apps/edwoca/forms/modification.py:65
 msgid "inferred"
 msgstr "ermittelt"
 
-#: apps/edwoca/forms/base.py:422
+#: apps/edwoca/forms/base.py:423
 msgid "calculate"
 msgstr "Datierung berechnen"
 
-#: apps/edwoca/forms/base.py:423
+#: apps/edwoca/forms/base.py:424
 msgid "clear"
 msgstr "Datierung leeren"
 
-#: apps/edwoca/forms/base.py:429
+#: apps/edwoca/forms/base.py:430
 msgid "point in time"
 msgstr "Zeitpunkt"
 
-#: apps/edwoca/forms/base.py:575
+#: apps/edwoca/forms/base.py:576
 msgid "open"
 msgstr "öffnen"
 
-#: apps/edwoca/forms/base.py:608 apps/edwoca/forms/expression.py:167
+#: apps/edwoca/forms/base.py:609 apps/edwoca/forms/expression.py:167
 #: apps/edwoca/forms/item.py:169 apps/edwoca/forms/letter.py:198
 #: apps/edwoca/forms/manifestation.py:256 apps/edwoca/forms/work.py:178
 msgid "first save"
 msgstr "Datum"
 
-#: apps/edwoca/forms/base.py:614 apps/edwoca/forms/expression.py:173
+#: apps/edwoca/forms/base.py:615 apps/edwoca/forms/expression.py:173
 #: apps/edwoca/forms/item.py:175 apps/edwoca/forms/letter.py:204
 #: apps/edwoca/forms/manifestation.py:262 apps/edwoca/forms/work.py:184
 msgid "last save"
 msgstr "letzte Bearbeitung"
 
-#: apps/edwoca/forms/base.py:638
+#: apps/edwoca/forms/base.py:639
 msgid "editing history"
 msgstr "Bearbeitungshistorie"
 
-#: apps/edwoca/forms/base.py:639
+#: apps/edwoca/forms/base.py:640
 msgid "initial recording"
 msgstr "Ersterfassung"
 
-#: apps/edwoca/forms/base.py:651
+#: apps/edwoca/forms/base.py:652
 msgid "further recording"
 msgstr "Weitere Bearbeitung"
 
-#: apps/edwoca/forms/base.py:698 apps/edwoca/forms/item.py:610
+#: apps/edwoca/forms/base.py:699 apps/edwoca/forms/item.py:610
 msgid "text type"
 msgstr "Textart"
 
-#: apps/edwoca/forms/base.py:767 apps/edwoca/forms/dedication.py:149
+#: apps/edwoca/forms/base.py:768 apps/edwoca/forms/dedication.py:149
 #: apps/edwoca/forms/dedication.py:241 apps/edwoca/forms/dedication.py:333
 #: apps/edwoca/forms/dedication.py:451 apps/edwoca/forms/item.py:287
 #: apps/edwoca/forms/item.py:387 apps/edwoca/forms/item.py:934
@@ -259,35 +259,39 @@ msgstr "Quellentitel"
 msgid "choose library"
 msgstr "Bibliothek auswählen"
 
-#: apps/edwoca/models/base.py:112
+#: apps/edwoca/models/base.py:20
+msgid "tag label"
+msgstr "Bezeichnung"
+
+#: apps/edwoca/models/base.py:143
 msgid "copy of"
 msgstr "Kopie von"
 
-#: apps/edwoca/models/base.py:1042
+#: apps/edwoca/models/base.py:1073
 msgid "<< publisher >>"
 msgstr "<< Verlag >>"
 
-#: apps/edwoca/models/base.py:1142
+#: apps/edwoca/models/base.py:1173
 msgid "Composer"
 msgstr "Komponist"
 
-#: apps/edwoca/models/base.py:1143
+#: apps/edwoca/models/base.py:1174
 msgid "Writer"
 msgstr "Schreiber"
 
-#: apps/edwoca/models/base.py:1144
+#: apps/edwoca/models/base.py:1175
 msgid "Translator"
 msgstr "Übersetzer"
 
-#: apps/edwoca/models/base.py:1145
+#: apps/edwoca/models/base.py:1176
 msgid "Poet"
 msgstr "Dichter"
 
-#: apps/edwoca/models/base.py:1146
+#: apps/edwoca/models/base.py:1177
 msgid "Dedicatee"
 msgstr "Widmungsträger"
 
-#: apps/edwoca/models/base.py:1166 apps/edwoca/models/base.py:1275
+#: apps/edwoca/models/base.py:1197 apps/edwoca/models/base.py:1306
 #: apps/edwoca/models/expression.py:210
 #: apps/edwoca/templates/edwoca/bib_update.html:29
 #: apps/edwoca/templates/edwoca/expression_title.html:13
@@ -296,40 +300,40 @@ msgstr "Widmungsträger"
 msgid "title"
 msgstr "Titel"
 
-#: apps/edwoca/models/base.py:1172
+#: apps/edwoca/models/base.py:1203
 msgid "status"
 msgstr "Status"
 
-#: apps/edwoca/models/base.py:1178 apps/edwoca/models/expression.py:218
+#: apps/edwoca/models/base.py:1209 apps/edwoca/models/expression.py:218
 msgid "language"
 msgstr "Sprache"
 
-#: apps/edwoca/models/base.py:1195
+#: apps/edwoca/models/base.py:1226
 msgid "Published"
 msgstr "veröffentlicht"
 
-#: apps/edwoca/models/base.py:1231
+#: apps/edwoca/models/base.py:1262
 msgid "description of modification"
 msgstr "Beschreibung der Modifikationen"
 
-#: apps/edwoca/models/base.py:1259 apps/edwoca/models/base.py:1271
+#: apps/edwoca/models/base.py:1290 apps/edwoca/models/base.py:1302
 #: apps/edwoca/models/expression.py:318
 msgid "note"
 msgstr "Notiz"
 
-#: apps/edwoca/models/base.py:1263
+#: apps/edwoca/models/base.py:1294
 msgid "addition"
 msgstr "Hinzufügung"
 
-#: apps/edwoca/models/base.py:1267
+#: apps/edwoca/models/base.py:1298
 msgid "correction"
 msgstr "Korrektur"
 
-#: apps/edwoca/models/base.py:1291
+#: apps/edwoca/models/base.py:1322
 msgid "<writer>"
 msgstr "<Schreiber>"
 
-#: apps/edwoca/models/base.py:1292
+#: apps/edwoca/models/base.py:1323
 msgid "<handwriting>"
 msgstr "<Handschrift>"
 
@@ -378,7 +382,7 @@ msgstr "Kommentar"
 msgid "private comment"
 msgstr "interner Kommentar"
 
-#: apps/edwoca/models/expression.py:98
+#: apps/edwoca/models/expression.py:98 apps/edwoca/models/work.py:132
 msgid "public comment"
 msgstr "öffentlicher Kommentar"
 
@@ -737,7 +741,7 @@ msgstr "Literatur durchsuchen"
 #: apps/edwoca/templates/edwoca/manifestation_update.html:110
 #: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:64
 #: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:103
-#: apps/edwoca/templates/edwoca/partials/search_form_switcher.html:12
+#: apps/edwoca/templates/edwoca/partials/search_form_switcher.html:13
 msgid "search"
 msgstr "suchen"
 
@@ -823,7 +827,7 @@ msgid "add movement"
 msgstr "Satz anlegen"
 
 #: apps/edwoca/templates/edwoca/expression_relations.html:12
-#: apps/edwoca/templates/edwoca/list.html:152
+#: apps/edwoca/templates/edwoca/list.html:162
 #: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:43
 #: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:61
 #: apps/edwoca/templates/edwoca/work_update.html:7
@@ -872,6 +876,21 @@ msgstr "untergeordnete Bezüge"
 #: apps/edwoca/templates/edwoca/work_relations.html:87
 msgid "relations comment"
 msgstr "Kommentar"
+
+#: apps/edwoca/templates/edwoca/expression_update.html:13
+#: apps/edwoca/templates/edwoca/manifestation_update.html:90
+#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:82
+#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:100
+#: apps/edwoca/templatetags/entity_labels.py:14
+msgid "expression"
+msgstr "Fassung"
+
+#: apps/edwoca/templates/edwoca/expression_update.html:73
+#: apps/edwoca/templates/edwoca/item_update.html:41
+#: apps/edwoca/templates/edwoca/list.html:96
+#: apps/edwoca/templates/edwoca/work_update.html:36
+msgid "tags"
+msgstr "Tags"
 
 #: apps/edwoca/templates/edwoca/history.html:15
 #: apps/edwoca/templates/edwoca/letter_update.html:7
@@ -945,7 +964,7 @@ msgid "item characteristics"
 msgstr "Exemplarspezifika"
 
 #: apps/edwoca/templates/edwoca/item_manuscript.html:26
-#: apps/edwoca/templates/edwoca/list.html:161
+#: apps/edwoca/templates/edwoca/list.html:171
 msgid "modified print"
 msgstr "modifizierter Druck"
 
@@ -1120,35 +1139,8 @@ msgstr "Digitalisat hinzufügen"
 msgid "work relations"
 msgstr "Werkbezüge"
 
-#: apps/edwoca/templates/edwoca/library_list.html:16
-#: apps/edwoca/templates/edwoca/list.html:108
-msgid "page"
-msgstr "Seite"
-
-#: apps/edwoca/templates/edwoca/library_list.html:16
-#: apps/edwoca/templates/edwoca/library_list.html:38
-#: apps/edwoca/templates/edwoca/list.html:108
-#: apps/edwoca/templates/edwoca/list.html:133
-msgid "of"
-msgstr "von"
-
-#: apps/edwoca/templates/edwoca/library_list.html:34
-#: apps/edwoca/templates/edwoca/list.html:129
-msgid "result"
-msgstr "Ergebnis"
-
-#: apps/edwoca/templates/edwoca/library_list.html:36
-#: apps/edwoca/templates/edwoca/list.html:131
-msgid "to"
-msgstr "bis"
-
-#: apps/edwoca/templates/edwoca/library_list.html:41
-#: apps/edwoca/templates/edwoca/list.html:136
-msgid "for query"
-msgstr "für Suche nach"
-
 #: apps/edwoca/templates/edwoca/library_update.html:8
-#: apps/edwoca/templates/edwoca/list.html:173
+#: apps/edwoca/templates/edwoca/list.html:183
 #: apps/edwoca/templates/edwoca/manifestation_update.html:190
 #: apps/edwoca/templatetags/entity_labels.py:18
 msgid "library"
@@ -1158,14 +1150,18 @@ msgstr "Bibliothek"
 msgid "corporation"
 msgstr "Körperschaft"
 
-#: apps/edwoca/templates/edwoca/list.html:12 apps/edwoca/views/work.py:32
-#: apps/edwoca/views/work.py:327
+#: apps/edwoca/templates/edwoca/list.html:12
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:18
+#: apps/edwoca/views/tag.py:62 apps/edwoca/views/work.py:32
+#: apps/edwoca/views/work.py:364
 msgid "works"
 msgstr "Werke"
 
 #: apps/edwoca/templates/edwoca/list.html:22
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:26
 #: apps/edwoca/templates/edwoca/work_relations.html:12
 #: apps/edwoca/views/expression.py:27 apps/edwoca/views/expression.py:36
+#: apps/edwoca/views/tag.py:25 apps/edwoca/views/tag.py:70
 msgid "expressions"
 msgstr "Fassungen"
 
@@ -1187,55 +1183,88 @@ msgstr "Drucke"
 
 #: apps/edwoca/templates/edwoca/list.html:52
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:21
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:42
 #: apps/edwoca/views/item.py:51 apps/edwoca/views/item.py:63
+#: apps/edwoca/views/tag.py:86
 msgid "items"
 msgstr "Druckexemplare"
 
-#: apps/edwoca/templates/edwoca/list.html:76 apps/edwoca/views/item.py:694
-#: apps/edwoca/views/item.py:741
+#: apps/edwoca/templates/edwoca/list.html:76 apps/edwoca/views/item.py:712
+#: apps/edwoca/views/item.py:759
 msgid "libraries"
 msgstr "Bibliotheken"
 
-#: apps/edwoca/templates/edwoca/list.html:147
+#: apps/edwoca/templates/edwoca/list.html:118
+#: apps/edwoca/templates/edwoca/related_list.html:16
+msgid "page"
+msgstr "Seite"
+
+#: apps/edwoca/templates/edwoca/list.html:118
+#: apps/edwoca/templates/edwoca/list.html:143
+#: apps/edwoca/templates/edwoca/related_list.html:16
+#: apps/edwoca/templates/edwoca/related_list.html:38
+msgid "of"
+msgstr "von"
+
+#: apps/edwoca/templates/edwoca/list.html:139
+#: apps/edwoca/templates/edwoca/related_list.html:34
+msgid "result"
+msgstr "Ergebnis"
+
+#: apps/edwoca/templates/edwoca/list.html:141
+#: apps/edwoca/templates/edwoca/related_list.html:36
+msgid "to"
+msgstr "bis"
+
+#: apps/edwoca/templates/edwoca/list.html:146
+#: apps/edwoca/templates/edwoca/related_list.html:41
+msgid "for query"
+msgstr "für Suche nach"
+
+#: apps/edwoca/templates/edwoca/list.html:157
 msgid "create"
 msgstr "neu"
 
-#: apps/edwoca/templates/edwoca/list.html:155
+#: apps/edwoca/templates/edwoca/list.html:165
 #: apps/edwoca/templates/edwoca/manifestation_update.html:15
 msgid "manuscript"
 msgstr "Handschrift"
 
-#: apps/edwoca/templates/edwoca/list.html:158
+#: apps/edwoca/templates/edwoca/list.html:168
 msgid "manuscript collection"
 msgstr "Handschrift (Sammlung)"
 
-#: apps/edwoca/templates/edwoca/list.html:164
+#: apps/edwoca/templates/edwoca/list.html:174
 #: apps/edwoca/templates/edwoca/manifestation_update.html:147
 msgid "print"
 msgstr "Druck"
 
-#: apps/edwoca/templates/edwoca/list.html:167
+#: apps/edwoca/templates/edwoca/list.html:177
 msgid "print collection"
 msgstr "Druck (Sammlung)"
 
-#: apps/edwoca/templates/edwoca/list.html:170
+#: apps/edwoca/templates/edwoca/list.html:180
 msgid "composite"
 msgstr "Konvolut"
 
-#: apps/edwoca/templates/edwoca/list.html:176
+#: apps/edwoca/templates/edwoca/list.html:186
 #: apps/edwoca/templatetags/entity_labels.py:19
 msgid "letter"
 msgstr "Brief"
 
-#: apps/edwoca/templates/edwoca/list.html:187
+#: apps/edwoca/templates/edwoca/list.html:189
+msgid "tag"
+msgstr "Tag"
+
+#: apps/edwoca/templates/edwoca/list.html:200
 msgid "Sortierung"
 msgstr "Sortierung"
 
-#: apps/edwoca/templates/edwoca/list.html:200
+#: apps/edwoca/templates/edwoca/list.html:213
 msgid "ascending"
 msgstr "aufsteigend"
 
-#: apps/edwoca/templates/edwoca/list.html:213
+#: apps/edwoca/templates/edwoca/list.html:226
 msgid "descending"
 msgstr "absteigend"
 
@@ -1619,13 +1648,6 @@ msgstr "Arbeitstitel anlegen"
 msgid "identification"
 msgstr "Identifizierung"
 
-#: apps/edwoca/templates/edwoca/manifestation_update.html:90
-#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:82
-#: apps/edwoca/templates/edwoca/partials/forms/_modification_form.html:100
-#: apps/edwoca/templatetags/entity_labels.py:14
-msgid "expression"
-msgstr "Fassung"
-
 #: apps/edwoca/templates/edwoca/manifestation_update.html:176
 msgid "template copy"
 msgstr "Vorlageexemplar"
@@ -1680,6 +1702,7 @@ msgstr "Aufführungen"
 #: apps/edwoca/templates/edwoca/partials/item/item_menu.html:87
 #: apps/edwoca/templates/edwoca/partials/library/library_menu.html:35
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:115
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:52
 #: apps/edwoca/templates/edwoca/partials/work/work_menu.html:80
 msgid "delete"
 msgstr "löschen"
@@ -1689,6 +1712,7 @@ msgstr "löschen"
 #: apps/edwoca/templates/edwoca/partials/library/library_menu.html:40
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:121
 #: apps/edwoca/templates/edwoca/partials/manifestation/manifestation_menu.html:127
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:57
 #: apps/edwoca/templates/edwoca/partials/work/work_menu.html:85
 msgid "back"
 msgstr "zurück"
@@ -1826,7 +1850,7 @@ msgstr "keine Ausgabeform"
 msgid "no hits"
 msgstr "keine Treffer"
 
-#: apps/edwoca/templates/edwoca/partials/nav_switcher.html:24
+#: apps/edwoca/templates/edwoca/partials/nav_switcher.html:41
 msgid "save"
 msgstr "speichern"
 
@@ -1934,10 +1958,19 @@ msgstr ""
 msgid "cmp"
 msgstr ""
 
-#: apps/edwoca/templates/edwoca/partials/search_form_switcher.html:8
+#: apps/edwoca/templates/edwoca/partials/search_form_switcher.html:9
 #, python-format
 msgid "search %(type)s"
 msgstr "%(type)s suchen"
+
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:10
+msgid "update"
+msgstr "Anpassen"
+
+#: apps/edwoca/templates/edwoca/partials/tag/tag_menu.html:34
+#: apps/edwoca/views/tag.py:78
+msgid "manifestations"
+msgstr "Manifestationen"
 
 #: apps/edwoca/templates/edwoca/partials/tracked_model_display.html:5
 msgid "created"
@@ -2031,7 +2064,7 @@ msgstr "Modifizierten Druck anlegen"
 msgid "search persons"
 msgstr "Personen durchsuchen"
 
-#: apps/edwoca/views/manifestation/update.py:84
+#: apps/edwoca/views/manifestation/update.py:101
 msgid "search expressions"
 msgstr "Fassungen durchsuchen"
 

@@ -24,7 +24,16 @@
                     {% include 'edwoca/partials/navigation/item_navigation.html' %}
             {% endif %}
         </div>
-        {% if entity_type == 'manifestation' or entity_type == 'letter' or entity_type == 'item' %}
+        {% if entity_type in 'manifestation item work expression' %}
+            {% for tag in object.tags.all %}
+                <div class="mb-10">
+                    <a class="badge badge-outline" href="{% url 'edwoca:tag_'|add:entity_type|add:'s' tag.pk %}">
+                        {{ tag }}
+                    </a>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% if entity_type in 'manifestation letter item work expression' %}
             {% include 'edwoca/partials/tracked_model_display.html' %}
         {% endif %}
     </div>

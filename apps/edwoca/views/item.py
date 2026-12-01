@@ -91,14 +91,32 @@ class ItemBibliographyUpdateView(BaseBibliographyUpdateView):
 
 
 def item_update(request, pk):
+    add_tag_string = 'add-tag'
+    remove_tag_string = 'remove-tag'
     item = get_object_or_404(EdwocaItem, pk=pk)
+    template = 'edwoca/item_update.html'
 
     context = {
-            'object': item,
-            'entity_type': 'item'
-        }
+        'add_tag_string': add_tag_string,
+        'remove_tag_string': remove_tag_string,
+        'object': item,
+        'entity_type': 'item',
+        'tags': Tag.objects.all()
+    }
 
     if request.method == 'POST':
+        if add_tag_string in request.POST:
+            tag_pk = request.POST.get(add_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.items.add(item)
+            tag.save()
+
+        if remove_tag_string in request.POST:
+            tag_pk = request.POST.get(remove_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.items.remove(item)
+            tag.save()
+
         item_form = ItemForm(request.POST, instance=item)
 
         signature_forms = []
@@ -119,7 +137,7 @@ def item_update(request, pk):
                     'form': item_form,
                     'signature_forms': signature_forms
                 })
-            return render(request, 'edwoca/item_update.html', context)
+            return render(request, template, context)
 
         if 'add-signature' in request.POST:
             status = ItemSignature.Status.CURRENT
@@ -152,7 +170,7 @@ def item_update(request, pk):
                 'form': item_form,
                 'signature_forms': signature_forms
             })
-        return render(request, 'edwoca/item_update.html', context)
+        return render(request, template, context)
 
 
 @require_POST
@@ -697,7 +715,7 @@ class LibraryListView(EdwocaListView):
 
 class LibraryManuscriptsView(EdwocaListView):
     model = Manifestation
-    template_name = 'edwoca/library_list.html'
+    template_name = 'edwoca/related_list.html'
 
     def get_queryset(self):
         self.library = get_object_or_404(Library, pk=self.kwargs['pk'])
@@ -716,7 +734,7 @@ class LibraryManuscriptsView(EdwocaListView):
 
 class LibraryPrintsView(EdwocaListView):
     model = Item
-    template_name = 'edwoca/library_list.html'
+    template_name = 'edwoca/related_list.html'
 
     def get_queryset(self):
         self.library = get_object_or_404(Library, pk=self.kwargs['pk'])

@@ -12,7 +12,7 @@ from bib.models import ZotItem
 from ..forms import LetterForm, LetterMentioningForm
 from liszt_util.tools import snake_to_camel_case, camel_to_snake_case
 from haystack.generic_views import SearchView
-from ..models import Work, Expression, Manifestation, Item, Letter, LetterMentioning
+from ..models import Work, Expression, Manifestation, Item, Letter, LetterMentioning, Tag
 from dmrism.models import Library
 from edwoca import forms as edwoca_forms
 from edwoca import models as edwoca_models
@@ -132,7 +132,9 @@ class EdwocaListView(ListView):
         context['item_count'] = Item.objects.filter(manifestation__is_singleton = False).count()
         context['library_count'] = Library.objects.count()
         context['letter_count'] = Letter.objects.count()
+        context['tag_count'] = Tag.objects.count()
         context['list_entity_type'] = self.model.__name__.lower()
+
         return context
 
 

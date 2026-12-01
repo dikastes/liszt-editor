@@ -65,12 +65,29 @@ class ExpressionCreateView(EntityMixin, CreateView):
 
 def expression_update(request, pk):
     expression = get_object_or_404(Expression, pk=pk)
+    add_tag_string = 'add-tag'
+    remove_tag_string = 'remove-tag'
     context = {
         'object': expression,
-        'entity_type': 'expression'
+        'add_tag_string': add_tag_string,
+        'remove_tag_string': remove_tag_string,
+        'entity_type': 'expression',
+        'tags': Tag.objects.all()
     }
 
     if request.method == 'POST':
+        if add_tag_string in request.POST:
+            tag_pk = request.POST.get(add_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.expressions.add(expression)
+            tag.save()
+
+        if remove_tag_string in request.POST:
+            tag_pk = request.POST.get(remove_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.expressions.remove(expression)
+            tag.save()
+
         form = ExpressionForm(request.POST, instance=expression)
         if form.is_valid():
             form.save()

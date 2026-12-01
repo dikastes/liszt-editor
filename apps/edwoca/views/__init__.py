@@ -5,3 +5,4 @@ from .manifestation import *
 from .item import *
 from .composite import *
 from .letter import *
+from .tag import *

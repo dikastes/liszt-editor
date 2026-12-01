@@ -69,4 +69,33 @@
 </div>
 {% endcomment %}
 
+<h3 class="my-5">
+    {% translate 'tags' %}
+</h3>
+
+<p class="my-5">
+    {% for tag in tags %}
+        <button
+            {% if tag in object.tags.all %}
+                class="badge badge-outline badge-primary"
+                name="{{ remove_tag_string }}"
+            {% else %}
+                class="badge badge-outline"
+                name="{{ add_tag_string }}"
+            {% endif %}
+            value="{{ tag.pk }}"
+            form="form"
+            >
+            {{ tag }}
+            <span class="ml-2 font-bold">
+                {% if tag in object.tags.all %}
+                    x
+                {% else %}
+                    +
+                {% endif %}
+            </span>
+        </button>
+    {% endfor %}
+</p>
+
 {% endblock %}

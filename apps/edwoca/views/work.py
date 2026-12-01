@@ -53,11 +53,48 @@ def work_create(request):
     })
 
 
-class WorkUpdateView(EntityMixin, UpdateView):
-    model = Work
-    form_class = WorkForm
-    template_name = 'edwoca/work_update.html'
-    context_object_name = 'work'
+def work_update(request, pk):
+    work = get_object_or_404(Work, pk = pk)
+    add_tag_string = 'add-tag'
+    remove_tag_string = 'remove-tag'
+    template = 'edwoca/work_update.html'
+
+    context = {
+        'add_tag_string': add_tag_string,
+        'remove_tag_string': remove_tag_string,
+        'object': work,
+        'entity_type': 'work',
+        'tags': Tag.objects.all()
+    }
+
+    if request.method == 'POST':
+        if add_tag_string in request.POST:
+            tag_pk = request.POST.get(add_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.works.add(work)
+            tag.save()
+
+        if remove_tag_string in request.POST:
+            tag_pk = request.POST.get(remove_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.works.remove(work)
+            tag.save()
+
+        form = WorkForm(request.POST, instance = work)
+        if form.is_valid():
+            form.save()
+        else:
+            context.update({
+                'form': form
+            })
+            return render(request, template, context)
+        return redirect('edwoca:work_update', pk = pk)
+    else:
+        form = WorkForm(instance = work)
+        context.update({
+            'form': form
+        })
+        return render(request, template, context)
 
 
 class WorkDeleteView(EntityMixin, DeleteView):

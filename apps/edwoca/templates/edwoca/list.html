@@ -87,6 +87,16 @@
             <span class="flex-0 ml-5"> {{ letter_count }} </span>
         </a>
     </li>
+    <li>
+        <a href="{% url 'edwoca:tag_list' %}"
+            class="flex {% if list_entity_type == 'tag' %}active{% endif %}"
+            >
+            <span class="flex-1">
+                {% translate 'tags' %}
+            </span>
+            <span class="flex-0 ml-5"> {{ tag_count }} </span>
+        </a>
+    </li>
 </ul>
 {% endblock %}
 
@@ -173,6 +183,9 @@
         </li>
         <li>
             <a href="{% url 'edwoca:letter_create' %}">{% translate 'letter' %}</a>
+        </li>
+        <li>
+            <a href="{% url 'edwoca:tag_create' %}">{% translate 'tag' %}</a>
         </li>
     </ul>
     </div>

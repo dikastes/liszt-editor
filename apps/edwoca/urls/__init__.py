@@ -6,6 +6,7 @@ app_name='edwoca'
 
 urlpatterns = [
     path('', views.index, name = 'index'),
+    path('tags/', include('edwoca.urls.tag')),
     path('export/database', views.dump, name = 'dump'),
     path('works/', include('edwoca.urls.work')),
     path('expressions/', include('edwoca.urls.expression')),

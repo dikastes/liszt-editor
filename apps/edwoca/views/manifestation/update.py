@@ -8,12 +8,29 @@ from django.utils.translation import gettext_lazy as _
 
 def manifestation_update(request, pk):
     manifestation = EdwocaManifestation.objects.get(id=pk)
+    add_tag_string = 'add-tag'
+    remove_tag_string = 'remove-tag'
     context = {
+        'add_tag_string': add_tag_string,
+        'remove_tag_string': remove_tag_string,
         'object': manifestation,
-        'entity_type': 'manifestation'
+        'entity_type': 'manifestation',
+        'tags': Tag.objects.all()
     }
 
     if request.method == 'POST':
+        if add_tag_string in request.POST:
+            tag_pk = request.POST.get(add_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.manifestations.add(manifestation)
+            tag.save()
+
+        if remove_tag_string in request.POST:
+            tag_pk = request.POST.get(remove_tag_string)
+            tag = get_object_or_404(Tag, pk = tag_pk)
+            tag.manifestations.remove(manifestation)
+            tag.save()
+
         manifestation_form = ManifestationForm(request.POST, instance=manifestation)
 
         if 'remove-related-expression' in request.POST:

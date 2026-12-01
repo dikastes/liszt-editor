@@ -12,6 +12,37 @@ from haystack.query import SearchQuerySet, SQ
 from re import compile, split
 
 
+class Tag(models.Model):
+    tag_label = models.CharField(
+            max_length = 50,
+            null = True,
+            blank = True,
+            verbose_name = _('tag label')
+        )
+    works = models.ManyToManyField(
+            'Work',
+            related_name = 'tags'
+        )
+    expressions = models.ManyToManyField(
+            'Expression',
+            related_name = 'tags'
+        )
+    manifestations = models.ManyToManyField(
+            'Manifestation',
+            related_name = 'tags'
+        )
+    items = models.ManyToManyField(
+            'Item',
+            related_name = 'tags'
+        )
+
+    def __str__(self):
+        return self.tag_label
+
+    def get_absolute_url(self):
+        return reverse('edwoca:tag_update', kwargs={'pk': self.pk})
+
+
 class EdwocaUpdateUrlMixin:
     def get_absolute_url(self):
         model = self.__class__.__name__.lower()
