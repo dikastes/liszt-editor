@@ -3,18 +3,18 @@ from ..models import Work, Expression, Manifestation, Item, Tag
 from django.views.generic.edit import UpdateView, CreateView
 from django.views.generic import DeleteView
 from django.utils.translation import gettext_lazy as _
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from ..forms.base import TagForm
 
 
 class TagCreateView(CreateView):
-    model = Tag,
+    model = Tag
     form_class = TagForm
     template_name = 'edwoca/simple_form.html'
 
     def get_success_url(self):
-        return redirect('edwoca:tag_update', pk = self.object.pk)
+        return reverse_lazy('edwoca:tag_update', kwargs={'pk': self.object.pk})
 
 
 class TagListView(EdwocaListView):

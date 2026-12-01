@@ -209,7 +209,9 @@
 
 {% endif %}
 
-{% include 'edwoca/partials/manifestation/preview-divs/head_epilog.html' %}
+<h3 class="my-5">
+    {% translate 'tags' %}
+</h3>
 
 <p class="my-5">
     {% for tag in tags %}
@@ -235,5 +237,7 @@
         </button>
     {% endfor %}
 </p>
+
+{% include 'edwoca/partials/manifestation/preview-divs/head_epilog.html' %}
 
 {% endblock %}
