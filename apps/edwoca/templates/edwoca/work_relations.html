@@ -9,34 +9,6 @@
 </form>
 
 <h2 class="my-5">
-    {% translate 'expressions' %}
-</h2>
-
-{% for expression in object.expressions.all %}
-    <div class="flex my-5">
-        <div class="flex-1">
-            <a href="{% url 'edwoca:expression_relations' expression.id %}">
-                {{ expression }}
-            </a>
-        </div>
-        <div class="flex-0">
-            <button form="form" class="btn btn-primary btn-outline" name="{{ delete_expression_string }}" value="{{ expression.pk }}">
-                {% translate 'remove' %}
-            </button>
-        </div>
-    </div>
-{% endfor %}
-
-<div class="flex">
-    <div class="flex-1"></div>
-    <div class="flex-0">
-        <button form="form" class="btn btn-outline" name="{{ add_expression_string }}">
-            {% translate 'add expression' %}
-        </button>
-    </div>
-</div>
-
-<h2 class="my-5">
     {% translate 'parent relations' %}
 </h2>
 

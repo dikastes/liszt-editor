@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 16:34+0100\n"
+"POT-Creation-Date: 2026-12-02 09:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -247,7 +247,7 @@ msgid "search publisher"
 msgstr "Verlag suchen"
 
 #: apps/edwoca/forms/manifestation.py:793 apps/edwoca/models/expression.py:16
-#: apps/edwoca/models/work.py:60 apps/edwoca/models/work.py:65
+#: apps/edwoca/models/work.py:60
 msgid "working title"
 msgstr "Arbeitstitel"
 
@@ -667,6 +667,10 @@ msgstr "RISM"
 msgid "GND"
 msgstr "GND"
 
+#: apps/edwoca/models/work.py:65
+msgid "preferred title"
+msgstr "bevorzugter Titel"
+
 #: apps/edwoca/models/work.py:80
 msgid "private reference comment"
 msgstr "Kommentar"
@@ -888,6 +892,7 @@ msgstr "Fassung"
 #: apps/edwoca/templates/edwoca/expression_update.html:73
 #: apps/edwoca/templates/edwoca/item_update.html:41
 #: apps/edwoca/templates/edwoca/list.html:96
+#: apps/edwoca/templates/edwoca/manifestation_update.html:214
 #: apps/edwoca/templates/edwoca/work_update.html:36
 msgid "tags"
 msgstr "Tags"

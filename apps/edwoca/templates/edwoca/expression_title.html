@@ -15,6 +15,22 @@
 
 {{ form.as_daisy }}
 
+{% if object.work and object.work.preferred_title %}
+   <h2 class="my-5">
+      {% translate 'preferred title' %}
+   </h2>
+   <label class="form-control">
+      <div class="label">
+         <span class="label-text">
+            {% translate 'preferred title' %}
+         </span>
+      </div>
+      <div class="pseudo-input border border-black">
+         {{ object.work.preferred_title }}
+      </div>
+   </label>
+{% endif %}
+
 <p>
    🚧
    Alternative Titel

@@ -1,6 +1,6 @@
 from .base import *
 from ..models.work import *
-from ..forms.work import WorkForm, WorkTitleForm, WorkCreateForm, WorkRelationsForm, RelatedWorkForm, WorkContributorForm, WorkBibForm, WorkHeadCommentForm
+from ..forms.work import *
 from ..forms.dedication import WorkPersonDedicationForm, WorkCorporationDedicationForm
 from dmad_on_django.models import Work as DmadWork, Person, Place, Corporation, SubjectTerm, Status
 from edwoca.forms import EdwocaSearchForm
@@ -57,17 +57,44 @@ def work_update(request, pk):
     work = get_object_or_404(Work, pk = pk)
     add_tag_string = 'add-tag'
     remove_tag_string = 'remove-tag'
+    delete_expression_string = 'delete-expression'
+    add_expression_string = 'add-expression'
+    foreign_catalog_number_string = 'foreign-catalog-number'
+    add_foreign_catalog_number_string = f'add-{foreign_catalog_number_string}'
+    remove_foreign_catalog_number_string = f'remove-{foreign_catalog_number_string}'
     template = 'edwoca/work_update.html'
 
     context = {
         'add_tag_string': add_tag_string,
         'remove_tag_string': remove_tag_string,
+        'delete_expression_string': delete_expression_string,
+        'add_expression_string': add_expression_string,
+        'add_foreign_catalog_number_string': add_foreign_catalog_number_string,
+        'remove_foreign_catalog_number_string': remove_foreign_catalog_number_string,
         'object': work,
         'entity_type': 'work',
         'tags': Tag.objects.all()
     }
 
     if request.method == 'POST':
+        if delete_expression_string in request.POST:
+            pk = request.POST.get(delete_expression_string, '')
+            expression = get_object_or_404(Expression, pk = pk)
+            expression.delete()
+
+        if add_expression_string in request.POST:
+            Expression.objects.create(
+                work = work
+            )
+
+        if add_foreign_catalog_number_string in request.POST:
+            WorkForeignCatalogNumber.objects.create(work = work)
+
+        if remove_foreign_catalog_number_string in request.POST:
+            catalog_number_pk = request.POST.get(remove_foreign_catalog_number_string)
+            catalog_number = get_object_or_404(WorkForeignCatalogNumber, pk = catalog_number_pk)
+            catalog_number.delete()
+
         if add_tag_string in request.POST:
             tag_pk = request.POST.get(add_tag_string)
             tag = get_object_or_404(Tag, pk = tag_pk)
@@ -81,18 +108,36 @@ def work_update(request, pk):
             tag.save()
 
         form = WorkForm(request.POST, instance = work)
-        if form.is_valid():
-            form.save()
+
+        foreign_catalog_number_forms = []
+        for foreign_catalog_number in work.foreign_catalog_numbers.all():
+            prefix = f'{foreign_catalog_number_string}-{foreign_catalog_number.pk}'
+            foreign_catalog_number_form = WorkForeignCatalogNumberForm(request.POST, instance = foreign_catalog_number, prefix = prefix)
+            foreign_catalog_number_forms += [ foreign_catalog_number_form ]
+
+        all_forms = foreign_catalog_number_forms + [ form ]
+        if all(f.is_valid() for f in all_forms):
+            for form in all_forms:
+                form.save()
         else:
             context.update({
-                'form': form
+                'form': form,
+                'foreign_catalog_number_forms': foreign_catalog_number_forms
             })
             return render(request, template, context)
         return redirect('edwoca:work_update', pk = pk)
     else:
         form = WorkForm(instance = work)
+
+        foreign_catalog_number_forms = []
+        for foreign_catalog_number in work.foreign_catalog_numbers.all():
+            prefix = f'{foreign_catalog_number_string}-{foreign_catalog_number.pk}'
+            foreign_catalog_number_form = WorkForeignCatalogNumberForm(instance = foreign_catalog_number, prefix = prefix)
+            foreign_catalog_number_forms += [ foreign_catalog_number_form ]
+
         context.update({
-            'form': form
+            'form': form,
+            'foreign_catalog_number_forms': foreign_catalog_number_forms
         })
         return render(request, template, context)
 
@@ -108,105 +153,17 @@ class WorkDeleteView(EntityMixin, DeleteView):
         return context
 
 
-class WorkTitleUpdateView(EntityMixin, TitleUpdateView):
-    model = Work
-    #form_class = WorkTitleFormSet
-    formset_property = 'titles'
-    template_name = 'edwoca/work_title.html'
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_title', kwargs = {'pk': self.get_object().id})
-
-    def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        formset = self.get_form_class()(request.POST, request.FILES, instance=self.object)
-        identification_form = WorkIdentificationForm(request.POST, instance=self.object)
-        head_comment_form = WorkHeadCommentForm(request.POST, instance=self.object)
-
-        if formset.is_valid() and identification_form.is_valid() and head_comment_form.is_valid():
-            formset.save()
-            identification_form.save()
-            head_comment_form.save()
-
-            # Handle existing PersonDedication forms
-            for person_dedication in self.object.workpersondedication_set.all():
-                prefix = f'person_dedication_{person_dedication.id}'
-                form = WorkPersonDedicationForm(request.POST, instance=person_dedication, prefix=prefix)
-                if form.is_valid():
-                    form.save()
-
-            # Handle existing CorporationDedication forms
-            for corporation_dedication in self.object.workcorporationdedication_set.all():
-                prefix = f'corporation_dedication_{corporation_dedication.id}'
-                form = WorkCorporationDedicationForm(request.POST, instance=corporation_dedication, prefix=prefix)
-                if form.is_valid():
-                    form.save()
-
-            return self.form_valid(formset)
-        else:
-            return self.form_invalid(formset, identification_form=identification_form, head_comment_form=head_comment_form)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if 'identification_form' not in kwargs:
-            context['identification_form'] = WorkIdentificationForm(instance=self.object)
-        if 'head_comment_form' not in kwargs:
-            context['head_comment_form'] = WorkHeadCommentForm(instance=self.object)
-
-        # Initialize forms for existing PersonDedication
-        person_dedication_forms = []
-        for person_dedication in self.object.workpersondedication_set.all():
-            prefix = f'person_dedication_{person_dedication.id}'
-            person_dedication_forms.append(WorkPersonDedicationForm(instance=person_dedication, prefix=prefix))
-        context['person_dedication_forms'] = person_dedication_forms
-
-        # Initialize forms for existing CorporationDedication
-        corporation_dedication_forms = []
-        for corporation_dedication in self.object.workcorporationdedication_set.all():
-            prefix = f'corporation_dedication_{corporation_dedication.id}'
-            corporation_dedication_forms.append(WorkCorporationDedicationForm(instance=corporation_dedication, prefix=prefix))
-        context['corporation_dedication_forms'] = corporation_dedication_forms
-
-        q_dedicatee = self.request.GET.get('dedicatee-q')
-        q_place = self.request.GET.get('place-q')
-
-        if q_dedicatee:
-            dedicatee_search_form = EdwocaSearchForm(self.request.GET, prefix='dedicatee')
-            if dedicatee_search_form.is_valid():
-                context['query_dedicatee'] = dedicatee_search_form.cleaned_data.get('q')
-                context['found_persons'] = dedicatee_search_form.search().models(Person)
-                context['found_corporations'] = dedicatee_search_form.search().models(Corporation)
-        else:
-            dedicatee_search_form = EdwocaSearchForm(prefix='dedicatee')
-
-        if q_place:
-            place_search_form = EdwocaSearchForm(self.request.GET, prefix='place')
-            if place_search_form.is_valid():
-                context['query_place'] = place_search_form.cleaned_data.get('q')
-                context['found_places'] = place_search_form.search().models(Place)
-        else:
-            place_search_form = EdwocaSearchForm(prefix='place')
-
-        context['dedicatee_search_form'] = dedicatee_search_form
-        context['place_search_form'] = place_search_form
-
-        if self.request.GET.get('person_dedication_id'):
-            context['person_dedication_id'] = int(self.request.GET.get('person_dedication_id'))
-        if self.request.GET.get('corporation_dedication_id'):
-            context['corporation_dedication_id'] = int(self.request.GET.get('corporation_dedication_id'))
-
-        return context
-
-
 def work_title(request, pk):
     work = get_object_or_404(Work, pk = pk)
     template = 'edwoca/work_title.html'
     add_alternative_title_string = 'add-alternative-title'
-    delete_alternative_title_string = 'delete-alternative-title'
+    remove_alternative_title_string = 'remove-alternative-title'
 
     context = {
         'object': work,
-        'entity_type': 'work'
+        'entity_type': 'work',
+        'add_alternative_title_string': add_alternative_title_string,
+        'remove_alternative_title_string': remove_alternative_title_string
     }
 
     def get_alternative_title_form_prefix(title):
@@ -218,10 +175,10 @@ def work_title(request, pk):
         if add_alternative_title_string in request.POST:
             AlternativeWorkTitle.objects.create(work = work)
 
-        if delete_alternative_title_string in request.POST:
-            alternative_title_id = request.POST.get(delete_alternative_title_string)
+        if remove_alternative_title_string in request.POST:
+            alternative_title_id = request.POST.get(remove_alternative_title_string)
             alternative_title = get_object_or_404(AlternativeWorkTitle, pk = alternative_title_id)
-            alternative.title.delete()
+            alternative_title.delete()
 
         alternative_title_forms = []
         for alternative_title in work.alternative_titles.all():
@@ -260,31 +217,17 @@ def work_title(request, pk):
 
 def work_relations(request, pk):
     path = 'edwoca/work_relations.html'
-    delete_expression_string = 'delete-expression'
-    add_expression_string = 'add-expression'
     remove_from_collection_string = 'remove-from-collection'
     work = get_object_or_404(Work, pk=pk)
 
     context = {
         'object': work,
-        'delete_expression_string': delete_expression_string,
-        'add_expression_string': add_expression_string,
         'remove_from_collection_string': remove_from_collection_string,
         'entity_type': 'work'
     }
 
     if request.method == 'POST':
         form = WorkRelationsForm(request.POST, instance = work)
-
-        if delete_expression_string in request.POST:
-            pk = request.POST.get(delete_expression_string, '')
-            expression = get_object_or_404(Expression, pk = pk)
-            expression.delete()
-
-        if add_expression_string in request.POST:
-            Expression.objects.create(
-                work = work
-            )
 
         if remove_from_collection_string in request.POST:
             work.parent_work = None
@@ -307,53 +250,6 @@ def work_relations(request, pk):
         })
 
         return render(request, path, context)
-
-
-class RelatedWorkAddView(RelatedEntityAddView):
-    template_name = 'edwoca/work_relations.html'
-    model = RelatedWork
-
-
-class RelatedWorkRemoveView(DeleteView):
-    model = RelatedWork
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_relations', kwargs={'pk': self.object.source_work.id})
-
-
-class ReferenceWorkRemoveView(DeleteView):
-    model = WorkWorkReference
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_references', kwargs={'pk': self.object.work.id})
-
-
-class ReferencePersonRemoveView(DeleteView):
-    model = PersonWorkReference
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_references', kwargs={'pk': self.object.work.id})
-
-
-class ReferenceCorporationRemoveView(DeleteView):
-    model = CorporationWorkReference
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_references', kwargs={'pk': self.object.work.id})
-
-
-class ReferencePlaceRemoveView(DeleteView):
-    model = PlaceWorkReference
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_references', kwargs={'pk': self.object.work.id})
-
-
-class ReferenceSubjectTermRemoveView(DeleteView):
-    model = SubjectTermWorkReference
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:work_references', kwargs={'pk': self.object.work.id})
 
 
 class WorkSearchView(EdwocaSearchView):
@@ -441,72 +337,58 @@ class WorkBibDeleteView(DeleteView):
         return reverse_lazy('edwoca:work_bibliography', kwargs={'pk': self.object.work.id})
 
 
+def work_references(request, pk):
+    work = get_object_or_404(Work, pk = pk)
+    template = 'edwoca/work_references.html'
+    context = {
+        'object': work,
+        'entity_type': 'work'
+    }
+
+    if request.method == 'POST':
+        reference_work_forms = []
+
+        for reference_work in work.reference_works.all():
+            prefix = f'reference-work-{reference_work.pk}'
+            reference_work_form = ReferenceWorkForm(request.POST, instance = reference_work, prefix = prefix)
+            reference_work_forms += [ reference_work_form ]
+
+        form = WorkReferenceCommentForm(request.POST, instance = work)
+
+        all_forms = reference_work_forms + [ form ]
+
+        if all(f.is_valid() for f in all_forms):
+            for f in all_forms:
+                f.save()
+        else:
+            context.update({
+                'form': form,
+                'reference_work_forms': reference_work_forms
+                })
+            return render(request, template, context)
+        return redirect('edwoca:work_references', pk = pk)
+    else:
+        form = WorkRelationsForm(instance = work)
+
+        reference_work_forms = []
+        for reference_work in work.reference_works.all():
+            prefix = f'reference-work-{reference_work.pk}'
+            reference_work_form = ReferenceWorkForm(instance = reference_work, prefix = prefix)
+            reference_work_forms += [ reference_work_form ]
+
+        context.update({
+            'form': form,
+            'reference_work_forms': reference_work_forms
+            })
+
+        return render(request, template, context)
+
+
 def work_expression_create(request, pk):
     work = get_object_or_404(Work, pk = pk)
     Expression.objects.create(work = work)
     return redirect('edwoca:work_relations', pk = pk)
 
-
-class WorkReferencesUpdateView(EntityMixin, UpdateView):
-    model = Work
-    fields = []
-    template_name = 'edwoca/work_references.html'
-    reference_models = { 
-            'work': DmadWork,
-            'person': Person,
-            'corporation': Corporation,
-            'place': Place,
-            'subject_term': SubjectTerm,
-        }
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context['show_search_forms'] = True
-        for reference_model in self.reference_models:
-            search_form = EdwocaSearchForm(self.request.GET or None, prefix = f'{reference_model}_search')
-            context[f'{reference_model}_searchform'] = search_form
-
-            if search_form.is_valid() and search_form.cleaned_data.get('q'):
-                context[f'{reference_model}_query'] = search_form.cleaned_data.get('q')
-                context[f'found_{reference_model}s'] = search_form.search().models(self.reference_models[reference_model])
-
-        return context
-
-
-def reference_work_add(request, pk, target_reference_work):
-    work = get_object_or_404(Work, pk = pk)
-    reference_work = get_object_or_404(DmadWork, pk = target_reference_work)
-    WorkWorkReference.objects.create(work = work, reference_work = reference_work)
-    return redirect('edwoca:work_references', pk = pk)
-
-
-def reference_person_add(request, pk, target_reference_person):
-    work = get_object_or_404(Work, pk = pk)
-    person = get_object_or_404(Person, pk = target_reference_person)
-    PersonWorkReference.objects.create(work = work, person = person)
-    return redirect('edwoca:work_references', pk = pk)
-
-
-def reference_corporation_add(request, pk, target_reference_corporation):
-    work = get_object_or_404(Work, pk = pk)
-    corporation = get_object_or_404(Corporation, pk = target_reference_corporation)
-    CorporationWorkReference.objects.create(work = work, corporation = corporation)
-    return redirect('edwoca:work_references', pk = pk)
-
-
-def reference_place_add(request, pk, target_reference_place):
-    work = get_object_or_404(Work, pk = pk)
-    place = get_object_or_404(Place, pk = target_reference_place)
-    PlaceWorkReference.objects.create(work = work, place = place)
-    return redirect('edwoca:work_references', pk = pk)
-
-
-def reference_subjectterm_add(request, pk, target_reference_subjectterm):
-    work = get_object_or_404(Work, pk = pk)
-    subject_term = get_object_or_404(SubjectTerm, pk = target_reference_subjectterm)
-    SubjectTermWorkReference.objects.create(work = work, subject_term = subject_term)
-    return redirect('edwoca:work_references', pk = pk)
 
 def work_person_dedication_add(request, pk):
     work = get_object_or_404(Work, pk=pk)

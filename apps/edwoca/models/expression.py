@@ -124,6 +124,14 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
         ordering = ['work', 'order_index']
         unique_together = ('work', 'order_index')
 
+
+class ExpressionForeignCatalogNumber(BaseForeignCatalogNumber):
+    expression = models.ForeignKey(
+        'Expression',
+        on_delete = models.CASCADE,
+        related_name = 'foreign_catalog_numbers'
+    )
+
 class ExpressionTitle(WemiTitle):
     expression = models.ForeignKey(
             'Expression',

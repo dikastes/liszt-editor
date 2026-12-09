@@ -3,7 +3,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from dmad_on_django.models import Status
-from dmrism.models import BaseContributor, BaseBib, RelatedEntity, BasePersonDedication, BaseCorporationDedication
+from dmrism.models import BaseContributor, BaseBib, BasePersonDedication, BaseCorporationDedication
 from dmrism.models.base import TrackedModel
 
 
@@ -14,8 +14,7 @@ class Work(WeBaseClass, TrackedModel):
     class BaseOfStandardization(models.TextChoices):
         MGG = 'MGG', _('MGG')
         NEW_GROVE = 'NG', _('New Grove')
-        RISM = 'RISM', _('RISM')
-        GND = 'GND', _('GND')
+        NLA = 'NLA', _('NLA')
 
     class Label(models.TextChoices):
         IS_PART_OF = 'PA', _('is part of'),
@@ -35,7 +34,7 @@ class Work(WeBaseClass, TrackedModel):
         )
     related_work = models.ManyToManyField(
             'Work',
-            through='RelatedWork'
+            through='ReferenceWork'
         )
     history = models.TextField(
             null = True,
@@ -62,7 +61,7 @@ class Work(WeBaseClass, TrackedModel):
     preferred_title = models.TextField(
             blank = True,
             null = True,
-            verbose_name = _('working title')
+            verbose_name = _('preferred title')
         )
     private_relations_comment = models.TextField(
             blank = True,
@@ -102,9 +101,29 @@ class Work(WeBaseClass, TrackedModel):
             null = True
         )
     reference_works = models.ManyToManyField(
-            'Work',
+            'dmad.Work',
             through='ReferenceWork',
             related_name = 'referencing_works'
+        )
+    reference_corporations = models.ManyToManyField(
+            'dmad.Corporation',
+            through='ReferenceCorporation',
+            related_name = 'referencing_corporations'
+        )
+    reference_places = models.ManyToManyField(
+            'dmad.Place',
+            through='ReferencePlace',
+            related_name = 'referencing_places'
+        )
+    reference_subject_terms = models.ManyToManyField(
+            'dmad.SubjectTerm',
+            through='ReferenceSubjectTerm',
+            related_name = 'referencing_subject_terms'
+        )
+    reference_persons = models.ManyToManyField(
+            'dmad.Person',
+            through='ReferencePerson',
+            related_name = 'referencing_persons'
         )
     # has to be created automatically
     period = models.OneToOneField(
@@ -167,6 +186,14 @@ class Work(WeBaseClass, TrackedModel):
         return work
 
 
+class WorkForeignCatalogNumber(BaseForeignCatalogNumber):
+    work = models.ForeignKey(
+        'Work',
+        on_delete = models.CASCADE,
+        related_name = 'foreign_catalog_numbers'
+    )
+
+
 class AlternativeWorkTitle(models.Model):
     class TitleType(models.TextChoices):
         SUBTITLE = 'SB', _('subtitle'),
@@ -192,23 +219,95 @@ class AlternativeWorkTitle(models.Model):
         default = None
     )
 
-# probably there will be no m:n for this
-class ReferenceWork(RelatedEntity):
+
+class ReferenceWork(models.Model):
+    class ReferenceType(models.TextChoices):
+        INSPIRED = 'IN', _('inspired')
+        FREE_ADAPTATION = 'FA', _('free adaptation')
+        REVISION = 'RV', _('revision')
+        ADAPTATION = 'AD', _('adaptation')
+        IMITATION = 'IM', _('imitation')
+        TRANSFORMATION = 'TR', _('transformation')
+        ARRANGEMENT = 'AR', _('arrangement')
+        EXCERPT = 'EX', _('excerpt')
+
     work = models.ForeignKey(
-            'Work',
-            on_delete=models.CASCADE,
-            related_name = 'reference_work_relations'
-        )
+        'Work',
+        on_delete=models.CASCADE,
+        related_name = 'reference_work_relations'
+    )
     reference_work = models.ForeignKey(
-            'dmad.Work',
-            on_delete=models.SET_NULL,
-            null = True,
-            related_name = 'referencing_work_relations'
-        )
-    # add types here
-    type = models.CharField(
-            max_length = 2
-            )
+        'dmad.Work',
+        on_delete=models.SET_NULL,
+        null = True,
+        related_name = 'referencing_work_relations'
+    )
+    reference_type = models.CharField(
+        max_length = 2,
+        choices = ReferenceType,
+        default = ReferenceType.INSPIRED
+    )
+
+
+class ReferencePerson(models.Model):
+
+    work = models.ForeignKey(
+        'Work',
+        on_delete=models.CASCADE,
+        related_name = 'reference_person_relations'
+    )
+    reference_person = models.ForeignKey(
+        'dmad.Person',
+        on_delete=models.SET_NULL,
+        null = True,
+        related_name = 'referencing_work_relations'
+    )
+
+
+class ReferenceCorporation(models.Model):
+
+    work = models.ForeignKey(
+        'Work',
+        on_delete=models.CASCADE,
+        related_name = 'reference_corporation_relations'
+    )
+    reference_corporation = models.ForeignKey(
+        'dmad.Corporation',
+        on_delete=models.SET_NULL,
+        null = True,
+        related_name = 'referencing_work_relations'
+    )
+
+
+class ReferencePlace(models.Model):
+
+    work = models.ForeignKey(
+        'Work',
+        on_delete=models.CASCADE,
+        related_name = 'reference_place_relations'
+    )
+    reference_place = models.ForeignKey(
+        'dmad.Place',
+        on_delete=models.SET_NULL,
+        null = True,
+        related_name = 'referencing_work_relations'
+    )
+
+
+class ReferenceSubjectTerm(models.Model):
+
+    work = models.ForeignKey(
+        'Work',
+        on_delete=models.CASCADE,
+        related_name = 'reference_subject_term_relations'
+    )
+    reference_subject_term = models.ForeignKey(
+        'dmad.SubjectTerm',
+        on_delete=models.SET_NULL,
+        null = True,
+        related_name = 'referencing_work_relations'
+    )
+
 
 class WorkContributor(BaseContributor):
     work = models.ForeignKey(
@@ -226,84 +325,8 @@ class WorkBib(BaseBib):
     )
 
 
-class RelatedWork(RelatedEntity):
-    class Label(models.TextChoices):
-        IS_PART_OF = 'PA', _('is part of'),
-        IS_DERIVATIVE_OF = 'DE', _('is derivative of')
-        IS_SUCCESSOR_OF = 'SU', _('is successor of')
-        IS_INSPIRED_BY = 'IN', _('is inspired by')
-        USES_EXPRESSION_OF = 'EX', _('uses expression of')
-        ACCOMPANIES_OR_COMPLEMENTS = 'AC', _('accompanies or complements')
-
-    source_work = models.ForeignKey(
-            'Work',
-            on_delete=models.CASCADE,
-            related_name="source_work_of"
-        )
-    target_work = models.ForeignKey(
-            'Work',
-            on_delete=models.CASCADE,
-            related_name="target_work_of"
-        )
-    label = models.CharField(
-            max_length = 2,
-            choices = Label,
-            default = Label.IS_PART_OF
-            )
-
-
 class WorkTitle(WemiTitle):
     work = models.ForeignKey('Work', on_delete=models.CASCADE, related_name='titles')
-
-
-class BaseWorkReference(models.Model):
-    class Meta:
-        abstract = True
-
-    work = models.ForeignKey(
-            'Work',
-            on_delete = models.CASCADE
-        )
-
-
-class WorkWorkReference(BaseWorkReference):
-    reference_work = models.ForeignKey(
-            'dmad.Work',
-            on_delete = models.CASCADE,
-            related_name = 'referencing_works'
-        )
-
-
-class PersonWorkReference(BaseWorkReference):
-    person = models.ForeignKey(
-            'dmad.Person',
-            on_delete = models.CASCADE,
-            related_name = 'referencing_works'
-        )
-
-
-class PlaceWorkReference(BaseWorkReference):
-    place = models.ForeignKey(
-            'dmad.Place',
-            on_delete = models.CASCADE,
-            related_name = 'referencing_works'
-        )
-
-
-class SubjectTermWorkReference(BaseWorkReference):
-    subject_term = models.ForeignKey(
-            'dmad.SubjectTerm',
-            on_delete = models.CASCADE,
-            related_name = 'referencing_works'
-        )
-
-
-class CorporationWorkReference(BaseWorkReference):
-    corporation = models.ForeignKey(
-            'dmad.Corporation',
-            on_delete = models.CASCADE,
-            related_name = 'referencing_works'
-        )
 
 
 class WorkPersonDedication(BasePersonDedication):

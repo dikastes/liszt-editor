@@ -39,12 +39,12 @@ class WorkForm(GenericAsDaisyMixin, ModelForm):
                     'class': SimpleFormMixin.text_input_classes,
                     'form': 'form'
                 }),
-            'gnd_id': Textarea( attrs = {
+            'gnd_id': TextInput( attrs = {
                     'class': SimpleFormMixin.text_input_classes,
                     'form': 'form'
                 }),
             'private_head_comment': Textarea( attrs = {
-                    'class': SimpleFormMixin.text_input_classes,
+                    'class': SimpleFormMixin.text_area_classes,
                     'form': 'form'
                 }),
         }
@@ -234,28 +234,79 @@ class WorkBibForm(BaseBibForm):
         widgets = dict(BaseBibForm.Meta.widgets, **{ 'work': HiddenInput() })
 
 
-class RelatedWorkForm(ModelForm):
+class WorkCreateForm(GenericAsDaisyMixin, forms.Form):
+    temporary_title = forms.CharField(label='Temporärer Titel', max_length=255, required=True, widget=TextInput(attrs={'class': 'input input-bordered w-full'}))
+
+
+class WorkForeignCatalogNumberForm(BaseForeingCatalogNumberForm):
     class Meta:
-        model = RelatedWork
-        fields = [ 'source_work', 'target_work', 'label' ]
+        model = WorkForeignCatalogNumber
+        fields = BaseForeingCatalogNumberForm.Meta.fields
+        widgets = BaseForeingCatalogNumberForm.Meta.widgets
+
+
+class AlternativeWorkTitleForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = AlternativeWorkTitle
+        fields = [
+            'title',
+            'title_type'
+        ]
         widgets = {
-                'source_work': HiddenInput(),
-                'target_work': HiddenInput(),
-                'label': Select( attrs = {
-                        'class': 'select w-full select-bordered'
-                    })
-            }
+            'title': TextInput(attrs = {
+                'class': SimpleFormMixin.text_input_classes,
+                'form': 'form'
+            }),
+            'title_type': Select(attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            })
+        }
 
     def as_daisy(self):
-        form = div(cls='mb-10')
+        form = div(cls=SimpleFormMixin.palette_classes + ' my-5')
 
-        label_container = div(cls='flex-1')
-        label_container.add(raw(str(self['label'])))
+        title_field = self['title']
+        type_field = self['title_type']
 
-        form.add(label_container)
+        with form:
+            with label(cls=SimpleFormMixin.palette_form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(title_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(title_field))
+            with label(cls=SimpleFormMixin.palette_form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(type_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(type_field))
 
         return mark_safe(str(form))
 
 
-class WorkCreateForm(GenericAsDaisyMixin, forms.Form):
-    temporary_title = forms.CharField(label='Temporärer Titel', max_length=255, required=True, widget=TextInput(attrs={'class': 'input input-bordered w-full'}))
+class WorkReferenceCommentForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = Work
+        fields = [ 'private_reference_comment' ]
+        widgets = {
+            'private_reference_comment': Textarea( attrs = {
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            })
+        }
+
+
+class ReferenceWorkForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = ReferenceWork
+        fields = [ 'reference_type' ]
+        widgets = {
+            'reference_type': Select( attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            })
+        }

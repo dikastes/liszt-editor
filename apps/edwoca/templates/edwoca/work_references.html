@@ -1,260 +1,164 @@
 {% extends 'edwoca/base.html' %}
 
+{% load i18n %}
+
 {% block content %}
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bezugswerke </h2>
+<form id="form" class="hidden" method="post">
+    {% csrf_token %}
+    <input type="submit" id="submit-form" />
+</form>
 
-		<ul>
-		{% for work_reference in object.workworkreference_set.all %}
-			<li>
-				<div class="flex">
-					<span class="flex-1">
-						{{ work_reference.reference_work }}
-					</span>
-					<form method="post" action="{% url 'edwoca:reference_work_remove' work_reference.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Werke verknüpft </em> </li>
-		{% endfor %}
-		</ul>
+<h2 class="my-5">
+    {% translate 'reference works' %}
+</h2>
 
-		<form action="{% url 'edwoca:work_references' object.id %}" method="get">
-			<div class="label">
-				<span class="label-text"> neues Werk verknüpfen </span>
-			</div>
+{% for reference_work_form in object.reference_work_forms %}
+    <div class="my-5 flex gap-5 items-end" id="work-results">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'reference' %}
+                </span>
+            </div>
+            <div class="pseudo-input border border-black">
+                {{ reference_work_form.instance }}
+            </div>
+        </label>
+        {{ reference_work_form.as_daisy }}
+        <button
+            class="flex-0 btn btn-outlin btn-primary"
+            form="form"
+            value="{{ reference_work.pk }}"
+            name="{{ delete_reference_work_string }}"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
 
-			<div class="flex gap-5">
-				{{ work_searchform.q }}
-				<input type="submit" id="submit-form" class="btn" />
-			</div>
-		</form>
-		
-		<ul>
-		{% if work_query %}
-			{% for found_work in found_works %}
-				<li>
-					<a href="{% url 'edwoca:reference_work_add' object.id found_work.object.id %}">
-						{{ found_work.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
-	</div>
-</div>
+{% include 'edwoca/partials/htmx/search.html' with label='reference work' search_type='work' field_name='reference_work' app='edwoca' model_name='work' target_app='dmad' target_model='work' target_id='work-results' id=object.id placeholder='search works' %}
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bezugspersonen </h2>
+<h2 class="my-5">
+    {% translate 'reference persons' %}
+</h2>
 
-		<ul>
-		{% for person_reference in object.personworkreference_set.all %}
-			<li>
-				<div class="flex">
-					<span class="flex-1">
-						{{ person_reference.person }}
-					</span>
-					<form method="post" action="{% url 'edwoca:reference_person_remove' person_reference.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Werke verknüpft </em> </li>
-		{% endfor %}
-		</ul>
+{% for reference_person in object.reference_persons.all %}
+    <div class="my-5 flex gap-5 items-end" id="person-results">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'reference' %}
+                </span>
+            </div>
+            <div class="pseudo-input border border-black">
+                {{ reference_person }}
+            </div>
+        </label>
+        <button
+            class="flex-0 btn btn-outlin btn-primary"
+            form="form"
+            value="{{ reference_person.pk }}"
+            name="{{ delete_reference_person_string }}"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
 
-		<form action="{% url 'edwoca:work_references' object.id %}" method="get">
-			<div class="label">
-				<span class="label-text"> neue Person verknüpfen </span>
-			</div>
+{% include 'edwoca/partials/htmx/search.html' with label='reference person' search_type='person' field_name='reference_person' app='edwoca' model_name='work' target_app='dmad' target_model='person' target_id='person-results' id=object.id placeholder='search persons' %}
 
-			<div class="flex gap-5">
-				{{ person_searchform.q }}
-				<input type="submit" id="submit-form" class="btn" />
-			</div>
-		</form>
-		
-		<ul>
-		{% if person_query %}
-			{% for found_person in found_persons %}
-				<li>
-					<a href="{% url 'edwoca:reference_person_add' object.id found_person.object.id %}">
-						{{ found_person.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
-	</div>
-</div>
+<h2 class="my-5">
+    {% translate 'reference corporations' %}
+</h2>
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bezugskörperschaften </h2>
+{% for reference_corporation in object.reference_corporations.all %}
+    <div class="my-5 flex gap-5 items-end" id="corporation-results">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'reference' %}
+                </span>
+            </div>
+            <div class="pseudo-input border border-black">
+                {{ reference_corporation }}
+            </div>
+        </label>
+        <button
+            class="flex-0 btn btn-outlin btn-primary"
+            form="form"
+            value="{{ reference_corporation.pk }}"
+            name="{{ delete_reference_corporation_string }}"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
 
-		<ul>
-		{% for corporation_reference in object.corporationworkreference_set.all %}
-			<li>
-				<div class="flex">
-					<span class="flex-1">
-						{{ corporation_reference.corporation }}
-					</span>
-					<form method="post" action="{% url 'edwoca:reference_corporation_remove' corporation_reference.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Werke verknüpft </em> </li>
-		{% endfor %}
-		</ul>
+{% include 'edwoca/partials/htmx/search.html' with label='reference corporation' search_type='corporation' field_name='reference_corporation' app='edwoca' model_name='work' target_app='dmad' target_model='corporation' target_id='corporation-results' id=object.id placeholder='search corporations' %}
 
-		<form action="{% url 'edwoca:work_references' object.id %}" method="get">
-			<div class="label">
-				<span class="label-text"> neue Körperschaft verknüpfen </span>
-			</div>
+<h2 class="my-5">
+    {% translate 'reference locations' %}
+</h2>
 
-			<div class="flex gap-5">
-				{{ corporation_searchform.q }}
-				<input type="submit" id="submit-form" class="btn" />
-			</div>
-		</form>
+{% for reference_location in object.reference_locations.all %}
+    <div class="my-5 flex gap-5 items-end" id="location-results">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'reference' %}
+                </span>
+            </div>
+            <div class="pseudo-input border border-black">
+                {{ reference_location }}
+            </div>
+        </label>
+        <button
+            class="flex-0 btn btn-outlin btn-primary"
+            form="form"
+            value="{{ reference_location.pk }}"
+            name="{{ delete_reference_location_string }}"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
 
-		<ul>
-		{% if corporation_query %}
-			{% for found_corporation in found_corporations %}
-				<li>
-					<a href="{% url 'edwoca:reference_corporation_add' object.id found_corporation.object.id %}">
-						{{ found_corporation.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
-	</div>
-</div>
+{% include 'edwoca/partials/htmx/search.html' with label='reference location' search_type='location' field_name='reference_location' app='edwoca' model_name='work' target_app='dmad' target_model='location' target_id='location-results' id=object.id placeholder='search locations' %}
 
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bezugsort </h2>
+<h2 class="my-5">
+    {% translate 'reference subject terms' %}
+</h2>
 
-		<ul>
-		{% for place_reference in object.placeworkreference_set.all %}
-			<li>
-				<div class="flex">
-					<span class="flex-1">
-						{{ place_reference.place }}
-					</span>
-					<form method="post" action="{% url 'edwoca:reference_place_remove' place_reference.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Werke verknüpft </em> </li>
-		{% endfor %}
-		</ul>
+{% for reference_subject_term in object.reference_subject_terms.all %}
+    <div class="my-5 flex gap-5 items-end" id="subject-term-results">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'reference' %}
+                </span>
+            </div>
+            <div class="pseudo-input border border-black">
+                {{ reference_subject_term }}
+            </div>
+        </label>
+        <button
+            class="flex-0 btn btn-outlin btn-primary"
+            form="form"
+            value="{{ reference_subject_term.pk }}"
+            name="{{ delete_reference_subject_term_string }}"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
 
-		<form action="{% url 'edwoca:work_references' object.id %}" method="get">
-			<div class="label">
-				<span class="label-text"> neuen Ort verknüpfen </span>
-			</div>
+{% include 'edwoca/partials/htmx/search.html' with label='reference subject term' search_type='subject_term' field_name='reference_subject_term' app='edwoca' model_name='work' target_app='dmad' target_model='subject_term' target_id='subject-term-results' id=object.id placeholder='search subject terms' %}
 
-			<div class="flex gap-5">
-				{{ place_searchform.q }}
-				<input type="submit" id="submit-form" class="btn" />
-			</div>
-		</form>
+<h2 class="my-5">
+    {% translate 'comment' %}
+</h2>
 
-		<ul>
-		{% if place_query %}
-			{% for found_place in found_places %}
-				<li>
-					<a href="{% url 'edwoca:reference_place_add' object.id found_place.object.id %}">
-						{{ found_place.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
-	</div>
-</div>
-
-<div class="bg-white border border-base-300 p-5 mb-10">
-	<div class="prose">
-		<h2> Bezugssachschlagworte </h2>
-
-		<ul>
-		{% for subjectterm_reference in object.subjecttermworkreference_set.all %}
-			<li>
-				<div class="flex">
-					<span class="flex-1">
-						{{ subjectterm_reference.subject_term }}
-					</span>
-					<form method="post" action="{% url 'edwoca:reference_subjectterm_remove' subjectterm_reference.id %}" class="flex-0">
-						{% csrf_token %}
-						<input type="submit" class="btn btn-small" value="entfernen">
-					</form>
-				</div>
-			</li>
-		{% empty %}
-			<li> <em> keine Werke verknüpft </em> </li>
-		{% endfor %}
-		</ul>
-
-		<form action="{% url 'edwoca:work_references' object.id %}" method="get">
-			<div class="label">
-				<span class="label-text"> neues Schlagwort verknüpfen </span>
-			</div>
-
-			<div class="flex gap-5">
-				{{ subject_term_searchform.q }}
-				<input type="submit" id="submit-form" class="btn" />
-			</div>
-		</form>
-
-		<ul>
-		{% if subject_term_query %}
-			{% for found_subjectterm in found_subject_terms %}
-				<li>
-					<a href="{% url 'edwoca:reference_subjectterm_add' object.id found_subjectterm.object.id %}">
-						{{ found_subjectterm.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
-		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
-		{% endif %}
-		</ul>
-	</div>
-</div>
+{{ form.as_daisy }}
 
 {% endblock %}

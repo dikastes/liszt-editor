@@ -66,16 +66,40 @@ class ExpressionCreateView(EntityMixin, CreateView):
 def expression_update(request, pk):
     expression = get_object_or_404(Expression, pk=pk)
     add_tag_string = 'add-tag'
+    add_work_string = 'add-work'
     remove_tag_string = 'remove-tag'
+    foreign_catalog_number_string = 'foreign-catalog-number'
+    add_foreign_catalog_number_string = f'add-{foreign_catalog_number_string}'
+    remove_foreign_catalog_number_string = f'remove-{foreign_catalog_number_string}'
+    template = 'edwoca/expression_update.html'
+
     context = {
         'object': expression,
         'add_tag_string': add_tag_string,
+        'add_work_string': add_work_string,
         'remove_tag_string': remove_tag_string,
+        'add_foreign_catalog_number_string': add_foreign_catalog_number_string,
+        'remove_foreign_catalog_number_string': remove_foreign_catalog_number_string,
         'entity_type': 'expression',
         'tags': Tag.objects.all()
     }
 
     if request.method == 'POST':
+        if add_work_string in request.POST:
+            work = Work.objects.create(
+                working_title = expression.working_title
+            )
+            expression.work = work
+            expression.save()
+
+        if add_foreign_catalog_number_string in request.POST:
+            ExpressionForeignCatalogNumber.objects.create(expression = expression)
+
+        if remove_foreign_catalog_number_string in request.POST:
+            catalog_number_pk = request.POST.get(remove_foreign_catalog_number_string)
+            catalog_number = get_object_or_404(ExpressionForeignCatalogNumber, pk = catalog_number_pk)
+            catalog_number.delete()
+
         if add_tag_string in request.POST:
             tag_pk = request.POST.get(add_tag_string)
             tag = get_object_or_404(Tag, pk = tag_pk)
@@ -89,26 +113,39 @@ def expression_update(request, pk):
             tag.save()
 
         form = ExpressionForm(request.POST, instance=expression)
-        if form.is_valid():
-            form.save()
 
-        for index_number in expression.index_numbers.all():
-            prefix = f'index_number_{index_number.id}'
-            index_number_form = IndexNumberForm(request.POST, instance=index_number, prefix=prefix)
-            if index_number_form.is_valid():
-                index_number_form.save()
+        foreign_catalog_number_forms = []
+        for foreign_catalog_number in expression.foreign_catalog_numbers.all():
+            prefix = f'{foreign_catalog_number_string}-{foreign_catalog_number.pk}'
+            foreign_catalog_number_form = ExpressionForeignCatalogNumberForm(request.POST, instance = foreign_catalog_number, prefix = prefix)
+            foreign_catalog_number_forms += [ foreign_catalog_number_form ]
+
+        all_forms = foreign_catalog_number_forms + [ form ]
+        if all(f.is_valid() for f in all_forms):
+            for form in all_forms:
+                form.save()
+        else:
+            context.update({
+                'form': form,
+                'foreign_catalog_number_forms': foreign_catalog_number_forms
+            })
+            return render(request, template, context)
 
         return redirect('edwoca:expression_update', pk=pk)
     else:
         form = ExpressionForm(instance=expression)
-        index_number_forms = []
-        for index_number in expression.index_numbers.all():
-            prefix = f'index_number_{index_number.id}'
-            index_number_forms.append(IndexNumberForm(instance=index_number, prefix=prefix))
 
-    context['form'] = form
-    context['index_number_forms'] = index_number_forms
-    return render(request, 'edwoca/expression_update.html', context)
+        foreign_catalog_number_forms = []
+        for foreign_catalog_number in expression.foreign_catalog_numbers.all():
+            prefix = f'{foreign_catalog_number_string}-{foreign_catalog_number.pk}'
+            foreign_catalog_number_form = ExpressionForeignCatalogNumberForm(instance = foreign_catalog_number, prefix = prefix)
+            foreign_catalog_number_forms += [ foreign_catalog_number_form ]
+
+        context.update({
+            'form': form,
+            'foreign_catalog_number_forms': foreign_catalog_number_forms
+        })
+        return render(request, template, context)
 
 
 def index_number_create(request, pk):
@@ -194,26 +231,17 @@ class ExpressionContributorRemoveView(DeleteView):
 
 def expression_relations(request, pk):
     path = 'edwoca/expression_relations.html'
-    add_work_string = 'add-work'
     remove_from_collection_string = 'remove-from-collection'
     expression = get_object_or_404(Expression, pk=pk)
 
     context = {
         'object': expression,
-        'add_work_string': add_work_string,
         'remove_from_collection_string': remove_from_collection_string,
         'entity_type': 'expression'
     }
 
     if request.method == 'POST':
         form = ExpressionRelationsForm(request.POST, instance = expression)
-
-        if add_work_string in request.POST:
-            work = Work.objects.create(
-                working_title = expression.working_title
-            )
-            expression.work = work
-            expression.save()
 
         if remove_from_collection_string in request.POST:
             expression.parent_expression = None

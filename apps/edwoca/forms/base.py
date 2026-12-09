@@ -909,3 +909,38 @@ class TagForm(ModelForm, SimpleFormMixin):
                 'form': 'form'
             })
         }
+
+
+class BaseForeingCatalogNumberForm(ModelForm, SimpleFormMixin):
+    layouts = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        fields = [ 'catalog', 'number' ]
+        widgets = {
+            'catalog': Select(attrs = {
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            }),
+            'number': TextInput(attrs = {
+                'class': SimpleFormMixin.text_input_classes,
+                'form': 'form'
+            })
+        }
+
+    def as_daisy(self):
+        form = div(cls=SimpleFormMixin.palette_classes + ' my-5')
+
+        catalog_field = self['catalog']
+        number_field = self['number']
+
+        with form:
+            with label(cls=SimpleFormMixin.palette_form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(catalog_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(catalog_field))
+            with label(cls=SimpleFormMixin.palette_form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(number_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(number_field))
+
+        return mark_safe(str(form))

@@ -43,6 +43,27 @@ class Tag(models.Model):
         return reverse('edwoca:tag_update', kwargs={'pk': self.pk})
 
 
+class BaseForeignCatalogNumber(models.Model):
+    class Meta:
+        abstract = True
+
+    class Catalogs(models.TextChoices):
+        RAABE = 'R', _('Raabe')
+        SEARLE = 'S', _('Searle')
+        MUELLER_ECKHARDT = 'ME', _('Mueller/Eckhardt')
+
+    catalog = models.CharField(
+        max_length = 2,
+        choices = Catalogs,
+        default = Catalogs.RAABE
+    )
+    number = models.CharField(
+        max_length = 20,
+        null = True,
+        blank = True
+    )
+
+
 class EdwocaUpdateUrlMixin:
     def get_absolute_url(self):
         model = self.__class__.__name__.lower()
@@ -1343,3 +1364,21 @@ class ModificationHandwriting(BaseHandwriting):
         )
 
 
+class Genre(models.Model):
+    genre_name = models.CharField(
+        max_length = 200,
+        null = True,
+        blank = True
+    )
+    definition = models.TextField(
+        null = True,
+        blank = True
+    )
+    dmad_genre = models.ForeignKey(
+        'dmad.SubjectTerm',
+        null = True,
+        on_delete = models.SET_NULL
+    )
+
+    def __str__(self):
+        return self.genre_name

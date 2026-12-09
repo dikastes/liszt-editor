@@ -410,3 +410,10 @@ class IndexNumberForm(ModelForm):
                 'id': HiddenInput(),
                 'expression': HiddenInput(),
             }
+
+
+class ExpressionForeignCatalogNumberForm(BaseForeingCatalogNumberForm):
+    class Meta:
+        model = ExpressionForeignCatalogNumber
+        fields = BaseForeingCatalogNumberForm.Meta.fields
+        widgets = BaseForeingCatalogNumberForm.Meta.widgets

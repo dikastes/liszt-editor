@@ -12,9 +12,34 @@
     <input id="submit-form" type="submit" class="hidden">
 </form>
 
-{{ form.number_as_daisy }}
+{{ form.catalog_number_as_daisy }}
 
-🚧 WV-Konkordanzen 🚧
+{% for catalog_number_form in foreign_catalog_number_forms %}
+    <div class="flex my-5 items-end gap-5">
+        <div class="flex-1">
+            {{ catalog_number_form.as_daisy }}
+        </div>
+        <button
+            class="flex-0 my-5 btn btn-outline btn-primary"
+            name="{{ remove_foreign_catalog_number_string }}"
+            value="{{ catalog_number_form.instance.pk }}"
+            form="form"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
+
+<div class="flex">
+    <div class="flex-1"></div>
+    <button
+        class="flex-0 btn btn-outline"
+        name="{{ add_foreign_catalog_number_string }}"
+        form="form"
+        >
+        {% translate 'add catalog number' %}
+    </button>
+</div>
 
 {{ form.gnd_id_as_daisy }}
 
@@ -22,9 +47,33 @@
     🚧 Gattung 🚧
 </p>
 
-<p>
-    🚧 Expressionen 🚧
-</p>
+<h2 class="my-5">
+    {% translate 'expressions' %}
+</h2>
+
+{% for expression in object.expressions.all %}
+    <div class="flex my-5">
+        <div class="flex-1">
+            <a href="{% url 'edwoca:expression_relations' expression.id %}">
+                {{ expression }}
+            </a>
+        </div>
+        <div class="flex-0">
+            <button form="form" class="btn btn-primary btn-outline" name="{{ delete_expression_string }}" value="{{ expression.pk }}">
+                {% translate 'remove' %}
+            </button>
+        </div>
+    </div>
+{% endfor %}
+
+<div class="flex">
+    <div class="flex-1"></div>
+    <div class="flex-0">
+        <button form="form" class="btn btn-outline" name="{{ add_expression_string }}">
+            {% translate 'add expression' %}
+        </button>
+    </div>
+</div>
 
 <p>
     🚧 Vollständigkeit 🚧
@@ -36,7 +85,7 @@
     {% translate 'tags' %}
 </h3>
 
-<p class="my-5">
+<div class="my-5">
     {% for tag in tags %}
         <button
             {% if tag in object.tags.all %}
@@ -59,6 +108,6 @@
             </span>
         </button>
     {% endfor %}
-</p>
+</div>
 
 {% endblock %}

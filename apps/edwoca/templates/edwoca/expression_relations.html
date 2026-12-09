@@ -9,21 +9,6 @@
 </form>
 
 <h2 class="my-5">
-    {% translate 'work' %}
-</h2>
-
-{% if object.work %}
-    {% translate 'this object is an expression of' %}
-    <a href="{% url 'edwoca:work_relations' object.work.id %}" class="font-bold">
-        &rarr; {{ object.work }}
-    </a>
-{% else %}
-    <button class="btn btn-outline" form="form" name="{{ add_work_string }}">
-        {% translate 'create work' %}
-    </button>
-{% endif %}
-
-<h2 class="my-5">
     {% translate 'parent relations' %}
 </h2>
 

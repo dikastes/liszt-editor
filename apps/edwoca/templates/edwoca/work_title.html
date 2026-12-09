@@ -15,6 +15,32 @@
 
 {{ form.as_daisy }}
 
+{% for alternative_title_form in alternative_title_forms %}
+   <div class="flex gap-5 my-5 items-end">
+      <div class="flex-1">
+         {{ alternative_title_form.as_daisy }}
+      </div>
+      <button
+         class="btn btn-outline btn-primary my-5"
+         name="{{ remove_alternative_title_string }}"
+         value="{{ alternative_title_form.instance.pk }}"
+         form="form"
+         >
+         {% translate 'remove' %}
+      </button>
+   </div>
+{% endfor %}
+
+<div class="flex my-5">
+   <div class="flex-1"></div>
+   <button
+      class="btn btn-outline"
+      name="{{ add_alternative_title_string }}"
+      form="form"
+      >
+      {% translate 'add alternative title' %}
+   </button>
+</div>
 <p>
    🚧
    Alternative Titel
