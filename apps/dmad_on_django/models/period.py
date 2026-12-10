@@ -103,7 +103,7 @@ class Period(DocumentationStatusMixin):
                 display_value = display_value.replace('[', '').replace(']', '').strip()
             else:
                 raise Exception('Invalid display date. A [ was provided but no ].')
-        if not '[' in display_value and ']' in display_value:
+        if '[' not in display_value and ']' in display_value:
             raise Exception('Invalid display date. A ] was provided but no [.')
 
         # 2 dates
@@ -164,7 +164,7 @@ class Period(DocumentationStatusMixin):
         decade_suffix = _('ies')
         century_suffix = '|'.join([str(_('century')) + '.?', str(_('ct')) + '.?'])
 
-        self.unknown_decade_pattern = re.compile(rf'^\d{{0,2}}.?\d{{0,2}}.?\d{{2}}\?\?$', re.IGNORECASE)
+        self.unknown_decade_pattern = re.compile(r'^\d{0,2}.?\d{0,2}.?\d{2}\?\?$', re.IGNORECASE)
         self.month_pattern = re.compile(rf'^({prefix_pipe_string})\s+({month_pipe_string})\s+(\d{{4}})$', re.IGNORECASE)
         self.year_pattern = re.compile(rf'^({prefix_pipe_string})\s+(\d{{4}})(/\d{{2}})?$', re.IGNORECASE)
         self.decade_pattern = re.compile(rf'^({prefix_pipe_string + "|"})\s*(\d{{3}}0){decade_suffix}', re.IGNORECASE)
@@ -438,7 +438,7 @@ class Period(DocumentationStatusMixin):
         )
 
     def parse(string):
-        components = split('-|–|\$|\|', string)
+        components = split(r'-|–|\$|\|', string)
         is_range = True if len(components) > 5 else False
 
         not_before = date(

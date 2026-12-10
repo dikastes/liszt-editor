@@ -1,4 +1,5 @@
 from django.forms import inlineformset_factory
+from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404, FileResponse
 from django.shortcuts import redirect, get_object_or_404, render
 from django.urls import reverse_lazy
@@ -347,7 +348,7 @@ class ContributorsUpdateView(UpdateView):
 
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"found_contributors"] = search_form.search().models(Person)
+            context["found_contributors"] = search_form.search().models(Person)
 
         return context
 
@@ -436,7 +437,7 @@ class BaseBibliographyUpdateView(EntityMixin, UpdateView):
 
         if letter_search_form.is_valid() and letter_search_form.cleaned_data.get('q'):
             context['letter_query'] = letter_search_form.cleaned_data.get('q')
-            context[f"found_letters"] = letter_search_form.search().models(Letter)
+            context["found_letters"] = letter_search_form.search().models(Letter)
 
         return context
 
@@ -490,7 +491,7 @@ class BaseHistoryUpdateView(SimpleFormView):
 
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"found_places"] = search_form.search().models(Place)
+            context["found_places"] = search_form.search().models(Place)
 
         return context
 

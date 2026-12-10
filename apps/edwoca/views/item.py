@@ -8,7 +8,7 @@ from django.shortcuts import redirect, get_object_or_404, render
 from django.urls import reverse_lazy, reverse
 from django.utils.translation import gettext_lazy as _
 from django.utils.http import urlencode
-from django.views.generic import DeleteView, ListView
+from django.views.generic import DeleteView
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_POST
@@ -19,10 +19,7 @@ from dmad_on_django.models import Person, Corporation, Place
 from bib.models import ZotItem
 from liszt_util.tools import swap_order
 from django.contrib import messages
-from django.contrib.messages import get_messages
 from django.http import HttpResponse
-from django.template.loader import render_to_string
-from django.db import transaction
 from django.utils.html import mark_safe
 from haystack.query import SearchQuerySet
 
@@ -149,7 +146,6 @@ def item_update(request, pk):
                 )
 
         if 'remove-signature' in request.POST:
-            signature_pk = request.POST.get('remove-signature')
             item_signature = get_object_or_404(ItemSignature, pk=request.POST.get('remove-signature'))
             item_signature.delete()
 
@@ -1008,7 +1004,7 @@ def item_manuscript_update(request, pk):
 
     if search_form.is_valid() and search_form.cleaned_data.get('q'):
         context['query'] = search_form.cleaned_data.get('q')
-        context[f"found_persons"] = search_form.search().models(Person)
+        context["found_persons"] = search_form.search().models(Person)
 
     if request.GET.get('handwriting_id'):
         context['handwriting_id'] = int(request.GET.get('handwriting_id'))
@@ -1018,7 +1014,7 @@ def item_manuscript_update(request, pk):
         context['modification_id'] = int(request.GET.get('modification_id'))
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"found_persons"] = search_form.search().models(Person)
+            context["found_persons"] = search_form.search().models(Person)
 
     if request.GET.get('modification_handwriting_id'):
         context['modification_handwriting_id'] = int(request.GET.get('modification_handwriting_id'))

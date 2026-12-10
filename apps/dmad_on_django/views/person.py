@@ -1,7 +1,7 @@
 from django.urls import reverse_lazy
 from django.shortcuts import render
 from json import dumps
-from dmad_on_django.models import Person, Work, Place
+from dmad_on_django.models import Person, Work
 from .base import *
 
 class PersonSearchView(DmadSearchView):

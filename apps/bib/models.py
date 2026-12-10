@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import ast
 from django.db import models
 from django.conf import settings
@@ -23,7 +22,7 @@ def fetch_bibtex(zot_key):
         result['error'] = None
     except Exception as e:
         result['bibtex'] = None
-        result['error'] = "{}".format(e)
+        result['error'] = f"{e}"
 
     return result
 
@@ -111,9 +110,9 @@ class ZotItem(models.Model):
                 self.save()
             else:
                 pass
-            super(ZotItem, self).save(*args, **kwargs)
+            super().save(*args, **kwargs)
         else:
-            super(ZotItem, self).save(*args, **kwargs)
+            super().save(*args, **kwargs)
 
     @property
     def author(self):

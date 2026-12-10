@@ -1,4 +1,3 @@
-from django.urls import reverse_lazy
 from django.shortcuts import render
 from .base import DmadSearchView
 from json import dumps

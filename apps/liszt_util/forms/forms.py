@@ -7,7 +7,7 @@ from dominate.tags import div, label, span
 from dominate.util import raw
 
 
-class GenericAsDaisyMixin():
+class GenericAsDaisyMixin:
 
     # Default layout, may be overwritten by subclass
     layout : Layouts = Layouts.LABEL_INSIDE
@@ -42,7 +42,7 @@ class GenericAsDaisyMixin():
 
             cls = "grow"
             if isinstance(widget, Textarea):
-                cls = f'textarea textarea-bordered border-black bg-white'
+                cls = 'textarea textarea-bordered border-black bg-white'
                 root.add(raw(field.as_widget(attrs={"class": cls, "placeholder" : field.label})))
                 continue
 

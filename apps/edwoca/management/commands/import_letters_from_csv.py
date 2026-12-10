@@ -1,9 +1,7 @@
 from ...models.letter import *
-from liszt_util.tools import camel_to_snake_case
 from bib.models import ZotItem
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from dmad_on_django.models import Person, Corporation, Place, Period
-from slub_pylobid.pylobid import GNDNotFoundError, GNDIdError
 from csv import DictReader
 import datetime
 
@@ -114,13 +112,13 @@ class Command(BaseCommand):
                 if not_before:
                     try:
                         parsed_not_before = datetime.datetime.strptime(not_before, '%d.%m.%Y')
-                    except:
+                    except ValueError:
                         parsed_not_before = datetime.datetime.strptime(not_before, '%Y-%m-%d')
                 not_after = row['Datierung maschinenlesbar Teil 2']
                 if not_after:
                     try:
                         parsed_not_after = datetime.datetime.strptime(not_after, '%d.%m.%Y')
-                    except:
+                    except ValueError:
                         parsed_not_after = datetime.datetime.strptime(not_after, '%Y-%m-%d')
                 inferred = False if 'Edition' in row['Datierung Checkbox'] else True
                 assumed = True if 'unsicher' in row['Datierung Checkbox'] else False

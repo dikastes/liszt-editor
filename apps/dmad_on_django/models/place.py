@@ -3,7 +3,6 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from json import dumps, loads
 from .geographicareacodes import PlaceGeographicAreaCode
-from django.utils.translation import gettext_lazy as _
 
 from .base import Status, Language, max_trials, DisplayableModel
 from slub_pylobid.pylobid import PyLobidPlace, GNDAPIError

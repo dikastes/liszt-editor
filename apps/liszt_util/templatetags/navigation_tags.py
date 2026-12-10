@@ -1,6 +1,5 @@
 from django import template
 from django.conf import settings
-from django.urls import reverse_lazy
 from django.utils.safestring import mark_safe
 
 register = template.Library()

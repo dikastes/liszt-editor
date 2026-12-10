@@ -8,7 +8,6 @@ def singleton_collection_create(request):
     if request.method == 'POST':
         form = SingletonCreateForm(request.POST, show_source_title = True)
 
-        forms_valid = True
         if form.is_valid():
             manifestation = EdwocaManifestation.objects.create()
 
@@ -226,7 +225,7 @@ def modified_print_create(request):
 
             library_id = form.cleaned_data.get('library')
             library = get_object_or_404(Library, pk=library_id)
-            signature = ItemSignature.objects.create(
+            ItemSignature.objects.create(
                     item = first_item,
                     signature = form.cleaned_data.get('signature'),
                     library = library

@@ -1,6 +1,5 @@
 from django.db import models
-from django.shortcuts import redirect
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.utils.dateformat import format
 from json import dumps, loads

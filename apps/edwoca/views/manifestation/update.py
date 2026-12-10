@@ -50,7 +50,6 @@ def manifestation_update(request, pk):
         signature_forms = []
         if manifestation.is_singleton:
             item = manifestation.get_single_item()
-            signature_forms_valid = True
 
             for signature in manifestation.get_single_item().signatures.all():
                 signature_form = SignatureForm(
@@ -89,7 +88,6 @@ def manifestation_update(request, pk):
             signature_forms += [ SignatureForm(instance = signature, prefix = f"signature-{signature.id}") ]
 
         if 'remove-signature' in request.POST:
-            signature_pk = request.POST.get('remove-signature')
             item_signature = get_object_or_404(ItemSignature, pk=request.POST.get('remove-signature'))
             item_signature.delete()
 

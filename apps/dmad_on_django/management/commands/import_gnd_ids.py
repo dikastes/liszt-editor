@@ -1,5 +1,5 @@
-from slub_pylobid.pylobid import PyLobidClient, PyLobidPlace, PyLobidOrg, PyLobidPerson
-from django.core.management.base import BaseCommand, CommandError
+from slub_pylobid.pylobid import PyLobidClient
+from django.core.management.base import BaseCommand
 from csv import reader
 from ...models import Place, Corporation, Person
 

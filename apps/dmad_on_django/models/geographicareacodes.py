@@ -16,12 +16,12 @@ class GeographicAreaCode(models.Model):
     def get_area_code_table(areacodes):
         return [("Geographic Area Code",code.code)
                  for code in areacodes.all()]
-    
+
     @staticmethod
     def create_geographic_area_codes(entity):
-        
+
         json = loads(entity.raw_data)
-        class_name = entity.__class__.__name__ 
+        class_name = entity.__class__.__name__
         instance = globals().get(f'{class_name}GeographicAreaCode')()
         try:
             for code in json['geographicAreaCode']:

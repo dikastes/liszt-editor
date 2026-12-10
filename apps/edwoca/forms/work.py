@@ -5,8 +5,7 @@ from dominate.util import raw
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from liszt_util.forms.forms import GenericAsDaisyMixin
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea
-from django.forms.models import inlineformset_factory, formset_factory
+from django.forms import ModelForm, TextInput, Select, HiddenInput, Textarea
 from django.utils.safestring import mark_safe
 
 

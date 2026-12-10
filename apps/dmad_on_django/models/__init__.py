@@ -11,6 +11,6 @@ __all__ = [
     "Place", "PlaceName",
     "Person", "PersonName",
     "Period", "Corporation", "CorporationName",
-    "Work", "WorkName"
+    "Work", "WorkName",
     "GNDSubjectCategory", "SubjectTermName", "SubjectTerm"
 ]

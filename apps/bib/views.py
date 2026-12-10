@@ -1,13 +1,7 @@
-import requests
-from django.core.exceptions import ObjectDoesNotExist
 from django.conf import settings
 from django.shortcuts import render, redirect
-from django.views import generic
-from django.views.generic.edit import CreateView, DeleteView, UpdateView
-from django.views.generic.detail import DetailView
 from django.views.generic.list import ListView
-from django.urls import reverse, reverse_lazy
-from django.utils.decorators import method_decorator
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from json import dumps
@@ -68,7 +62,7 @@ def import_complete(request):
 def import_bulk(request, bulk):
     items = items_to_dict(library_id, library_type, api_key, limit=bulk_size, start=bulk*bulk_size)
     for x in items['bibs']:
-        temp_item = create_zotitem(x)
+        create_zotitem(x)
     return HttpResponse('')
 
 

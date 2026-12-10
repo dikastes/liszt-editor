@@ -1,7 +1,7 @@
 from ..forms import ManifestationEditForm
 from ..models.manifestation import Manifestation
-from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy, reverse
+from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.views.generic import ListView, DeleteView, DetailView
 from django.views.generic.edit import CreateView, UpdateView
 from haystack.generic_views import SearchView
@@ -29,7 +29,7 @@ class ManifestationSearchView(SearchView):
 
         # redirect to list view if empty query
         if not query or query == '':
-            return redirect(f'dmrism:manifestation_list')
+            return redirect('dmrism:manifestation_list')
 
         return super().get(request, *args, **kwargs)
 
@@ -48,8 +48,6 @@ class ManifestationCreateView(CreateView):
         self.object.pull_rism_data()
         return response
 
-
-from edwoca.forms.manifestation import ManifestationRelationsCommentForm
 
 class ManifestationDetailView(DetailView):
     model = Manifestation
@@ -84,7 +82,7 @@ def manifestation_pull(request, pk):
     for field in _field_list:
         old_value = getattr(manifestation, field)
         new_value = getattr(temporary_manifestation, field)
-        if old_value != None and new_value != None and old_value != new_value:
+        if old_value is not None and new_value is not None and old_value != new_value:
             unchanged_fields = False
             break
 

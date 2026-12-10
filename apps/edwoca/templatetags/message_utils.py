@@ -31,6 +31,6 @@ def get_message_colors(tag):
             'br': '#bfdbfe'  # Mittelblau
         }
     }
-    
+
     # Falls ein unbekannter Tag kommt, nimm 'info' als Fallback
     return colors.get(tag, colors['info'])

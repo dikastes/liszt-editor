@@ -15,7 +15,6 @@ import os
 import sys
 import dotenv
 from django.urls import reverse_lazy
-from celery import Celery
 import tomllib
 
 

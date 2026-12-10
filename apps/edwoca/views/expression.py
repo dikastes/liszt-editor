@@ -2,7 +2,6 @@ from .base import *
 from ..models import Expression, IndexNumber
 from django.shortcuts import get_object_or_404, render
 from ..forms.expression import *
-from django.forms.models import formset_factory
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -160,11 +159,11 @@ def expression_swap_view(request, pk, direction):
 
     if not success:
         messages.error(request, "Element steht am Anfang oder Ende der Liste")
-    
+
     work = expression.work
 
     context = {'object': work}
-    
+
     return render(
         request,
         'edwoca/partials/work/expression_list.html',
@@ -181,8 +180,6 @@ class IndexNumberDeleteView(DeleteView):
 def expression_title(request, pk):
     expression = get_object_or_404(Expression, pk = pk)
     template = 'edwoca/expression_title.html'
-    add_alternative_title_string = 'add-alternative-title'
-    delete_alternative_title_string = 'delete-alternative-title'
 
     context = {
         'object': expression,

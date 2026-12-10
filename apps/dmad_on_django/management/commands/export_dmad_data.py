@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from csv import DictWriter
 from ...models import Place, Corporation, Person, SubjectTerm, Work
 

@@ -3,11 +3,10 @@ from ..models.expression import *
 from ..models.work import Work
 from dominate.tags import div, label, span
 from dominate.util import raw
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea
+from django.forms import ModelForm, TextInput, Select, HiddenInput, Textarea
 from django.db.models.fields import BLANK_CHOICE_DASH
 from django import forms
 from django.utils.translation import gettext_lazy as _
-from django.forms.models import inlineformset_factory
 from django.utils.safestring import mark_safe
 
 
@@ -399,7 +398,7 @@ class IndexNumberForm(ModelForm):
 
     class Meta:
         model = IndexNumber
-        fields = '__all__'
+        fields = ['expression', 'index', 'number']
         widgets = {
                 'index': Select( attrs = {
                         'class': 'select w-full select-bordered'

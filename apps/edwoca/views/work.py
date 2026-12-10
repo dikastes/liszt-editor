@@ -1,17 +1,14 @@
 from .base import *
 from ..models.work import *
 from ..forms.work import *
-from ..forms.dedication import WorkPersonDedicationForm, WorkCorporationDedicationForm
-from dmad_on_django.models import Work as DmadWork, Person, Place, Corporation, SubjectTerm, Status
+from dmad_on_django.models import Person, Place, Corporation, Status
 from edwoca.forms import EdwocaSearchForm
 from bib.models import ZotItem
 from ..models.letter import Letter
-from django.forms.models import formset_factory
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView
-from django.views.generic.edit import CreateView, ModelFormMixin
 from django.views.generic.detail import DetailView
 
 
@@ -293,14 +290,14 @@ class WorkBibliographyUpdateView(EntityMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        
+
         zotitem_search_form = EdwocaSearchForm(self.request.GET or None, prefix='zotitem')
         context['zotitem_searchform'] = zotitem_search_form
         context['show_zotitem_search_form'] = True
 
         if zotitem_search_form.is_valid() and zotitem_search_form.cleaned_data.get('q'):
             context['zotitem_query'] = zotitem_search_form.cleaned_data.get('q')
-            context[f"found_bibs"] = zotitem_search_form.search().models(ZotItem)
+            context["found_bibs"] = zotitem_search_form.search().models(ZotItem)
 
         letter_search_form = EdwocaSearchForm(self.request.GET or None, prefix='letter')
         context['letter_searchform'] = letter_search_form
@@ -308,7 +305,7 @@ class WorkBibliographyUpdateView(EntityMixin, UpdateView):
 
         if letter_search_form.is_valid() and letter_search_form.cleaned_data.get('q'):
             context['letter_query'] = letter_search_form.cleaned_data.get('q')
-            context[f"found_letters"] = letter_search_form.search().models(Letter)
+            context["found_letters"] = letter_search_form.search().models(Letter)
 
         context['entity_type'] = 'work'
         return context

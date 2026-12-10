@@ -1,7 +1,7 @@
 from csv import DictReader, writer
 import re
 
-ID_PATTERN = ' \d\d\d\d\d\d*-?\d?X?'
+ID_PATTERN = r' \d\d\d\d\d\d*-?\d?X?'
 FIND_PATTERN = ID_PATTERN + ' *]'
 
 def parse_csv(file_name):
@@ -40,7 +40,6 @@ def main():
     DEDICATION_KEY2 = 'Widmung diplomatisch'
     LOCATION_KEY1 = 'GND-Nr. Ort'
     LOCATION_KEY2 = 'GND Ort'
-    LOCATION_KEY3 = 'Ort GND-Nr.'
     NOTES_KEY = 'Notizen zur Quelle (vormals "Beschreibung", bleibt intern)'
     SOURCE_COMMENT_KEY = 'Kommentar zur Quelle (intern)'
     COMMENT_KEY = 'Kommentar'

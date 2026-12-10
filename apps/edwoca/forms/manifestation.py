@@ -2,21 +2,17 @@ import re
 from haystack.query import SQ
 from .base import *
 from liszt_util.forms import FramedSearchForm
-from bib.models import ZotItem
 from django import forms
 from django.db.models.fields import BLANK_CHOICE_DASH
 from django.conf import settings
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, DateTimeField, SelectDateWidget, CharField, ChoiceField, BooleanField
+from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, SelectDateWidget, CharField, ChoiceField, BooleanField
 from django.forms.models import inlineformset_factory
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
-from django.utils.html import format_html
-from django.utils.functional import lazy
-from dmad_on_django.models import Period, Corporation
-from dmad_on_django.models.base import DocumentationStatusMixin
-from dmrism.models.item import Item, Library
+from dmad_on_django.models import Period
+from dmrism.models.item import Library
 from dmrism.models.manifestation import Manifestation, ManifestationTitle, ManifestationBib, RelatedManifestation, ManifestationTitleHandwriting, ManifestationPlace, RelatedExpression
-from dominate.tags import div, label, span, _input, h1, h2, h3
+from dominate.tags import div, label, span, h1
 from dominate.util import raw
 from liszt_util.forms.forms import GenericAsDaisyMixin
 from liszt_util.forms.layouts import Layouts

@@ -1,10 +1,9 @@
 from .base import *
 from django.db import models
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from dmad_on_django.models import Status
 from dmrism.models import BaseContributor, BaseBib, BasePersonDedication, BaseCorporationDedication
 from dmrism.models.base import TrackedModel
+from xml.etree import ElementTree as ET
 
 
 class Work(WeBaseClass, TrackedModel):

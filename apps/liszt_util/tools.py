@@ -90,11 +90,11 @@ def get_model_link(model):
     if not hasattr(model, 'get_absolute_url'):
         raise NotImplementedError("model does not implement get_absolute_url")
 
-    return mark_safe((
+    return mark_safe(
         f'<a href="{model.get_absolute_url()}" '
         f'class=link link-primary>'
         f'{model}</a>'
-    ))
+    )
 
 
 def swap_order(obj, direction) -> bool:

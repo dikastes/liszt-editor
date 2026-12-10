@@ -4,12 +4,14 @@ from django.db.models import Q, UniqueConstraint
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from dmad_on_django.models import Status, Language, Person, Corporation, Place, Period
-from dmrism.models import WemiBaseClass, TitleTypes, Library, ItemSignature, BaseHandwriting, ItemHandwriting, ManifestationTitle, ManifestationTitleHandwriting, ItemDigitalCopy, BaseDigitalCopy, BaseSignature, Publication, ItemHandwriting, RelatedManifestation, ManifestationPersonDedication, ManifestationCorporationDedication, PersonProvenanceStation, CorporationProvenanceStation, ManifestationPlace, PublicationPlace, RelatedExpression, Annotation, AnnotationHandwriting, ItemPlace
+from dmrism.models import WemiBaseClass, TitleTypes, Library, ItemSignature, BaseHandwriting, ManifestationTitleHandwriting, ItemDigitalCopy, BaseDigitalCopy, BaseSignature, Publication, ItemHandwriting, RelatedManifestation, ManifestationPersonDedication, ManifestationCorporationDedication, PersonProvenanceStation, CorporationProvenanceStation, ManifestationPlace, PublicationPlace, RelatedExpression, Annotation, AnnotationHandwriting, ItemPlace
 from dmrism.models import Manifestation as DmRismManifestation
 from dmrism.models import ManifestationTitle as DmRismManifestationTitle
 from dmrism.models import Item as DmRismItem
 from haystack.query import SearchQuerySet, SQ
+from iso639 import to_iso639_1
 from re import compile, split
+from xml.etree import ElementTree as ET
 
 
 class Tag(models.Model):
@@ -124,7 +126,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
             self.part_of_id = None
 
     def extract_gnd_id(string):
-        ID_PATTERN = '[0-9]\w{4,}-?\w? *]'
+        ID_PATTERN = r'[0-9]\w{4,}-?\w? *]'
         id_pattern = compile(ID_PATTERN)
         match = id_pattern.search(string)
         if match:
@@ -132,7 +134,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
         return None
 
     def extract_medium(medium_string):
-        MEDIUM_PATTERN = '\([\w ,]+\)?'
+        MEDIUM_PATTERN = r'\([\w ,]+\)?'
         medium_pattern= compile(MEDIUM_PATTERN)
         match = medium_pattern.search(medium_string)
         if match:
@@ -208,7 +210,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
         copy.letters.set(self.letters.all())
 
         for place in self.places.all():
-            place_copy = ManifestationPlace.objects.create(
+            ManifestationPlace.objects.create(
                     place = place,
                     manifestation = copy
                 )
@@ -415,7 +417,6 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
 
         AUTOGRAPH_HANDWRITING_KEY = 'Schrift (Liszt egh.)'
         FOREIGN_HANDWRITING_KEY = 'Schrift (fremder Hand)'
-        WRITING_KEY = 'Schreiber zu AB gehörig bitte mit Information in AC kombinieren'
 
         EXTENT_KEY = 'Umfang'
         PRINT_EXTENT_KEY = 'Druckumfang'
@@ -649,7 +650,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                 self.period.assumed = True
             try:
                 self.period.parse_display()
-            except:
+            except Exception:
                 pass
             self.period.save()
         elif raw_data[DEDUCED_DATE_KEY]:
@@ -673,7 +674,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
 
         if PUBLISHER_KEY in raw_data:
             if publisher := raw_data[PUBLISHER_KEY]:
-                if not ('|') in publisher:
+                if ('|') not in publisher:
                     if publisher == 'RD':
                         publisher = Corporation.objects.create(interim_designator = raw_data[PUBLISHER_NAME])
                         publication = Publication.objects.create(
@@ -701,7 +702,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                                     place = place
                                 )
 
-        if LOCATION_KEY in raw_data and raw_data[LOCATION_KEY] and not PUBLISHER_KEY in raw_data:
+        if LOCATION_KEY in raw_data and raw_data[LOCATION_KEY] and PUBLISHER_KEY not in raw_data:
             for gnd_id in raw_data[LOCATION_KEY].split('|'):
                 place = Place.fetch_or_get(gnd_id.strip())
                 if self.is_singleton:
@@ -715,7 +716,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                             publication = publication
                         )
                 #self.places.add(place)
-        elif DEDUCED_PLACE_ID_KEY in raw_data and raw_data[DEDUCED_PLACE_ID_KEY] and not PUBLISHER_KEY in raw_data:
+        elif DEDUCED_PLACE_ID_KEY in raw_data and raw_data[DEDUCED_PLACE_ID_KEY] and PUBLISHER_KEY not in raw_data:
             for gnd_id in raw_data[DEDUCED_PLACE_ID_KEY].split('|'):
                 place = Place.fetch_or_get(gnd_id.strip())
                 ManifestationPlace.objects.create(
@@ -850,7 +851,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
             writer_medium_list = []
             if ENVELOPE_TITLE_WRITER_KEY in raw_data and\
                 raw_data[ENVELOPE_TITLE_WRITER_KEY]:
-                for entry in split('\$|\),', raw_data[ENVELOPE_TITLE_WRITER_KEY]):
+                for entry in split(r'\$|\),', raw_data[ENVELOPE_TITLE_WRITER_KEY]):
                     writer_gnd_id = Manifestation.extract_gnd_id(entry)
                     if writer_gnd_id:
                         writer_medium_list += [{
@@ -880,7 +881,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                                     fixed_person_found = True
                                     break
                         if not fixed_person_found:
-                            print(f"no writer found for envelope title")
+                            print("no writer found for envelope title")
 
             if ENVELOPE_TITLE_MEDIUM_KEY in raw_data:
                 writer_medium_list += [{
@@ -945,7 +946,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
             writer_medium_list = []
             if HEAD_TITLE_WRITER_KEY in raw_data and\
                 raw_data[HEAD_TITLE_WRITER_KEY]:
-                for entry in split('\$|\),', raw_data[HEAD_TITLE_WRITER_KEY]):
+                for entry in split(r'\$|\),', raw_data[HEAD_TITLE_WRITER_KEY]):
                     writer_gnd_id = Manifestation.extract_gnd_id(entry)
                     if writer_gnd_id:
                         writer_medium_list += [{
@@ -975,7 +976,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                                     fixed_person_found = True
                                     break
                         if not fixed_person_found:
-                            print(f"no writer found for head title")
+                            print("no writer found for head title")
 
             if HEAD_TITLE_MEDIUM_KEY in raw_data:
                 writer_medium_list += [{
@@ -1154,7 +1155,7 @@ class Item (EdwocaUpdateUrlMixin, DmRismItem):
         self.manifestation_id = value.pk
 
     def get_manifestation_url(self):
-        return reverse(f'edwoca:manifestation_update', kwargs={'pk': self.manifestation.id})
+        return reverse('edwoca:manifestation_update', kwargs={'pk': self.manifestation.id})
 
     #def __str__(self):
         #manifestation = self.manifestation

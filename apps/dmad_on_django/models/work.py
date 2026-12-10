@@ -164,7 +164,7 @@ class Work(DisplayableModel):
             table.append(("Werkverzeichnisnummer", self.work_catalouge_number))
 
         match self.form_of_work:
-            case work_form if work_form: 
+            case work_form if work_form:
                 table.append(("Gattung", get_model_link(work_form)))
 
         match self.creators:
@@ -191,7 +191,7 @@ class Work(DisplayableModel):
 
     def get_overview_title(self):
 
-        return "Angaben" 
+        return "Angaben"
 
 
 

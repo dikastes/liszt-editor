@@ -1,4 +1,3 @@
-from django.db.models.signals import post_delete
 from liszt_util.models import Sortable
 from django.db.models import F
 

@@ -7,9 +7,8 @@ from django.db import models
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from .item import Item, ItemSignature, Library
-from dmad_on_django.models import Language, Status, Period, Person, Corporation
+from dmad_on_django.models import Language, Period
 from dmad_on_django.models.base import DocumentationStatusMixin
-from bib.models import ZotItem
 from iso639 import find as lang_find
 from liszt_util.tools import RenderRawJSONMixin, pad_numbers
 from liszt_util.models import Sortable
@@ -58,8 +57,10 @@ class Manifestation(Sortable, RenderRawJSONMixin, WemiBaseClass, TrackedModel):
 
         def parse_from_german(german_string):
             match german_string.lower():
-                case 'plattendruck' | 'platte': return Manifestation.PrintType.PLATE_PRINT
-                case 'lithographie': return Manifestation.PrintType.LITHOGRAPH
+                case 'plattendruck' | 'platte':
+                    return Manifestation.PrintType.PLATE_PRINT
+                case 'lithographie':
+                    return Manifestation.PrintType.LITHOGRAPH
 
     class SourceType(models.TextChoices):
         TRANSCRIPT = 'TSC', _('transcript')
@@ -71,16 +72,23 @@ class Manifestation(Sortable, RenderRawJSONMixin, WemiBaseClass, TrackedModel):
 
         def parse_from_rism(rism_string):
             match rism_string:
-                case 'Autograph manuscript': return Manifestation.SourceType.AUTOGRAPH
-                case 'Manuscript copy': return Manifestation.SourceType.TRANSCRIPT
+                case 'Autograph manuscript':
+                    return Manifestation.SourceType.AUTOGRAPH
+                case 'Manuscript copy':
+                    return Manifestation.SourceType.TRANSCRIPT
 
         def parse(string):
             match string.lower():
-                case 'autograph': return Manifestation.SourceType.AUTOGRAPH
-                case 'copy': return Manifestation.SourceType.TRANSCRIPT
-                case 'correctedcopy': return Manifestation.SourceType.CORRECTED_TRANSCRIPT
-                case 'print': return Manifestation.SourceType.PRINT
-                case 'correctedprint': return Manifestation.SourceType.CORRECTED_TRANSCRIPT
+                case 'autograph':
+                    return Manifestation.SourceType.AUTOGRAPH
+                case 'copy':
+                    return Manifestation.SourceType.TRANSCRIPT
+                case 'correctedcopy':
+                    return Manifestation.SourceType.CORRECTED_TRANSCRIPT
+                case 'print':
+                    return Manifestation.SourceType.PRINT
+                case 'correctedprint':
+                    return Manifestation.SourceType.CORRECTED_TRANSCRIPT
 
     class State(models.TextChoices):
         COMPLETE= 'CP', _('complete')
@@ -523,7 +531,6 @@ class Manifestation(Sortable, RenderRawJSONMixin, WemiBaseClass, TrackedModel):
         self.missing_item = False
 
     def pull_rism_data(self, singleton = None):
-        EXTENT_MARKER = 'Umfang: '
         HANDWRITING_MARKER = 'Schrift: '
         PAPER_MARKER = 'Papier: '
 
@@ -674,7 +681,7 @@ class Manifestation(Sortable, RenderRawJSONMixin, WemiBaseClass, TrackedModel):
             ]
         self.private_comment = '\n'.join(line for line in comment if line)
 
-        if singleton != None:
+        if singleton is not None:
             self.is_singleton = singleton
 
         self.rism_id_unaligned = False
@@ -699,13 +706,13 @@ class Manifestation(Sortable, RenderRawJSONMixin, WemiBaseClass, TrackedModel):
     def get_current_signature(self):
         try:
             return self.get_single_item().get_current_signature()
-        except:
+        except Exception:
             return ''
 
     def get_current_signature_normalized(self):
         try:
             single_item = self.get_single_item()
-        except:
+        except Exception:
             return ''
 
         signature = single_item.signatures.filter(status = BaseSignature.Status.CURRENT).first()

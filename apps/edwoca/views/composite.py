@@ -1,23 +1,20 @@
 from ..forms.composite import *
-from ..forms.item import SignatureFormSet, ItemDigitizedCopyForm, PersonProvenanceStationForm, CorporationProvenanceStationForm, ItemProvenanceCommentForm, NewItemSignatureFormSet, ItemManuscriptForm, ItemHandwritingForm
+from ..forms.item import SignatureFormSet, ItemDigitizedCopyForm, PersonProvenanceStationForm, CorporationProvenanceStationForm, ItemProvenanceCommentForm, ItemManuscriptForm, ItemHandwritingForm
 from ..forms.modification import ItemModificationForm, ModificationHandwritingForm
-from ..forms.dedication import ManifestationPersonDedicationForm, ManifestationCorporationDedicationForm
-from ..models import Manifestation as EdwocaManifestation, Letter, Expression, Work, ItemModification, ModificationHandwriting
+from ..models import Letter, Expression, Work, ItemModification, ModificationHandwriting
 from .base import *
 from ..models import ManifestationTitle, ManifestationTitleHandwriting, ItemDigitalCopy
 from ..models.composite import *
 from .base import *
 from bib.models import ZotItem
-from django.forms import inlineformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy, reverse
 from django.views.generic import DeleteView, FormView
-from django.views.generic.edit import CreateView, UpdateView
+from django.views.generic.edit import UpdateView
 from dmad_on_django.forms import SearchForm
 from dmad_on_django.models import Place, Corporation, Status, Person
-from dmrism.models.item import ItemSignature, PersonProvenanceStation, CorporationProvenanceStation, Item, Library, ItemHandwriting
-from dmrism.models.manifestation import Manifestation as DmrismManifestation, Publication, ManifestationPersonDedication, ManifestationCorporationDedication
-from dmrism.models.manifestation import ManifestationBib
+from dmrism.models.item import ItemSignature, PersonProvenanceStation, CorporationProvenanceStation, Item, ItemHandwriting
+from dmrism.models.manifestation import Manifestation as DmrismManifestation, Publication
 
 
 class CompositeListView(EdwocaListView):
@@ -71,11 +68,10 @@ def composte_update(request, pk):
         'entity_type': 'composte'
     }
 
-    composte_form = CompositeForm(request.POST or None, instance=composte)
     if 'add_signature' in request.POST:
         data = request.POST.copy()
-        total_forms = int(data.get(f'signatures-TOTAL_FORMS', 0))
-        data[f'signatures-TOTAL_FORMS'] = str(total_forms + 1)
+        total_forms = int(data.get('signatures-TOTAL_FORMS', 0))
+        data['signatures-TOTAL_FORMS'] = str(total_forms + 1)
         signature_formset = SignatureFormSet(data, instance=item)
     else:
         signature_formset = SignatureFormSet(request.POST or None, instance=item)
@@ -158,7 +154,7 @@ class CompositeHistoryUpdateView(SimpleFormView):
 
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"found_places"] = search_form.search().models(Place)
+            context["found_places"] = search_form.search().models(Place)
 
         return context
 
@@ -265,7 +261,7 @@ class CompositeBibliographyUpdateView(EntityMixin, UpdateView):
 
         if zotitem_search_form.is_valid() and zotitem_search_form.cleaned_data.get('q'):
             context['zotitem_query'] = zotitem_search_form.cleaned_data.get('q')
-            context[f"found_bibs"] = zotitem_search_form.search().models(ZotItem)
+            context["found_bibs"] = zotitem_search_form.search().models(ZotItem)
 
         letter_search_form = SearchForm(self.request.GET or None, prefix='letter')
         context['letter_searchform'] = letter_search_form
@@ -273,7 +269,7 @@ class CompositeBibliographyUpdateView(EntityMixin, UpdateView):
 
         if letter_search_form.is_valid() and letter_search_form.cleaned_data.get('q'):
             context['letter_query'] = letter_search_form.cleaned_data.get('q')
-            context[f"found_letters"] = letter_search_form.search().models(Letter)
+            context["found_letters"] = letter_search_form.search().models(Letter)
 
         return context
 
@@ -300,7 +296,7 @@ def composite_print_update(request, pk):
             form = PublicationForm(request.POST, instance=publication, prefix=prefix)
             if form.is_valid():
                 form.save()
-        
+
 
 
         return redirect('edwoca:composite_print', pk=pk)
@@ -309,7 +305,7 @@ def composite_print_update(request, pk):
     for publication in composite.publications.all():
         prefix = f'publication_{publication.id}'
         publication_forms.append(PublicationForm(instance=publication, prefix=prefix))
-    
+
     context['publication_forms'] = publication_forms
 
     if composite.stitcher:
@@ -321,12 +317,12 @@ def composite_print_update(request, pk):
 
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['stitcher_query'] = search_form.cleaned_data.get('q')
-            context[f"found_stitchers"] = search_form.search().models(Corporation)
-    
+            context["found_stitchers"] = search_form.search().models(Corporation)
+
     search_form = SearchForm(request.GET or None)
     if search_form.is_valid() and search_form.cleaned_data.get('q'):
         context['query'] = search_form.cleaned_data.get('q')
-        context[f"found_publishers"] = search_form.search().models(Corporation)
+        context["found_publishers"] = search_form.search().models(Corporation)
 
 
     context['search_form'] = search_form
@@ -541,12 +537,12 @@ def composite_manuscript_update(request, pk):
         for modification in item.modifications.all():
             prefix = f'modification_{modification.id}'
             modification_form = ItemModificationForm(instance=modification, prefix=prefix)
-            
+
             handwriting_forms = []
             for handwriting in modification.handwritings.all():
                 prefix = f'modification_handwriting_{handwriting.id}'
                 handwriting_forms.append(ModificationHandwritingForm(instance=handwriting, prefix=prefix))
-            
+
             modifications.append({
                 'form': modification_form,
                 'handwriting_forms': handwriting_forms
@@ -560,7 +556,7 @@ def composite_manuscript_update(request, pk):
 
     if search_form.is_valid() and search_form.cleaned_data.get('q'):
         context['query'] = search_form.cleaned_data.get('q')
-        context[f"found_persons"] = search_form.search().models(Person)
+        context["found_persons"] = search_form.search().models(Person)
 
     if request.GET.get('handwriting_id'):
         context['handwriting_id'] = int(request.GET.get('handwriting_id'))
@@ -570,7 +566,7 @@ def composite_manuscript_update(request, pk):
         context['modification_id'] = int(request.GET.get('modification_id'))
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"found_persons"] = search_form.search().models(Person)
+            context["found_persons"] = search_form.search().models(Person)
 
     if request.GET.get('modification_handwriting_id'):
         context['modification_handwriting_id'] = int(request.GET.get('modification_handwriting_id'))
@@ -837,7 +833,7 @@ def composite_title_update(request, pk):
 
     if search_form.is_valid() and search_form.cleaned_data.get('q'):
         context['query'] = search_form.cleaned_data.get('q')
-        context[f"found_persons"] = search_form.search().models(Person)
+        context["found_persons"] = search_form.search().models(Person)
 
     return render(request, 'edwoca/manifestation_title.html', context)
 

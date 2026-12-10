@@ -1,6 +1,5 @@
 from django.urls import reverse_lazy
 from django.shortcuts import render
-from haystack.generic_views import SearchView
 from dmad_on_django.models import Work
 from .base import *
 

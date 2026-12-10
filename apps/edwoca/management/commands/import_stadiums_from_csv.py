@@ -1,11 +1,6 @@
 from ...models.letter import *
-from liszt_util.tools import camel_to_snake_case
-from bib.models import ZotItem
-from django.core.management.base import BaseCommand, CommandError
-from dmad_on_django.models import Person, Corporation, Place, Period
-from slub_pylobid.pylobid import GNDNotFoundError, GNDIdError
+from django.core.management.base import BaseCommand
 from csv import DictReader
-import datetime
 
 class Command(BaseCommand):
     help = "Sepcify a file to import stadium information from."

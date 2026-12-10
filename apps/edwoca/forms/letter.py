@@ -1,5 +1,4 @@
 from .base import *
-from django import forms
 from ..models.letter import *
 from django.conf import settings
 from django.forms import DateTimeField, CharField, TextInput, ModelForm, Textarea
@@ -71,8 +70,7 @@ class LetterEditionPeriodForm(DateFormMixin, ModelForm):
             coerce = lambda x: x == 'True',
             widget = RadioSelect(
                     attrs = {
-                        'class': 'radio', 'form': 'form',
-                        'form': 'form'
+                        'class': 'radio', 'form': 'form'
                     }
                 ),
             required = False
@@ -150,8 +148,7 @@ class LetterSourcePeriodForm(DateFormMixin, ModelForm):
             coerce = lambda x: x == 'True',
             widget = RadioSelect(
                     attrs = {
-                        'class': 'radio', 'form': 'form',
-                        'form': 'form'
+                        'class': 'radio', 'form': 'form'
                     }
                 ),
             required = False
@@ -371,7 +368,7 @@ class BaseLetterContributorForm(ModelForm):
         self.fields['source_name'].disabled = True
 
     def save(self, commit=True):
-        instance = super().save(commit=False)
+        super().save(commit=False)
 
         if not self.instance.edition_name:
             self.instance.edition_name = DocumentedEntityName()
@@ -399,7 +396,6 @@ class BaseLetterContributorForm(ModelForm):
         edition_name_field = self['edition_name']
         source_name_field = self['source_name']
         edition_name_inferred_field = self['edition_name_inferred']
-        source_name_inferred_field = self['source_name_inferred']
         edition_name_assumed_field = self['edition_name_assumed']
         source_name_assumed_field = self['source_name_assumed']
 

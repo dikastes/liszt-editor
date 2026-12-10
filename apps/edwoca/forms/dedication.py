@@ -3,7 +3,7 @@ from dominate.util import raw
 from .base import SimpleFormMixin, DateFormMixin
 from django import forms
 from django.conf import settings
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, DateTimeField, CharField, BooleanField, TypedChoiceField, RadioSelect, ChoiceField, DateField
+from django.forms import TextInput, Select, CheckboxInput, Textarea, DateTimeField, CharField, BooleanField, TypedChoiceField, RadioSelect, ChoiceField, DateField
 from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 from liszt_util.forms import SelectDateWidget

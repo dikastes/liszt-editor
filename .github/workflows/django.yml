@@ -21,6 +21,8 @@ jobs:
       run: uv python install
     - name: install deps
       run: uv sync
+    - name: lint python code
+      run: uv run ruff check .
     - name: collect static files
       env:
         SECRET_KEY: 'ci-secret-key'

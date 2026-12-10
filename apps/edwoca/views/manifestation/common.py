@@ -1,38 +1,28 @@
-import re
 
 from haystack.query import SearchQuerySet
 from dmad_on_django.models import Corporation, Period
 from dmrism import models as dmrism_models
 from edwoca import forms as edwoca_forms
-from haystack.query import SQ
 from ...forms.manifestation import *
-from calendar import monthrange
-from ...forms.item import SignatureForm, ItemDigitizedCopyForm, PersonProvenanceStationForm, CorporationProvenanceStationForm, ItemProvenanceCommentForm, NewItemSignatureFormSet, ItemManuscriptForm, ItemHandwritingForm, PersonProvenanceStationBibForm, CorporationProvenanceStationBibForm, PersonProvenanceFormSet, PersonProvenanceBibFormSet, CorporationProvenanceFormSet, CorporationProvenanceBibFormSet, PersonProvenanceStationWebReference, CorporationProvenanceStationWebReference, PersonProvenanceStationWebReferenceForm, CorporationProvenanceStationWebReferenceForm, FunctionForm
-from ...forms.modification import ItemModificationForm, ModificationHandwritingForm
-from ...forms.dedication import ManifestationPersonDedicationForm, ManifestationCorporationDedicationForm
+from ...forms.item import ItemDigitizedCopyForm, PersonProvenanceStationForm, ItemProvenanceCommentForm, FunctionForm
 from ...models import Manifestation as EdwocaManifestation, Letter, Expression, Work, ItemModification, ModificationHandwriting, RelatedExpression
 from ..base import *
-from ...models import ManifestationTitle, ManifestationTitleHandwriting, ItemDigitalCopy
+from ...models import ItemDigitalCopy
 from bib.models import ZotItem
 from bib.tasks import update_zotero_items
-from django.forms import inlineformset_factory
-from django.db.models import Q, Model, FilteredRelation
-from django.http import Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy, reverse
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 from django.views.generic import DeleteView, FormView
-from django.views.generic.edit import CreateView, UpdateView
+from django.views.generic.edit import UpdateView
 from django.views.generic.detail import DetailView
-from django.apps import apps
-from liszt_util.forms import SearchForm
 from dmrism.models.item import ItemSignature, PersonProvenanceStation, CorporationProvenanceStation, Item, Library, ItemHandwriting
 from liszt_util.tools import swap_order
-from dmrism.models.item import ItemSignature, PersonProvenanceStation, CorporationProvenanceStation, Item, Library, ItemHandwriting, CorporationProvenanceStationBib, PersonProvenanceStationBib
-from dmrism.models.manifestation import Manifestation as DmrismManifestation, Publication, ManifestationPersonDedication, ManifestationCorporationDedication, PublicationPlace
-from dmrism.models.manifestation import ManifestationBib, Publication
+from dmrism.models.manifestation import Publication, ManifestationPersonDedication, ManifestationCorporationDedication, PublicationPlace
+from dmrism.models.manifestation import ManifestationBib
 
 
 class ManifestationDetailView(EntityMixin, DetailView):
@@ -89,7 +79,7 @@ class SingletonSearchView(EdwocaSearchView):
 
         # redirect to list view if empty query
         if not query or query == '':
-            return redirect(f'edwoca:singleton_list')
+            return redirect('edwoca:singleton_list')
 
         return super().get(request, *args, **kwargs)
 
@@ -108,10 +98,10 @@ def library_search_view(request):
 
     libraries = [
         {
-            'id': l.object.id,
-            'name': str(l.object)
+            'id': library.object.id,
+            'name': str(library.object)
         }
-        for l in SearchQuerySet().models(Library).filter(content=search_text)[:10]
+        for library in SearchQuerySet().models(Library).filter(content=search_text)[:10]
     ]
     return render(request, 'edwoca/partials/manifestation/results.html', {'result_list': libraries, 'type': 'library'})
 
@@ -358,7 +348,7 @@ def manifestation_add_place_view(request, pk, place_id):
 
 
 def manifestation_remove_place_view(request, pk, place_id):
-    manifestation = get_object_or_404(Manifestation, pk=pk)
+    get_object_or_404(Manifestation, pk=pk)
     manifestation_place = get_object_or_404(ManifestationPlace, pk=place_id)
 
     manifestation_place.delete()
@@ -438,7 +428,7 @@ class ManifestationBibliographyUpdateView(BaseBibliographyUpdateView):
 
 
 def bib_update_view(request):
-    task = update_zotero_items.delay()
+    update_zotero_items.delay()
 
     return redirect(request.META['HTTP_REFERER'])
 
@@ -452,7 +442,6 @@ class ManifestationCommentUpdateView(SimpleFormView):
 
 def manifestation_print_update(request, pk):
     manifestation = get_object_or_404(EdwocaManifestation, pk=pk)
-    editable = True
 
     context = {
         'object': manifestation,
@@ -1184,7 +1173,7 @@ def collection_part_swap_view(request, pk, parent_pk, direction):
 
     initialize_order_indices(parent_manifestation.collection_constituents)
 
-    success = swap_order(manifestation, direction)
+    swap_order(manifestation, direction)
 
     context = {'object': parent_manifestation}
 

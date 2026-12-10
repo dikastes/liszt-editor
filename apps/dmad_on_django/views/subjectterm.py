@@ -1,4 +1,4 @@
-from dmad_on_django.models import Place, Person, Work, SubjectTerm
+from dmad_on_django.models import SubjectTerm
 from django.shortcuts import render
 from json import dumps
 from .base import *

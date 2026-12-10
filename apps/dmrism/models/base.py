@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.safestring import mark_safe
 from dmad_on_django.models.base import TimestampedModel
+from xml.etree import ElementTree as ET
 
 
 class WemiBaseClass(models.Model):

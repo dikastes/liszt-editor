@@ -1,8 +1,7 @@
 from ...models.expression import IndexNumber, Expression, ExpressionTitle
 from ...models.work import Work, WorkTitle
-from django.core.management.base import BaseCommand, CommandError
-from dmad_on_django.models import Status, Language, Person, Corporation, Place, Period
-from pylobid.pylobid import GNDNotFoundError, GNDIdError
+from django.core.management.base import BaseCommand
+from dmad_on_django.models import Status
 from csv import DictReader
 
 class Command(BaseCommand):

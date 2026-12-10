@@ -1,5 +1,4 @@
 from pyzotero import zotero
-from django.conf import settings
 from bib.models import ZotItem
 
 
@@ -21,7 +20,7 @@ def items_to_dict(library_id, library_type, api_key, limit=15, start=0, since_ve
             items = zot.everything(zot.top(since=since_version))
             #bibtexs = zot.everything(zot.top(format='bibtex', since=since_version))
         except Exception as e:
-            error = "{}".format(e)
+            error = f"{e}"
             items = None
             #bibtexs = None
     elif limit:
@@ -29,7 +28,7 @@ def items_to_dict(library_id, library_type, api_key, limit=15, start=0, since_ve
             items = zot.top(limit=limit, start=start)
             #bibtexs = zot.everything(zot.top(format='bibtex', limit=limit, start=start))
         except Exception as e:
-            error = "{}".format(e)
+            error = f"{e}"
             items = None
             #bibtexs = None
     else:
@@ -37,7 +36,7 @@ def items_to_dict(library_id, library_type, api_key, limit=15, start=0, since_ve
             items = zot.everything(zot.top())
             #bibtexs = zot.everything(zot.top(format='bibtex'))
         except Exception as e:
-            error = "{}".format(e)
+            error = f"{e}"
             items = None
             #bibtexs = None
 

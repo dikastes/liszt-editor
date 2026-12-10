@@ -1,8 +1,7 @@
 from .base import *
-from django import forms
 from django.db.models import Q
 from django.conf import settings
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, DateTimeField, CharField, BooleanField, DateField, ChoiceField
+from django.forms import ModelForm, TextInput, Select, CheckboxInput, Textarea, CharField, BooleanField, DateField, ChoiceField
 from django.utils.translation import gettext_lazy as _
 from dmad_on_django.models import Period
 from ..models.base import ItemModification, Manifestation, ModificationHandwriting

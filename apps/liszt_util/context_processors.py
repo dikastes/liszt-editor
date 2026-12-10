@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.urls import resolve
 
 def current_app_name(request):
     try:

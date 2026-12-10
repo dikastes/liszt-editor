@@ -1,4 +1,3 @@
-from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 from django.shortcuts import redirect, get_object_or_404, render
 from edwoca.models.letter import *

@@ -50,4 +50,51 @@ dev = [
     "django-extensions>=4.1",
     "pydotplus>=2.0.2",
     "pyparsing>=3.2.3",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = [
+    "**/migrations/**",
+    "pylobid",
+    ".venv",
+    "venv",
+    "node_modules",
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "W291",
+    "W293",
+    "W605",
+    "UP",
+    "DJ",
+]
+ignore = [
+    # Star imports are used across existing views, forms, and models
+    "F403",
+    "F405",
+    # Existing Django model conventions (avoid forcing migrations or bulk model rewrites)
+    "DJ001",
+    "DJ008",
+    "DJ012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401", "F403", "F405"]
+"**/base.py" = ["F401"]
+"liszteditor/development.py" = ["F403", "F405"]
+"liszteditor/test.py" = ["F403", "F405"]
+"apps/dmad_on_django/models.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["liszteditor", "edwoca", "dmad_on_django", "dmrism", "liszt_util", "bib"]
+
+[tool.ruff.format]
+quote-style = "single"

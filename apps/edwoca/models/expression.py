@@ -1,11 +1,9 @@
 from .base import *
 from django.db import models
 from django.db.models import Max
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from dmad_on_django.models import Status
 from liszt_util.models import Sortable
-from dmrism.models import BaseContributor, BaseBib, RelatedEntity, BasePersonDedication, BaseCorporationDedication
+from dmrism.models import BaseContributor, RelatedEntity, BasePersonDedication, BaseCorporationDedication
 from dmrism.models.base import TrackedModel
 from .work import Work
 

@@ -193,7 +193,7 @@ def manifestation_title_update(request, pk):
 
     if search_form.is_valid() and search_form.cleaned_data.get('q'):
         context['query'] = search_form.cleaned_data.get('q')
-        context[f"found_persons"] = search_form.search().models(Person)
+        context["found_persons"] = search_form.search().models(Person)
 
     return render(request, 'edwoca/manifestation_title.html', context)
 

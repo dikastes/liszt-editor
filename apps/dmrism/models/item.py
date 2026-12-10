@@ -1,6 +1,6 @@
 from .base import *
 from dmrism.models.base import BaseBib
-from django.core.exceptions import ValidationError, FieldError
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db import transaction
 from django.db.models import Q, UniqueConstraint, F
@@ -234,7 +234,7 @@ class Item(Sortable, WemiBaseClass, TrackedModel):
         former_string = ''
         if self.signatures.filter(status = BaseSignature.Status.FORMER):
             former_string = ', '.join(
-                    former_signature.__str__() for 
+                    former_signature.__str__() for
                     former_signature in
                     self.signatures.filter(status = BaseSignature.Status.FORMER)
                 )
@@ -266,7 +266,7 @@ class Item(Sortable, WemiBaseClass, TrackedModel):
             Item.objects.filter(pk=self.pk).update(
                 manifestation=target_manifestation,
                 order_index=new_index,
-                is_template=False  
+                is_template=False
             )
 
             # Lücke in der alten Manifestation schließen

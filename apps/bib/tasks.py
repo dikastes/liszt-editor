@@ -1,9 +1,8 @@
 import logging
-import datetime
 from celery import shared_task
 from django.conf import settings
 from .zot_utils import items_to_dict, create_zotitem
-from .models import ZotItem, library_id
+from .models import ZotItem
 
 logger = logging.getLogger(__name__)
 
@@ -20,14 +19,14 @@ def update_zotero_items():
     except ZotItem.DoesNotExist:
         since = None
 
-    logger.info(f'Started Zotero update')
+    logger.info('Started Zotero update')
 
     items = items_to_dict(library_id, library_type, api_key, limit=limit, since_version=since)
     logger.info(f'Fetched {len(items.get('items', []))} items')
 
     created_count = 0
     for x in items.get('bibs', []):
-        temp_item = create_zotitem(x)
+        create_zotitem(x)
         created_count += 1
 
     logger.info(f'Imported {created_count} models')

@@ -1,16 +1,5 @@
 from .base import *
 from ..models.composite import *
-from bib.models import ZotItem
-from django import forms
-from django.conf import settings
-from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, DateTimeField, SelectDateWidget, CharField
-from django.forms.models import inlineformset_factory
-from django.utils.safestring import mark_safe
-from dmad_on_django.models import Period
-from dmrism.models.item import Item, PersonProvenanceStation, CorporationProvenanceStation, Library
-from dmrism.models.manifestation import Manifestation, ManifestationTitle, ManifestationBib, RelatedManifestation, ManifestationTitleHandwriting
-from dominate.tags import div, label, span
-from dominate.util import raw
 
 
 """

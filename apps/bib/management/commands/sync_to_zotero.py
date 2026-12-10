@@ -1,7 +1,7 @@
-import requests, json, sys
+import requests
+import sys
 from django.core.management.base import NoArgsCommand
 
-import requests, json, sys
 from bib.models import ZotItem
 from orea.settings.server import Z_USER_ID, Z_COLLECTION, Z_API_KEY
 
@@ -10,13 +10,11 @@ class Command(NoArgsCommand):
 	help = "a simple script to sync defc-db with zotero"
 	def handle_noargs(self, **options):
 		root = "https://api.zotero.org/users/"
-		params = "{}/collections/{}/items/top?v=3&key={}".format(Z_USER_ID,
-		                                                         Z_COLLECTION,
-		                                                         Z_API_KEY)
+		params = f"{Z_USER_ID}/collections/{Z_COLLECTION}/items/top?v=3&key={Z_API_KEY}"
 		url = root+params+"&sort=dateModified&limit=100"
 		try:
 		    r = requests.get(url)
-		except:
+		except Exception:
 		    sys.exit("aa! errors! The API didn´t response with a proper json-file")
 
 		response = r.json()
@@ -32,6 +30,6 @@ class Command(NoArgsCommand):
 		    try:
 		        NewZotItem.save()
 		        saved.append(x['data'])
-		    except:
+		    except Exception:
 		        failed.append(x['data'])
-		print('saved: {} objects \nfailed: {} objects'.format(len(saved), len(failed)))
+		print(f'saved: {len(saved)} objects \nfailed: {len(failed)} objects')

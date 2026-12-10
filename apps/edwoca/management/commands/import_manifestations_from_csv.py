@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from slub_pylobid.pylobid import GNDNotFoundError, GNDIdError
 from ...models import Manifestation
 from csv import DictReader

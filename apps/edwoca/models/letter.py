@@ -1,10 +1,9 @@
 from django.utils.translation import gettext_lazy as _
 from dmad_on_django.models.base import DocumentationStatusMixin
 from django.db.models import OuterRef, Subquery, Value, Case, When, CharField
-from django.db.models.functions import Coalesce, Lower, NullIf, Concat, StrIndex, Substr, Length, LPad
+from django.db.models.functions import Coalesce, Lower, NullIf, Concat, StrIndex, Substr, LPad
 from dmrism.models import TrackedModel, BaseBib
 from .base import *
-from bib.models import ZotItem
 from liszt_util.tools import DisplayableQuerySet
 
 

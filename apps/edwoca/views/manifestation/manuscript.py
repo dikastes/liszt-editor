@@ -3,7 +3,6 @@ from ...forms.manifestation import *
 from ...forms.modification import *
 from ...models.base import *
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.translation import gettext_lazy as _
 
 def manifestation_manuscript_update(request, pk):
     manifestation = get_object_or_404(Manifestation, pk=pk)
@@ -209,7 +208,7 @@ def manifestation_manuscript_update(request, pk):
         context['modification_id'] = int(request.GET.get('modification_id'))
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context[f"modification_found_persons"] = search_form.search().models(Person)
+            context["modification_found_persons"] = search_form.search().models(Person)
 
     if request.GET.get('modification_handwriting_id'):
         context['modification_handwriting_id'] = int(request.GET.get('modification_handwriting_id'))

@@ -1,7 +1,6 @@
 from django.db import models
-from django.db.models import Max
 from django.utils.translation import gettext_lazy as _
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 class Sortable(models.Model):
     order_index = models.IntegerField(

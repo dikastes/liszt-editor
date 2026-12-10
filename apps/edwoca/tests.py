@@ -1,10 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from dmad_on_django.models import Status, Language, Person, Place, Corporation
-from dmrism.models import Publication, PublicationPlace, RelatedExpression
+from dmad_on_django.models import Corporation
+from dmrism.models import Publication, RelatedExpression
 from .models import Manifestation, Item, Library
-from xml.etree import ElementTree as ET
 
 # Create your tests here.
 
@@ -132,7 +131,7 @@ class PrintCopyTest(TestCase):
         publisher = Corporation.objects.create()
         m = Manifestation.objects.create(source_type = 'PRT')
         RelatedExpression.objects.create(working_title = copy_title, manifestation = m)
-        publication = Publication.objects.create(manifestation = m, publisher = publisher)
+        Publication.objects.create(manifestation = m, publisher = publisher)
 
         url = reverse('edwoca:manifestation_copy', kwargs={'pk': m.pk})
 
@@ -167,7 +166,7 @@ class ModifiedPrintCopyTest(TestCase):
         m = Manifestation.objects.create(source_type = 'MPR')
         Item.objects.create(source_type = 'MPR', manifestation = m)
         RelatedExpression.objects.create(working_title = copy_title, manifestation = m)
-        publication = Publication.objects.create(manifestation = m, publisher = publisher)
+        Publication.objects.create(manifestation = m, publisher = publisher)
 
         url = reverse('edwoca:manifestation_copy', kwargs={'pk': m.pk})
 
@@ -201,7 +200,7 @@ class ManuscriptCopyTest(TestCase):
         copied_title = f'{_("copy of")} {copy_title}'
         m = Manifestation.objects.create(is_singleton = True)
         RelatedExpression.objects.create(working_title = copy_title, manifestation = m)
-        i = Item.objects.create(manifestation = m)
+        Item.objects.create(manifestation = m)
 
         url = reverse('edwoca:manifestation_copy', kwargs={'pk': m.pk})
 

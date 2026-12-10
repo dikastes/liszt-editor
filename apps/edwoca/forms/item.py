@@ -1,13 +1,11 @@
 from .base import *
-from secrets import token_urlsafe
 from django.db.models.fields import BLANK_CHOICE_DASH
-from django.urls import reverse_lazy, reverse
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 from dmad_on_django.models import Period
 from dmrism.models.item import *
 from dmrism.models.manifestation import RelatedExpression
-from dominate.tags import div, label, span, form, input_, h3
+from dominate.tags import div, label, span, h3
 from dominate.util import raw
 from django import forms
 from django.forms import ModelForm, TextInput, Select, HiddenInput, CheckboxInput, Textarea, SelectDateWidget, CharField, BooleanField
@@ -183,12 +181,7 @@ class ItemCommentForm(BaseTrackedModelForm, CommentForm):
 
         private_comment_field = self['private_comment']
         public_comment_field = self['public_comment']
-        first_editor_field = self['first_editor']
         taken_information_field = self['taken_information']
-        first_save_field = self['first_save']
-        last_save_field = self['last_save']
-        editing_history_field = self['editing_history']
-        needs_review_field = self['needs_review']
 
         with form:
             with label(cls=SimpleFormMixin.form_control_classes):
@@ -293,8 +286,7 @@ class PersonProvenanceStationForm(DateFormMixin, ModelForm):
             coerce = lambda x: x == 'True',
             widget = RadioSelect(
                     attrs = {
-                        'class': 'radio', 'form': 'form',
-                        'form': 'form'
+                        'class': 'radio', 'form': 'form'
                     }
                 ),
             required = False
@@ -393,8 +385,7 @@ class CorporationProvenanceStationForm(DateFormMixin, ModelForm):
             coerce = lambda x: x == 'True',
             widget = RadioSelect(
                     attrs = {
-                        'class': 'radio', 'form': 'form',
-                        'form': 'form'
+                        'class': 'radio', 'form': 'form'
                     }
                 ),
             required = False

@@ -1,6 +1,6 @@
 from .models import Manifestation
-from django.forms import ModelForm, TextInput, Textarea
-from dominate.tags import div, label, span
+from django.forms import ModelForm, TextInput
+from dominate.tags import div, label
 from dominate.util import raw
 from django.utils.safestring import mark_safe
 

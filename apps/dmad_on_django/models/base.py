@@ -221,6 +221,3 @@ class DisplayableModel(RenderRawJSONMixin, TimestampedModel):
 
         stub = _('(stub)')
         return f'{self.interim_designator} {stub}'
-
-    class Meta:
-        abstract = True

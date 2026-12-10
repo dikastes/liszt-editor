@@ -3,7 +3,7 @@ from ..models import Work, Expression, Manifestation, Item, Tag
 from django.views.generic.edit import UpdateView, CreateView
 from django.views.generic import DeleteView
 from django.utils.translation import gettext_lazy as _
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from ..forms.base import TagForm
 
@@ -20,12 +20,7 @@ class TagCreateView(CreateView):
 class TagListView(EdwocaListView):
     model = Tag
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['page_title'] = _('expressions')
-        return context
-
-    def get_context_data(request, *args, **kwargs):
+    def get_context_data(self, *args, **kwargs):
         context = super().get_context_data(*args, **kwargs)
         context['list_entity_type'] = 'tag'
         return context
