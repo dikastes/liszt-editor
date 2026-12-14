@@ -4,6 +4,8 @@
 
 {% block content %}
 
+{% include 'edwoca/partials/expression/preview-divs/title_prolog.html' %}
+
 <form class="hidden" id="form" method="post">
     {% csrf_token %}
     <input id="submit-form" type="submit" />
@@ -50,5 +52,7 @@
 </p>
 
 {{ form.comment_as_daisy }}
+
+{% include 'edwoca/partials/expression/preview-divs/title_epilog.html' %}
 
 {% endblock %}

@@ -2,10 +2,23 @@
 
 {% block content %}
 
-<p>
-   🚧
-   in Arbeit
-   🚧
-</p>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/head.html' %}
+</div>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/title.html' %}
+</div>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/history.html' %}
+</div>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/relations.html' %}
+</div>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/references.html' %}
+</div>
+<div class="prose">
+    {% include 'edwoca/partials/work/preview-paragraphs/comment.html' %}
+</div>
 
 {% endblock %}

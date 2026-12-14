@@ -4,6 +4,8 @@
 
 {% block content %}
 
+{% include 'edwoca/partials/expression/preview-divs/movements_prolog.html' %}
+
 <form id="form" class="hidden" method="post">
     {% csrf_token %}
     <input id="submit-form" type="submit" />
@@ -43,5 +45,7 @@
         {% translate 'add movement' %}
     </button>
 </div>
+
+{% include 'edwoca/partials/expression/preview-divs/movements_epilog.html' %}
 
 {% endblock %}

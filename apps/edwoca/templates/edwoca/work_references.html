@@ -4,6 +4,8 @@
 
 {% block content %}
 
+{% include 'edwoca/partials/work/preview-divs/references_prolog.html' %}
+
 <form id="form" class="hidden" method="post">
     {% csrf_token %}
     <input type="submit" id="submit-form" />
@@ -160,5 +162,7 @@
 </h2>
 
 {{ form.as_daisy }}
+
+{% include 'edwoca/partials/work/preview-divs/references_epilog.html' %}
 
 {% endblock %}

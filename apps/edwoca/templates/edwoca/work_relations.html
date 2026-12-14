@@ -3,6 +3,8 @@
 
 {% block content %}
 
+{% include 'edwoca/partials/work/preview-divs/relations_prolog.html' %}
+
 <form id="form" method="post" class="hidden">
     {% csrf_token %}
     <input type="submit" id="submit-form" />
@@ -64,5 +66,7 @@
     {{ form.as_daisy }}
     <input type="submit" id="submit-form" class="hidden">
 </form>
+
+{% include 'edwoca/partials/work/preview-divs/relations_epilog.html' %}
 
 {% endblock %}
