@@ -23,13 +23,14 @@
 
 <div class="my-5">
     {% for place_form in place_forms %}
-        <form method="post" action="{% url 'edwoca:manifestation_remove_place' object.id place_form.instance.id %}" class="flex gap-5 mb-0">
+        <div class="flex gap-5 mb-0">
             <div class="flex-1 pseudo-input border border-black items-center flex">
                 {{ place_form.instance.place }}
             </div>
-            {% csrf_token %}
-            <input type="submit" class="flex-0 btn btn-small btn-primary btn-outline" value="{% translate 'remove' %}">
-        </form>
+            <button form="form" class="flex-0 btn btn-small btn-primary btn-outline" name="remove-place" value="{{ place_form.instance.id }}">
+                {% translate 'remove' %}
+            </button>
+        </div>
         {{ place_form.as_daisy }}
     {% empty %}
         <p class="note">

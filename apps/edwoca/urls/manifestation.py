@@ -80,7 +80,6 @@ urlpatterns = [
     path('<int:pk>/corporation_dedication/<int:dedication_id>/remove_place/', views.manifestation_corporation_dedication_remove_place, name='manifestation_corporation_dedication_remove_place'),
     path('<int:pk>/delete', views.ManifestationDeleteView.as_view(), name = 'manifestation_delete'),
     path('<int:pk>/addplace/<int:place_id>', views.manifestation_add_place_view, name = 'manifestation_place_add'),
-    path('<int:pk>/remove_place/<int:place_id>', views.manifestation_remove_place_view, name = 'manifestation_remove_place'),
     path('publisher-search', views.publisher_search_view, name='publisher_search_view'),
     path('print-search', views.print_search_view, name='print_search_view'),
     path('library-search', views.library_search_view, name='library_search_view'),
