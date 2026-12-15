@@ -1,6 +1,5 @@
 from .base import *
 from ..models.expression import *
-from ..models.work import Work
 from dominate.tags import div, label, span
 from dominate.util import raw
 from django.forms import ModelForm, TextInput, Select, HiddenInput, Textarea
@@ -144,11 +143,16 @@ class ExpressionTitleForm(ModelForm):
 
 class ExpressionHistoryForm(ModelForm, SimpleFormMixin):
     class Meta:
-        model = Work
-        fields = ['history']
+        model = Expression
+        fields = ['history', 'private_creation_comment']
         widgets = {
                 'history': Textarea( attrs = {
-                        'class': SimpleFormMixin.text_area_classes
+                        'class': SimpleFormMixin.text_area_classes,
+                        'form': 'form'
+                    }),
+                'private_creation_comment': Textarea( attrs = {
+                        'class': SimpleFormMixin.text_area_classes,
+                        'form': 'form'
                     })
             }
 

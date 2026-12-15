@@ -1,0 +1,100 @@
+{% extends 'edwoca/base.html' %}
+{% load i18n %}
+
+{% block content %}
+
+<form method="post" id="form" class="hidden">
+    {% csrf_token %}
+    <input type="submit" value="{{ button_label }}" id="submit-form" class="hidden">
+</form>
+
+<h2 class="my-5">
+    {% translate 'events' %}
+</h2>
+
+{% for entry in event_entries %}
+    <div class="collapse collapse-arrow bg-base-100 my-5">
+        <input type="checkbox" form="form" name="open_collapse" value="{{ entry.event.pk }}"{% if entry.event.pk|stringformat:"s" in open_collapse_ids %} checked{% endif %} />
+        <div class="collapse-title truncate">
+            {{ entry.event.get_label_display }}
+        </div>
+        <div class="collapse-content mt-5">
+            {{ entry.form.as_daisy }}
+
+            <h3 class="my-5">
+                {% translate 'participants' %}
+            </h3>
+
+            {% for contributor_form in entry.contributor_forms %}
+                <div class="flex items-end gap-5 my-3">
+                    <div class="flex-1 pseudo-input border border-black bg-white items-center flex">
+                        {{ contributor_form.instance.person }}
+                    </div>
+                    <div class="flex-0 w-48">
+                        {{ contributor_form.role }}
+                    </div>
+                    <button class="btn btn-outline btn-primary" form="form" name="{{ remove_contributor_string }}" value="{{ contributor_form.instance.pk }}">
+                        {% translate 'remove' %}
+                    </button>
+                </div>
+            {% empty %}
+                <p class="note">
+                    {% translate 'no participants' %}
+                </p>
+            {% endfor %}
+
+            <div id="search-container-event-{{ entry.event.pk }}-contributors" class="my-5">
+                {% include 'edwoca/partials/htmx/search.html' with label='participants' search_type='person' field_name='contributors' app='edwoca' model_name='event' target_app='dmad' target_model='person' id=entry.event.pk placeholder='search persons' multiplicity='multiple' %}
+            </div>
+
+            <h3 class="my-5">
+                {% translate 'places' %}
+            </h3>
+
+            {% for place in entry.places %}
+                <div class="flex items-end gap-5 my-3">
+                    <div class="flex-1 pseudo-input border border-black bg-white items-center flex">
+                        {{ place }}
+                    </div>
+                    <button class="btn btn-outline btn-primary" form="form" name="{{ remove_place_string }}" value="{{ entry.event.pk }}:{{ place.pk }}">
+                        {% translate 'remove' %}
+                    </button>
+                </div>
+            {% empty %}
+                <p class="note">
+                    {% translate 'no linked place' %}
+                </p>
+            {% endfor %}
+
+            <div id="search-container-event-{{ entry.event.pk }}-places" class="my-5">
+                {% include 'edwoca/partials/htmx/search.html' with label='place' search_type='place' field_name='places' app='edwoca' model_name='event' target_app='dmad' target_model='place' id=entry.event.pk placeholder='search places' multiplicity='multiple' %}
+            </div>
+
+            <div class="flex my-5">
+                <div class="flex-1"></div>
+                <button class="btn btn-outline btn-primary" form="form" name="{{ remove_event_string }}" value="{{ entry.event.pk }}">
+                    {% translate 'remove event' %}
+                </button>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p class="note">
+        {% translate 'no events' %}
+    </p>
+{% endfor %}
+
+<div class="flex my-5">
+    <div class="flex-1"></div>
+    <button class="btn btn-outline" form="form" name="{{ add_event_string }}">
+        {% translate 'add event' %}
+    </button>
+</div>
+
+<h2 class="my-5">
+    {% translate 'history' %}
+</h2>
+
+{{ form.as_daisy }}
+
+{% endblock %}

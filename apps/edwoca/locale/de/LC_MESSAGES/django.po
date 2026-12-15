@@ -413,7 +413,7 @@ msgstr "hat Alternative"
 
 #: apps/edwoca/models/expression.py:147
 msgid "label"
-msgstr ""
+msgstr "Label"
 
 #: apps/edwoca/models/expression.py:171
 msgid "1/8"
@@ -2541,3 +2541,47 @@ msgstr "Arrangement"
 msgid "excerpt"
 msgstr "Auszug"
 
+msgid "creation history"
+msgstr "Entstehungsgeschichte"
+
+msgid "internal comment"
+msgstr "Interner Kommentar"
+
+msgid "events"
+msgstr "Ereignisse"
+
+msgid "event"
+msgstr "Ereignis"
+
+msgid "event type"
+msgstr "Ereignistyp"
+
+msgid "participants"
+msgstr "Beteiligte"
+
+msgid "no participants"
+msgstr "keine Beteiligten"
+
+msgid "no events"
+msgstr "keine Ereignisse"
+
+msgid "no date"
+msgstr "kein Datum"
+
+msgid "add event"
+msgstr "Ereignis hinzufügen"
+
+msgid "remove event"
+msgstr "Ereignis entfernen"
+
+msgid "role"
+msgstr "Rolle"
+
+msgid "period"
+msgstr "Zeitraum"
+
+msgid "mention"
+msgstr "Erwähnung"
+
+msgid "occupation"
+msgstr "Beschäftigung"

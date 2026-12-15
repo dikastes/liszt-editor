@@ -38,13 +38,10 @@
             </a>
         </li>
         <li>
-            {% comment %}
             <a href="{% url 'edwoca:work_history' object.id %}"
-                >
-            {% endcomment %}
-            <a href="#">
                 {% if 'history' in request.path %}class="active"{% endif %}
-                🚧 {% translate 'history' %} 🚧
+                >
+                {% translate 'history' %}
             </a>
         </li>
         <li>

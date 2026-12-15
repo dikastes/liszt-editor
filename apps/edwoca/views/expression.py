@@ -293,13 +293,10 @@ class RelatedExpressionRemoveView(DeleteView):
         return reverse_lazy('edwoca:expression_relations', kwargs={'pk': self.object.source_work.id})
 
 
-class ExpressionHistoryUpdateView(EntityMixin, UpdateView):
+class ExpressionHistoryUpdateView(EventHistoryUpdateView):
     model = Expression
     form_class = ExpressionHistoryForm
-    template_name = 'edwoca/simple_form.html'
-
-    def get_success_url(self):
-        return reverse_lazy('edwoca:expression_history', kwargs={'pk': self.object.pk})
+    history_url_name = 'edwoca:expression_history'
 
 
 class ExpressionCategorisationUpdateView(EntityMixin, UpdateView):

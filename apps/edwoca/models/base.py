@@ -1190,25 +1190,6 @@ class WeBaseClass(EdwocaUpdateUrlMixin, WemiBaseClass):
         return '<ohne Titel>'
 
 
-class EventContributor(models.Model):
-    class Role(models.TextChoices):
-        COMPOSER = 'CP', _('Composer')
-        WRITER = 'WR', _('Writer')
-        TRANSLATOR = 'TR', _('Translator')
-        POET = 'PT', _('Poet')
-        DEDICATEE = 'DD', _('Dedicatee')
-
-    event = models.ForeignKey(
-        'Event',
-        on_delete=models.CASCADE
-    )
-    person = models.ForeignKey(
-        'dmad.Person',
-        on_delete=models.CASCADE
-    )
-    role = models.CharField(max_length=10, choices=Role, default=Role.COMPOSER)
-
-
 class WemiTitle(models.Model):
     class Meta:
         ordering = ['title']
@@ -1241,33 +1222,6 @@ class WemiTitle(models.Model):
         title.text = self.title
         title.attrib['lang'] = to_iso639_1(self.language)
         return title
-
-
-class Event(models.Model):
-    class Type(models.TextChoices):
-        PUBLISHED = 'PUB', _('Published')
-
-    period = models.OneToOneField(
-            'dmad.Period',
-            on_delete=models.SET_NULL,
-            null = True,
-            blank = True,
-            related_name = 'event'
-        )
-    event_type = models.CharField(
-            max_length=10,
-            choices=Type,
-            default=Type.PUBLISHED
-        )
-    contributors = models.ManyToManyField(
-            'dmad.Person',
-            through = 'EventContributor'
-        )
-    place = models.ForeignKey(
-            'dmad.Place',
-            on_delete=models.SET_NULL,
-            null = True
-        )
 
 
 class ItemModification(models.Model):

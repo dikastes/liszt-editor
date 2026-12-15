@@ -278,9 +278,10 @@ class WorkContributorRemoveView(DeleteView):
         return reverse_lazy('edwoca:work_contributors', kwargs={'pk': self.object.work.id})
 
 
-class WorkHistoryUpdateView(SimpleFormView):
+class WorkHistoryUpdateView(EventHistoryUpdateView):
     model = Work
-    property = 'history'
+    form_class = WorkHistoryForm
+    history_url_name = 'edwoca:work_history'
 
 
 class WorkBibliographyUpdateView(EntityMixin, UpdateView):

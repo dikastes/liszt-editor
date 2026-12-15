@@ -1,0 +1,23 @@
+{% load i18n %}
+
+<p class="m-0">
+    <em> {% translate 'creation history' %}: </em>
+    {{ object.history|default:'' }}
+</p>
+{% if object.private_creation_comment %}
+    <p class="m-0">
+        <em> {% translate 'internal comment' %}: </em>
+        {{ object.private_creation_comment }}
+    </p>
+{% endif %}
+{% for event in object.events.all %}
+    <p class="m-0">
+        {{ event.get_label_display }} – {{ event.period.display|default:'' }}
+        {% if event.places.exists %}
+            – {{ event.places.all|join:", " }}
+        {% endif %}
+        {% for contributor in event.contributor_relations.all %}
+            – {{ contributor.person }} ({{ contributor.get_role_display }})
+        {% endfor %}
+    </p>
+{% endfor %}

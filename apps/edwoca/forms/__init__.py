@@ -1,6 +1,7 @@
 from .base import *
 from .work import *
 from .expression import *
+from .event import *
 from .manifestation import *
 from .item import *
 from .letter import *

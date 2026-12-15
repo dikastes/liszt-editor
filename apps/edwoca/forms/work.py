@@ -156,10 +156,15 @@ class WorkTitleForm(ModelForm):
 class WorkHistoryForm(ModelForm, SimpleFormMixin):
     class Meta:
         model = Work
-        fields = ['history']
+        fields = ['history', 'private_creation_comment']
         widgets = {
                 'history': Textarea( attrs = {
-                        'class': SimpleFormMixin.text_area_classes
+                        'class': SimpleFormMixin.text_area_classes,
+                        'form': 'form'
+                    }),
+                'private_creation_comment': Textarea( attrs = {
+                        'class': SimpleFormMixin.text_area_classes,
+                        'form': 'form'
                     })
             }
 

@@ -56,7 +56,20 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
         verbose_name=_('period comment')
     )
     history = models.TextField(
-        verbose_name=_('history')
+        verbose_name=_('creation history'),
+        null = True,
+        blank = True
+    )
+    events = models.ManyToManyField(
+        'Event',
+        blank = True,
+        related_name = 'expressions',
+        verbose_name = _('events')
+    )
+    private_creation_comment = models.TextField(
+        verbose_name = _('internal comment'),
+        null = True,
+        blank = True
     )
     contributors = models.ManyToManyField(
             'dmad.Person',

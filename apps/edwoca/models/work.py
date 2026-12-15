@@ -44,7 +44,14 @@ class Work(WeBaseClass, TrackedModel):
         )
     history = models.TextField(
             null = True,
-            blank = True
+            blank = True,
+            verbose_name = _('creation history')
+        )
+    events = models.ManyToManyField(
+            'Event',
+            blank = True,
+            related_name = 'works',
+            verbose_name = _('events')
         )
     contributors = models.ManyToManyField(
             'dmad.Person',
@@ -92,7 +99,7 @@ class Work(WeBaseClass, TrackedModel):
     private_creation_comment = models.TextField(
             blank = True,
             null = True,
-            verbose_name = _('private creation comment')
+            verbose_name = _('internal comment')
         )
     parent_work = models.ForeignKey(
             'Work',

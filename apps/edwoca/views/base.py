@@ -2,23 +2,24 @@ from django.forms import inlineformset_factory
 from django.core.exceptions import ImproperlyConfigured
 from django.http import Http404, FileResponse
 from django.shortcuts import redirect, get_object_or_404, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView, DetailView
 from django.views.generic.edit import UpdateView, FormView, CreateView, DeleteView
 from django.db.models import Case, When
 from liszt_util.forms import FramedSearchForm, SearchForm
-from dmad_on_django.models import Person, Status, Corporation, Place
+from dmad_on_django.models import Person, Status, Corporation, Place, Period
 from bib.models import ZotItem
 from ..forms import LetterForm, LetterMentioningForm
 from liszt_util.tools import snake_to_camel_case, camel_to_snake_case
 from haystack.generic_views import SearchView
-from ..models import Work, Expression, Manifestation, Item, Letter, LetterMentioning, Tag
+from ..models import Work, Expression, Manifestation, Item, Letter, LetterMentioning, Tag, Event, EventContributor
 from dmrism.models import Library
 from edwoca import forms as edwoca_forms
 from edwoca import models as edwoca_models
 from django.apps import apps
 from pathlib import Path
+from urllib.parse import urlencode
 from django.conf import settings
 
 
@@ -221,6 +222,165 @@ class SimpleFormView(EntityMixin, UpdateView):
             raise ImproperlyConfigured(f"{self.__class__.__name__} requires a 'property' attribute.")
 
         return self.property
+
+
+class EventHistoryUpdateView(EntityMixin, UpdateView):
+    template_name = 'edwoca/event_history.html'
+    history_url_name = None
+    add_event_string = 'add-event'
+    remove_event_string = 'remove-event'
+    remove_contributor_string = 'remove-contributor'
+    remove_place_string = 'remove-place'
+    open_collapse_field = 'open_collapse'
+
+    def get_open_collapse_ids(self):
+        if self.request.method == 'POST':
+            values = self.request.POST.getlist(self.open_collapse_field)
+        else:
+            values = self.request.GET.getlist(self.open_collapse_field)
+        return [value for value in values if value]
+
+    def get_success_url(self, open_collapse_ids=None):
+        url = reverse(self.history_url_name, kwargs={'pk': self.object.pk})
+        if open_collapse_ids:
+            query_string = urlencode(
+                {self.open_collapse_field: open_collapse_ids},
+                doseq=True,
+            )
+            return f'{url}?{query_string}'
+        return url
+
+    def redirect_to_success(self, open_collapse_ids=None):
+        if open_collapse_ids is None:
+            open_collapse_ids = self.get_open_collapse_ids()
+        return redirect(self.get_success_url(open_collapse_ids))
+
+    def parse_pair(self, value):
+        try:
+            first, second = value.split(':', 1)
+            return int(first), int(second)
+        except (AttributeError, ValueError):
+            raise Http404
+
+    def get_event(self, event_id):
+        event = get_object_or_404(Event, pk=event_id)
+        if not self.object.events.filter(pk=event.pk).exists():
+            raise Http404
+        return event
+
+    def get_event_entries(self, data=None):
+        entries = []
+        for event in self.object.events.order_by('pk'):
+            prefix = f'event-{event.pk}'
+            if data is not None:
+                event_form = edwoca_forms.EventForm(data, instance=event, prefix=prefix)
+            else:
+                event_form = edwoca_forms.EventForm(instance=event, prefix=prefix)
+            contributor_forms = []
+            for relation in event.contributor_relations.select_related('person').order_by('pk'):
+                contributor_prefix = f'event-contributor-{relation.pk}'
+                if data is not None:
+                    contributor_form = edwoca_forms.EventContributorForm(data, instance=relation, prefix=contributor_prefix)
+                else:
+                    contributor_form = edwoca_forms.EventContributorForm(instance=relation, prefix=contributor_prefix)
+                contributor_forms.append(contributor_form)
+            entries.append({
+                'event': event,
+                'form': event_form,
+                'contributor_forms': contributor_forms,
+                'places': event.places.all()
+            })
+        return entries
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+
+        if self.add_event_string in request.POST:
+            event = Event.objects.create(period=Period.objects.create())
+            self.object.events.add(event)
+            open_collapse_ids = self.get_open_collapse_ids()
+            open_collapse_ids.append(str(event.pk))
+            return self.redirect_to_success(open_collapse_ids)
+
+        if self.remove_event_string in request.POST:
+            event = self.get_event(request.POST.get(self.remove_event_string))
+            removed_id = str(event.pk)
+            self.object.events.remove(event)
+            if not event.works.exists() and not event.expressions.exists():
+                event.delete()
+            open_collapse_ids = [
+                collapse_id
+                for collapse_id in self.get_open_collapse_ids()
+                if collapse_id != removed_id
+            ]
+            return self.redirect_to_success(open_collapse_ids)
+
+        if self.remove_contributor_string in request.POST:
+            relation = get_object_or_404(EventContributor, pk=request.POST.get(self.remove_contributor_string))
+            if not self.object.events.filter(pk=relation.event_id).exists():
+                raise Http404
+            relation.delete()
+            return self.redirect_to_success()
+
+        if self.remove_place_string in request.POST:
+            event_id, place_id = self.parse_pair(request.POST.get(self.remove_place_string))
+            event = self.get_event(event_id)
+            place = get_object_or_404(Place, pk=place_id)
+            event.places.remove(place)
+            return self.redirect_to_success()
+
+        form = self.get_form()
+        event_entries = self.get_event_entries(data=request.POST)
+
+        all_forms = [form]
+        all_forms += [entry['form'] for entry in event_entries]
+        all_forms += [
+            contributor_form
+            for entry in event_entries
+            for contributor_form in entry['contributor_forms']
+        ]
+
+        if all(f.is_valid() for f in all_forms):
+            form.save()
+            for entry in event_entries:
+                event_form = entry['form']
+                event_form.save()
+                for contributor_form in entry['contributor_forms']:
+                    contributor_form.save()
+
+                period = entry['event'].period
+                prefix = event_form.prefix
+                if period and f'{prefix}-calculate-machine-readable-date' in request.POST:
+                    period.parse_display()
+                    period.save()
+                elif period and f'{prefix}-clear-machine-readable-date' in request.POST:
+                    period.not_before = None
+                    period.not_after = None
+                    period.assumed = False
+                    period.inferred = False
+                    period.save()
+            return self.redirect_to_success()
+
+        return self.render_to_response(self.get_context_data(
+            form=form,
+            event_entries=event_entries
+        ))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        if 'form' not in kwargs:
+            context['form'] = self.get_form()
+        if 'event_entries' not in kwargs:
+            context['event_entries'] = self.get_event_entries()
+
+        context['add_event_string'] = self.add_event_string
+        context['remove_event_string'] = self.remove_event_string
+        context['remove_contributor_string'] = self.remove_contributor_string
+        context['remove_place_string'] = self.remove_place_string
+        context['open_collapse_ids'] = self.get_open_collapse_ids()
+
+        return context
 
 
 class FormsetUpdateView(UpdateView):
