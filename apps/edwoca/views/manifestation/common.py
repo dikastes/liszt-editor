@@ -68,7 +68,7 @@ class SingletonListView(EdwocaListView):
     model = EdwocaManifestation
 
     def get_queryset(self):
-        return super().get_queryset().filter(is_singleton = True).order_by('sorting_key')
+        return super().get_queryset().filter(is_singleton = True).order_by('-needs_review', 'sorting_key')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
