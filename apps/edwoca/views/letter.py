@@ -78,6 +78,12 @@ def letter_update(request, pk):
             digcopy = LetterDigitalCopy.objects.get(id = pk)
             digcopy.delete()
 
+        remove_work_reference_string = 'remove-work-reference'
+        if remove_work_reference_string in request.POST:
+            work_reference_pk = request.POST.get(remove_work_reference_string)
+            work_reference = LetterWorkReference.objects.get(id=work_reference_pk)
+            work_reference.delete()
+
         for role in roles:
             for model in models:
                 # handle removing the contributor links in the lettercontributor entries
@@ -138,15 +144,18 @@ def letter_update(request, pk):
             receiver_place_form = ReceiverPlaceForm(request.POST, instance = receiver_place, prefix = prefix)
             receiver_place_forms.append(receiver_place_form)
 
-        letter_mentioning_forms = []
-        for letter_mentioning in letter.lettermentioning_set.all():
-            prefix = f'letter_mentioning_{letter_mentioning.id}'
-            letter_mentioning_form = LetterMentioningForm(
-                    request.POST,
-                    instance = letter_mentioning,
-                    prefix = prefix
-                )
-            letter_mentioning_forms.append(letter_mentioning_form)
+        letter_work_reference_forms = []
+        for work_reference in letter.work_references.all():
+            prefix = f'letter_work_reference_{work_reference.id}'
+            letter_work_reference_form = LetterWorkReferenceForm(
+                request.POST,
+                instance=work_reference,
+                prefix=prefix
+            )
+            letter_work_reference_forms.append(letter_work_reference_form)
+
+        if 'add-work-reference' in request.POST:
+            LetterWorkReference.objects.create(letter=letter)
 
         letter_digitized_copy_forms = []
         for digital_copy in letter.digital_copies.all():
@@ -184,12 +193,12 @@ def letter_update(request, pk):
         all_forms = (sender_person_forms +
             receiver_person_forms +
             sender_corporation_forms +
-            receiver_corporation_forms+
+            receiver_corporation_forms +
             sender_place_forms +
             receiver_place_forms +
-            letter_mentioning_forms +
             letter_digitized_copy_forms +
             letter_signature_forms +
+            letter_work_reference_forms +
             [ form, edition_period_form, source_period_form ])
 
         if all(f.is_valid() for f in all_forms):
@@ -206,7 +215,8 @@ def letter_update(request, pk):
                     'receiver_corporation_forms': receiver_corporation_forms,
                     'sender_place_forms': receiver_place_forms,
                     'receiver_place_forms': receiver_place_forms,
-                    'letter_signature_forms': letter_signature_forms
+                    'letter_signature_forms': letter_signature_forms,
+                    'letter_work_reference_forms': letter_work_reference_forms
                 }
             return render(request, 'edwoca/letter_update.html', context)
 
@@ -240,6 +250,15 @@ def letter_update(request, pk):
                     instance = letter_mentioning,
                     prefix = prefix
                 ))
+
+        letter_work_reference_forms = []
+        for work_reference in letter.work_references.all():
+            prefix = f'letter_work_reference_{work_reference.id}'
+            letter_work_reference_form = LetterWorkReferenceForm(
+                instance=work_reference,
+                prefix=prefix
+            )
+            letter_work_reference_forms.append(letter_work_reference_form)
 
         letter_signature_forms = []
         for letter_signature in letter.signatures.all():
@@ -366,7 +385,8 @@ def letter_update(request, pk):
                 'receiver_place_forms': receiver_place_forms,
                 'letter_mentioning_forms': letter_mentioning_forms,
                 'letter_signature_forms': letter_signature_forms,
-                'letter_digitized_copy_forms': letter_digitized_copy_forms
+                'letter_digitized_copy_forms': letter_digitized_copy_forms,
+                'letter_work_reference_forms': letter_work_reference_forms
             })
 
         return render(request, 'edwoca/letter_update.html', context)

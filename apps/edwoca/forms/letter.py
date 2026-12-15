@@ -170,6 +170,112 @@ class LetterSourcePeriodForm(DateFormMixin, ModelForm):
         return mark_safe(str(form))
 
 
+class LetterWorkReferenceForm(ModelForm):
+    class Meta:
+        model = LetterWorkReference
+        fields = [
+            'work_catalogue_number',
+            'work_title',
+            'reference',
+            'page',
+            'comment',
+            'entstehung',
+            'source_transfer',
+            'source_level_mentioning',
+            'work_level_mentioning',
+            'performances',
+        ]
+        labels = {
+            'work_catalogue_number': _('work_reference.field.catalogue_number'),
+            'work_title': _('work_reference.field.work_title'),
+            'reference': _('work_reference.field.reference'),
+            'page': _('work_reference.field.page'),
+            'comment': _('work_reference.field.comment'),
+            'entstehung': _('work_reference.field.genesis'),
+            'source_transfer': _('work_reference.field.source_transfer'),
+            'source_level_mentioning': _('work_reference.field.source_level_mentioning'),
+            'work_level_mentioning': _('work_reference.field.work_level_mentioning'),
+            'performances': _('work_reference.field.performances'),
+        }
+        widgets = {
+            'work_catalogue_number': TextInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.text_input_classes
+            }),
+            'work_title': TextInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.text_input_classes
+            }),
+            'reference': Textarea(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.text_area_classes + ' bg-white border-black'
+            }),
+            'page': forms.NumberInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.text_input_classes
+            }),
+            'comment': Textarea(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.text_area_classes + ' bg-white border-black'
+            }),
+            'entstehung': CheckboxInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.toggle_classes
+            }),
+            'source_transfer': CheckboxInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.toggle_classes
+            }),
+            'source_level_mentioning': CheckboxInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.toggle_classes
+            }),
+            'work_level_mentioning': CheckboxInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.toggle_classes
+            }),
+            'performances': CheckboxInput(attrs={
+                'form': 'form',
+                'class': SimpleFormMixin.toggle_classes
+            }),
+        }
+
+    def as_daisy(self):
+        form = div(cls='my-5')
+
+        text_fields = [
+            'work_catalogue_number',
+            'work_title',
+            'page',
+            'reference',
+            'comment',
+        ]
+        boolean_fields = [
+            'entstehung',
+            'source_transfer',
+            'source_level_mentioning',
+            'work_level_mentioning',
+            'performances',
+        ]
+
+        with form:
+            for field_name in text_fields:
+                field = self[field_name]
+                with label(cls=SimpleFormMixin.form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(field))
+
+            with div(cls='flex flex-col gap-2 mt-5'):
+                for field_name in boolean_fields:
+                    field = self[field_name]
+                    with label(cls=f'{SimpleFormMixin.toggle_label_classes} w-full justify-between'):
+                        span(field.label, cls=SimpleFormMixin.label_text_classes)
+                        raw(str(field))
+
+        return mark_safe(str(form))
+
+
 class LetterForm(BaseTrackedModelForm, ModelForm, SimpleFormMixin):
     class Meta:
         model = Letter
@@ -289,6 +395,7 @@ class LetterMentioningForm(BaseBibForm):
             #form.add(raw(str(hidden)))
 
         return mark_safe(str(form))
+
 
 class BaseLetterContributorForm(ModelForm):
     class Meta:

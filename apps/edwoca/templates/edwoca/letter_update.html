@@ -219,14 +219,93 @@
     {% translate 'work relations' %}
 </h2>
 
-{{ form.work_mentionings_as_daisy }}
+{% for letter_work_reference_form in letter_work_reference_forms %}
+    <div class="my-5 px-5 border border-black">
+        {{ letter_work_reference_form.as_daisy }}
+        <div class="flex">
+            <div class="flex-1"></div>
+            <div class="flex-0">
+                <button type="submit" class="btn btn-outline btn-primary mb-5" form="form" name="remove-work-reference" value="{{ letter_work_reference_form.instance.id }}">
+                    {% translate 'letter.work_references.remove_action' %}
+                </button>
+            </div>
+        </div>
+    </div>
+{% endfor %}
 
-<h2 class="my-5">
-    {% translate 'comment' %}
-</h2>
+<div class="flex my-5">
+    <div class="flex-1"></div>
+    <div class="flex-0">
+        <button type="submit" class="btn btn-outline" name="add-work-reference" form="form">
+            {% translate 'letter.work_references.add_action' %}
+        </button>
+    </div>
+</div>
 
 {{ form.comment_as_daisy }}
 
 {{ form.editing_history_as_daisy }}
+
+<script>
+    (function () {
+        if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+        }
+
+        const storageKey = "scrollPos:" + window.location.pathname;
+
+        function getScrollContainer() {
+            let el = document.getElementById("form");
+            while (el && el !== document.body && el !== document.documentElement) {
+                const style = getComputedStyle(el);
+                if (
+                    (style.overflowY === "auto" || style.overflowY === "scroll") &&
+                    el.scrollHeight > el.clientHeight
+                ) {
+                    return el;
+                }
+                el = el.parentElement;
+            }
+            return window;
+        }
+
+        function saveScrollPos() {
+            const container = getScrollContainer();
+            const pos = container === window ? window.scrollY : container.scrollTop;
+            sessionStorage.setItem(storageKey, String(pos));
+        }
+
+        function restoreScrollPos() {
+            const saved = sessionStorage.getItem(storageKey);
+            if (saved === null) return;
+
+            const top = parseInt(saved, 10);
+            const container = getScrollContainer();
+
+            if (container === window) {
+                window.scrollTo(0, top);
+            } else {
+                container.scrollTop = top;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("form");
+            if (form) {
+                form.addEventListener("submit", saveScrollPos);
+            }
+            document.querySelectorAll('[form="form"]').forEach((btn) => {
+                btn.addEventListener("click", saveScrollPos);
+            });
+
+            requestAnimationFrame(restoreScrollPos);
+        });
+
+        window.addEventListener("load", () => {
+            restoreScrollPos();
+            sessionStorage.removeItem(storageKey);
+        });
+    })();
+</script>
 
 {% endblock %}
