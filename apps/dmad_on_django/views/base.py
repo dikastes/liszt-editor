@@ -10,6 +10,7 @@ from dmad_on_django.models import Person, Work, Place, SubjectTerm, Corporation
 from haystack.generic_views import SearchView
 from json import dumps
 from dmad_on_django.forms import formWidgets, DmadCreateForm, DmadUpdateForm
+from dmad_on_django.registry import get_links
 from liszt_util.tools import camel_to_snake_case, snake_to_camel_case
 from slub_pylobid.pylobid import GNDNotFoundError
 
@@ -139,7 +140,17 @@ class DmadCreateView(NavbarContextMixin, DmadBaseViewMixin, CreateView):
                 )
         return response
 
-class DmadUpdateView(DmadBaseViewMixin, UpdateView):
+class ReverseLinksMixin:
+    """Expose the registered reverse links of the current dmad object."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        obj = getattr(self, 'object', None)
+        context['reverse_links'] = get_links(obj) if obj is not None else []
+        return context
+
+
+class DmadUpdateView(ReverseLinksMixin, DmadBaseViewMixin, UpdateView):
     template_name = 'dmad_on_django/form_view.html'
 
     def get_form_class(self):
@@ -348,7 +359,7 @@ class DmadSearchView(ListContextMixin, NavbarContextMixin, SearchView):
         return self.model
 
 
-class BaseAuthorityDataView(DmadBaseViewMixin, DetailView):
+class BaseAuthorityDataView(ReverseLinksMixin, DmadBaseViewMixin, DetailView):
     template_name = 'dmad_on_django/authority_data_view.html'
 
     def get_context_data(self, *args, **kwargs):
@@ -357,10 +368,25 @@ class BaseAuthorityDataView(DmadBaseViewMixin, DetailView):
         return context
 
 
-class BaseRawDataView(DmadBaseViewMixin, DetailView):
+class BaseRawDataView(ReverseLinksMixin, DmadBaseViewMixin, DetailView):
     template_name = 'dmad_on_django/raw_data_view.html'
 
     def get_context_data(self, *args, **kwargs):
         context = super().get_context_data()
         context['view'] = 'raw_data'
         return context
+
+
+class DmadDeleteView(ReverseLinksMixin, DmadBaseViewMixin, DeleteView):
+    template_name = 'dmad_on_django/delete.html'
+
+    def get_success_url(self):
+        return reverse_lazy(
+            f'dmad_on_django:{camel_to_snake_case(self.model.__name__)}_list'
+        )
+
+    def dispatch(self, request, *args, **kwargs):
+        obj = self.get_object()
+        if get_links(obj):
+            return redirect(obj.get_absolute_url())
+        return super().dispatch(request, *args, **kwargs)

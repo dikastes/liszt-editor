@@ -1,8 +1,8 @@
 {% load i18n %}
 
-<div class="flex flex-col h-full">
-    {% if object.gnd_id %}
-        <ul class="menu flex-0">
+<div class="flex flex-col h-full overflow-auto">
+    <ul class="menu p-0 flex-1">
+        {% if object.gnd_id %}
             <li>
                 <a href="{% url 'dmad_on_django:'|add:entity_type|add:'_update' object.pk %}"
                     class="{% if view == 'update' %}active{% endif %}">
@@ -21,18 +21,44 @@
                     {% translate 'raw data' %}
                 </a>
             </li>
-        </ul>
-    {% endif %}
-    <div class="flex-1"></div>
-    <ul class="menu flex-0">
+        {% endif %}
+        {% if reverse_links %}
+            <li class="menu-title mt-5">
+                {% translate 'references' %}
+            </li>
+            {% for link in reverse_links %}
+                <li>
+                    <a href="{{ link.url }}"
+                        {% if request.path == link.url %}
+                            class="active w-full flex"
+                        {% else %}
+                            class="w-full flex"
+                        {% endif %}>
+                        <span class="flex-1">
+                            {{ link.label|linebreaksbr }}
+                        </span>
+                        {% if link.count is not None %}
+                            <span class="flex-0 ml-5">
+                                {{ link.count }}
+                            </span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        {% endif %}
+    </ul>
+    <ul class="menu p-0 flex-0">
+        {% if not reverse_links %}
+            <li>
+                <a href="{% url 'dmad_on_django:'|add:entity_type|add:'_delete' object.pk %}"
+                    class="text-primary">
+                    {% translate 'delete' %}
+                </a>
+            </li>
+        {% endif %}
         <li>
             <a href="{% url 'dmad_on_django:'|add:entity_type|add:'_list' %}">
                 {% translate 'back' %}
-            </a>
-        </li>
-        <li>
-            <a href="#" class="text-primary">
-                {% translate 'delete' %}
             </a>
         </li>
     </ul>

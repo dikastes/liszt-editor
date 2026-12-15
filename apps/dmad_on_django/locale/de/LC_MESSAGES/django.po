@@ -484,3 +484,6 @@ msgstr "Datensatz entkoppeln"
 
 #~ msgid "search works"
 #~ msgstr "Werke durchsuchen"
+
+msgid "references"
+msgstr "Verweise"

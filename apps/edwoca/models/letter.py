@@ -337,7 +337,7 @@ class SenderPlace(BaseLetterContributor):
             'dmad.Place',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_from_place'
         )
 
 
@@ -346,7 +346,7 @@ class ReceiverPlace(BaseLetterContributor):
             'dmad.Place',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_to_place'
         )
 
 
@@ -355,7 +355,7 @@ class SenderPerson(BaseLetterContributor):
             'dmad.Person',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_by_person'
         )
 
 
@@ -364,7 +364,7 @@ class ReceiverPerson(BaseLetterContributor):
             'dmad.Person',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_to_person'
         )
 
 
@@ -373,7 +373,7 @@ class SenderCorporation(BaseLetterContributor):
             'dmad.Corporation',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_by_corporation'
         )
 
 
@@ -382,5 +382,5 @@ class ReceiverCorporation(BaseLetterContributor):
             'dmad.Corporation',
             on_delete = models.SET_NULL,
             null = True,
-            related_name = '+'
+            related_name = 'letters_sent_to_corporation'
         )

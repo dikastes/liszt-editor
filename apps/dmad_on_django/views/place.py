@@ -41,6 +41,10 @@ class PlaceUpdateView(DmadUpdateView):
     model = Place
 
 
+class PlaceDeleteView(DmadDeleteView):
+    model = Place
+
+
 class PlaceLinkView(LinkView):
     model = Place
 

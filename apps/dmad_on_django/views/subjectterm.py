@@ -44,7 +44,7 @@ class SubjectTermUnlinkView(UnlinkView):
 class SubjectTermPullView(PullView):
     model = SubjectTerm
 
-class SubjectTermDeleteView(DeleteView):
+class SubjectTermDeleteView(DmadDeleteView):
     model = SubjectTerm
 
 

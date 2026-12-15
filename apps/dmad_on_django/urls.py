@@ -18,7 +18,8 @@ id_bearing_actions = [
         'raw_data',
         'link',
         'unlink',
-        'pull'
+        'pull',
+        'delete'
     ]
 urlpatterns = [
         path('', views.index, name = 'index'),

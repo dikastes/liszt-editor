@@ -31,9 +31,8 @@ class WorkUpdateView(DmadUpdateView):
     model = Work
 
 
-class WorkDeleteView(DeleteView):
+class WorkDeleteView(DmadDeleteView):
     model = Work
-    success_url = reverse_lazy('dmad_on_django:work_list')
 
 
 class WorkLinkView(LinkView):

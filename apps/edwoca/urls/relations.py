@@ -1,0 +1,150 @@
+from django.urls import path
+
+from .. import views
+
+urlpatterns = [
+    # Corporation
+    path(
+        'corporations/<int:pk>/stitched-manifestations',
+        views.CorporationStitchedManifestationsView.as_view(),
+        name='corporation_stitched_manifestations',
+    ),
+    path(
+        'corporations/<int:pk>/published-manifestations',
+        views.CorporationPublishedManifestationsView.as_view(),
+        name='corporation_published_manifestations',
+    ),
+    path(
+        'corporations/<int:pk>/library-items',
+        views.CorporationLibraryItemsView.as_view(),
+        name='corporation_library_items',
+    ),
+    path(
+        'corporations/<int:pk>/provenance-items',
+        views.CorporationProvenanceItemsView.as_view(),
+        name='corporation_provenance_items',
+    ),
+    path(
+        'corporations/<int:pk>/letters-sent',
+        views.CorporationLettersSentView.as_view(),
+        name='corporation_letters_sent',
+    ),
+    path(
+        'corporations/<int:pk>/letters-received',
+        views.CorporationLettersReceivedView.as_view(),
+        name='corporation_letters_received',
+    ),
+    path(
+        'corporations/<int:pk>/referencing-works',
+        views.CorporationReferencingWorksView.as_view(),
+        name='corporation_referencing_works',
+    ),
+
+    # Person
+    path(
+        'persons/<int:pk>/provenance-items',
+        views.PersonProvenanceItemsView.as_view(),
+        name='person_provenance_items',
+    ),
+    path(
+        'persons/<int:pk>/item-handwritings',
+        views.PersonItemHandwritingsView.as_view(),
+        name='person_item_handwritings',
+    ),
+    path(
+        'persons/<int:pk>/annotation-handwritings',
+        views.PersonAnnotationHandwritingsView.as_view(),
+        name='person_annotation_handwritings',
+    ),
+    path(
+        'persons/<int:pk>/manifestation-title-handwritings',
+        views.PersonManifestationTitleHandwritingsView.as_view(),
+        name='person_manifestation_title_handwritings',
+    ),
+    path(
+        'persons/<int:pk>/letters-sent',
+        views.PersonLettersSentView.as_view(),
+        name='person_letters_sent',
+    ),
+    path(
+        'persons/<int:pk>/letters-received',
+        views.PersonLettersReceivedView.as_view(),
+        name='person_letters_received',
+    ),
+    path(
+        'persons/<int:pk>/referencing-works',
+        views.PersonReferencingWorksView.as_view(),
+        name='person_referencing_works',
+    ),
+
+    # Place
+    path(
+        'places/<int:pk>/published-manifestations',
+        views.PlacePublishedManifestationsView.as_view(),
+        name='place_published_manifestations',
+    ),
+    path(
+        'places/<int:pk>/item-person-dedications',
+        views.PlaceItemPersonDedicationsView.as_view(),
+        name='place_item_person_dedications',
+    ),
+    path(
+        'places/<int:pk>/item-corporation-dedications',
+        views.PlaceItemCorporationDedicationsView.as_view(),
+        name='place_item_corporation_dedications',
+    ),
+    path(
+        'places/<int:pk>/manifestation-person-dedications',
+        views.PlaceManifestationPersonDedicationsView.as_view(),
+        name='place_manifestation_person_dedications',
+    ),
+    path(
+        'places/<int:pk>/manifestation-corporation-dedications',
+        views.PlaceManifestationCorporationDedicationsView.as_view(),
+        name='place_manifestation_corporation_dedications',
+    ),
+    path(
+        'places/<int:pk>/item-places',
+        views.PlaceItemPlacesView.as_view(),
+        name='place_item_places',
+    ),
+    path(
+        'places/<int:pk>/manifestation-places',
+        views.PlaceManifestationPlacesView.as_view(),
+        name='place_manifestation_places',
+    ),
+    path(
+        'places/<int:pk>/letters-sent',
+        views.PlaceLettersSentView.as_view(),
+        name='place_letters_sent',
+    ),
+    path(
+        'places/<int:pk>/letters-received',
+        views.PlaceLettersReceivedView.as_view(),
+        name='place_letters_received',
+    ),
+    path(
+        'places/<int:pk>/works',
+        views.PlaceWorksView.as_view(),
+        name='place_works',
+    ),
+    path(
+        'places/<int:pk>/referencing-works',
+        views.PlaceReferencingWorksView.as_view(),
+        name='place_referencing_works',
+    ),
+
+    # SubjectTerm
+    path(
+        'subject-terms/<int:pk>/referencing-works',
+        views.SubjectTermReferencingWorksView.as_view(),
+        name='subject_term_referencing_works',
+    ),
+
+    # Work (dmad)
+    path(
+        'dmad-works/<int:pk>/referencing-works',
+        views.DmadWorkReferencingWorksView.as_view(),
+        name='work_referencing_works',
+    ),
+]

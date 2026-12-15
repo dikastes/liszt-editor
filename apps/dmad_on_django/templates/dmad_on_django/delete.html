@@ -1,0 +1,40 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {{ object }}
+    |
+    DMAd
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 min-w-0">
+    <p>
+        {% blocktrans %}Please confirm you want to delete {{ object }}.{% endblocktrans %}
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <input type="submit" id="submit-form" class="hidden">
+    </form>
+</div>
+{% endblock %}
+
+{% block nav %}
+<div class="flex flex-col h-full">
+    <div class="flex-1"></div>
+    <div class="flex-0">
+        <label for="submit-form" class="btn text-primary btn-outline">
+            {% translate 'confirm' %}
+        </label>
+    </div>
+</div>
+{% endblock %}
+
+{% block menu %}
+    {% include 'dmad_on_django/partials/detail_navbar.html' %}
+{% endblock %}
+
+{% block navbar_title %}
+    {% include 'dmad_on_django/partials/navbar_title.html' %}
+{% endblock %}

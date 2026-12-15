@@ -39,9 +39,8 @@ class CorporationUpdateView(DmadUpdateView):
     model = Corporation
 
 
-class CorporationDeleteView(DeleteView):
+class CorporationDeleteView(DmadDeleteView):
     model = Corporation
-    success_url = reverse_lazy('dmad_on_django:corporation_list')
 
 
 class CorporationLinkView(LinkView):

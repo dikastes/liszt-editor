@@ -2438,3 +2438,45 @@ msgstr "Fassungen durchsuchen"
 
 #~ msgid "German"
 #~ msgstr "Deutsch"
+
+msgid "back to"
+msgstr "zurück zu"
+
+msgid "stitched manifestations"
+msgstr "gestochene Manifestationen"
+
+msgid "published manifestations"
+msgstr "publizierte Manifestationen"
+
+msgid "library items"
+msgstr "Bibliotheksexemplare"
+
+msgid "letters sent"
+msgstr "gesendete Briefe"
+
+msgid "letters received"
+msgstr "empfangene Briefe"
+
+msgid "referencing works"
+msgstr "referenzierte Werke"
+
+msgid "handwritings (items)"
+msgstr "Handschriften\nExemplare"
+
+msgid "handwritings (annotations)"
+msgstr "Handschriften\nAnnotationen"
+
+msgid "handwritings (manifestation titles)"
+msgstr "Handschriften\nManifestationstitel)"
+
+msgid "item dedications (persons)"
+msgstr "Widmungen\nExemplare"
+
+msgid "item dedications (corporations)"
+msgstr "Widmungen\nExemplare"
+
+msgid "manifestation dedications (persons)"
+msgstr "Widmugnen\nManifestationen"
+
+msgid "manifestation dedications (corporations)"
+msgstr "Widmugnen\nManifestationen"

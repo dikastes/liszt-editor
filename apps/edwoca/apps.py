@@ -16,3 +16,6 @@ class EdwocaConfig(AppConfig):
         for model in self.get_models():
             if issubclass(model, Sortable):
                 post_delete.connect(close_gap_on_delete, sender=model)
+
+        from edwoca import reverse_links
+        reverse_links.register_all()

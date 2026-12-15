@@ -39,9 +39,8 @@ class PersonUpdateView(DmadUpdateView):
     model = Person
 
 
-class PersonDeleteView(DeleteView):
+class PersonDeleteView(DmadDeleteView):
     model = Person
-    success_url = reverse_lazy('dmad_on_django:person_list')
 
 
 class PersonLinkView(LinkView):
