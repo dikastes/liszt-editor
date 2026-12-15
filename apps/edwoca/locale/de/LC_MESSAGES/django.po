@@ -2157,8 +2157,8 @@ msgstr "Fassungen durchsuchen"
 #~ msgid "search zotero"
 #~ msgstr "Literatur durchsuchen"
 
-#~ msgid "search corporations"
-#~ msgstr "Körperschaften durchsuchen"
+msgid "search corporations"
+msgstr "Körperschaften durchsuchen"
 
 #~ msgid "place inferred assumed"
 #~ msgstr "Ort unsicher ermittelt"
@@ -2289,11 +2289,11 @@ msgstr "Fassungen durchsuchen"
 #~ msgid "<< error >>"
 #~ msgstr "<< Fehler >>"
 
-#~ msgid "search subject terms"
-#~ msgstr "Sachschlagworte durchsuchen"
+msgid "search subject terms"
+msgstr "Sachschlagworte durchsuchen"
 
-#~ msgid "search works"
-#~ msgstr "Werke durchsuchen"
+msgid "search works"
+msgstr "Werke durchsuchen"
 
 #~ msgid "filters"
 #~ msgstr "Filter"
@@ -2480,3 +2480,64 @@ msgstr "Widmugnen\nManifestationen"
 
 msgid "manifestation dedications (corporations)"
 msgstr "Widmugnen\nManifestationen"
+
+msgid "referencing expressions"
+msgstr "referenzierte Fassungen"
+
+msgid "reference works"
+msgstr "Referenzwerke"
+
+msgid "reference work"
+msgstr "Referenzwerk"
+
+msgid "reference persons"
+msgstr "Referenzpersonen"
+
+msgid "reference person"
+msgstr "Referenzperson"
+
+msgid "reference corporations"
+msgstr "Referenzkörperschaften"
+
+msgid "reference corporation"
+msgstr "Referenzkörperschaft"
+
+msgid "reference places"
+msgstr "Referenzorte"
+
+msgid "reference place"
+msgstr "Referenzort"
+
+msgid "reference subject terms"
+msgstr "Referenzsachbegriffe"
+
+msgid "reference subject term"
+msgstr "Referenzsachbegriff"
+
+msgid "reference"
+msgstr "Referenz"
+
+msgid "inspired"
+msgstr "inspiriert"
+
+msgid "free adaptation"
+msgstr "freie Bearbeitung"
+
+msgid "revision"
+msgstr "Revision"
+
+msgid "adaptation"
+msgstr "Bearbeitung"
+
+msgid "imitation"
+msgstr "Nachahmung"
+
+msgid "transformation"
+msgstr "Transformation"
+
+msgid "arrangement"
+msgstr "Arrangement"
+
+msgid "excerpt"
+msgstr "Auszug"
+

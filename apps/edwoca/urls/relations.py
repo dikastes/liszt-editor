@@ -39,6 +39,11 @@ urlpatterns = [
         views.CorporationReferencingWorksView.as_view(),
         name='corporation_referencing_works',
     ),
+    path(
+        'corporations/<int:pk>/referencing-expressions',
+        views.CorporationReferencingExpressionsView.as_view(),
+        name='corporation_referencing_expressions',
+    ),
 
     # Person
     path(
@@ -75,6 +80,11 @@ urlpatterns = [
         'persons/<int:pk>/referencing-works',
         views.PersonReferencingWorksView.as_view(),
         name='person_referencing_works',
+    ),
+    path(
+        'persons/<int:pk>/referencing-expressions',
+        views.PersonReferencingExpressionsView.as_view(),
+        name='person_referencing_expressions',
     ),
 
     # Place
@@ -133,6 +143,11 @@ urlpatterns = [
         views.PlaceReferencingWorksView.as_view(),
         name='place_referencing_works',
     ),
+    path(
+        'places/<int:pk>/referencing-expressions',
+        views.PlaceReferencingExpressionsView.as_view(),
+        name='place_referencing_expressions',
+    ),
 
     # SubjectTerm
     path(
@@ -140,11 +155,21 @@ urlpatterns = [
         views.SubjectTermReferencingWorksView.as_view(),
         name='subject_term_referencing_works',
     ),
+    path(
+        'subject-terms/<int:pk>/referencing-expressions',
+        views.SubjectTermReferencingExpressionsView.as_view(),
+        name='subject_term_referencing_expressions',
+    ),
 
     # Work (dmad)
     path(
         'dmad-works/<int:pk>/referencing-works',
         views.DmadWorkReferencingWorksView.as_view(),
         name='work_referencing_works',
+    ),
+    path(
+        'dmad-works/<int:pk>/referencing-expressions',
+        views.DmadWorkReferencingExpressionsView.as_view(),
+        name='work_referencing_expressions',
     ),
 ]

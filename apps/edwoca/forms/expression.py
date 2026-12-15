@@ -416,3 +416,31 @@ class ExpressionForeignCatalogNumberForm(BaseForeingCatalogNumberForm):
         model = ExpressionForeignCatalogNumber
         fields = BaseForeingCatalogNumberForm.Meta.fields
         widgets = BaseForeingCatalogNumberForm.Meta.widgets
+
+
+class ExpressionReferenceCommentForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = Expression
+        fields = ['private_reference_comment']
+        widgets = {
+            'private_reference_comment': Textarea(attrs={
+                'class': SimpleFormMixin.text_area_classes,
+                'form': 'form'
+            })
+        }
+
+
+class ExpressionReferenceWorkForm(GenericAsDaisyMixin, ModelForm):
+    layout = Layouts.LABEL_OUTSIDE
+
+    class Meta:
+        model = ExpressionReferenceWork
+        fields = ['reference_type']
+        widgets = {
+            'reference_type': Select(attrs={
+                'class': SimpleFormMixin.select_classes,
+                'form': 'form'
+            })
+        }

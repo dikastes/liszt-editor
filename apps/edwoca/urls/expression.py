@@ -11,6 +11,7 @@ urlpatterns = [
     path('<int:pk>/delete', views.ExpressionDeleteView.as_view(), name = 'expression_delete'),
     path('<int:pk>/title', views.expression_title, name = 'expression_title'),
     path('<int:pk>/relations', views.expression_relations, name = 'expression_relations'),
+    path('<int:pk>/references', views.expression_references, name = 'expression_references'),
     path('removerelatedexpression/<int:pk>', views.RelatedExpressionRemoveView.as_view(), name = 'related_expression_remove'),
     path('<int:pk>/contributors', views.ExpressionContributorsUpdateView.as_view(), name = 'expression_contributors'),
     path('<int:pk>/contributors/addcontributor/<int:person>', views.ExpressionContributorAddView.as_view(), name = 'expression_contributor_add'),

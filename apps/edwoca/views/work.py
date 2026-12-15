@@ -1,4 +1,8 @@
 from .base import *
+from .references import (
+    WORK_REFERENCE_MODELS,
+    handle_references,
+)
 from ..models.work import *
 from ..forms.work import *
 from dmad_on_django.models import Person, Place, Corporation, Status
@@ -335,50 +339,17 @@ class WorkBibDeleteView(DeleteView):
 
 
 def work_references(request, pk):
-    work = get_object_or_404(Work, pk = pk)
-    template = 'edwoca/work_references.html'
-    context = {
-        'object': work,
-        'entity_type': 'work'
-    }
-
-    if request.method == 'POST':
-        reference_work_forms = []
-
-        for reference_work in work.reference_works.all():
-            prefix = f'reference-work-{reference_work.pk}'
-            reference_work_form = ReferenceWorkForm(request.POST, instance = reference_work, prefix = prefix)
-            reference_work_forms += [ reference_work_form ]
-
-        form = WorkReferenceCommentForm(request.POST, instance = work)
-
-        all_forms = reference_work_forms + [ form ]
-
-        if all(f.is_valid() for f in all_forms):
-            for f in all_forms:
-                f.save()
-        else:
-            context.update({
-                'form': form,
-                'reference_work_forms': reference_work_forms
-                })
-            return render(request, template, context)
-        return redirect('edwoca:work_references', pk = pk)
-    else:
-        form = WorkRelationsForm(instance = work)
-
-        reference_work_forms = []
-        for reference_work in work.reference_works.all():
-            prefix = f'reference-work-{reference_work.pk}'
-            reference_work_form = ReferenceWorkForm(instance = reference_work, prefix = prefix)
-            reference_work_forms += [ reference_work_form ]
-
-        context.update({
-            'form': form,
-            'reference_work_forms': reference_work_forms
-            })
-
-        return render(request, template, context)
+    work = get_object_or_404(Work, pk=pk)
+    return handle_references(
+        request,
+        work,
+        template='edwoca/work_references.html',
+        entity_type='work',
+        url_name='edwoca:work_references',
+        reference_work_form_class=ReferenceWorkForm,
+        comment_form_class=WorkReferenceCommentForm,
+        relation_models=WORK_REFERENCE_MODELS
+    )
 
 
 def work_expression_create(request, pk):

@@ -1,4 +1,8 @@
 from .base import *
+from .references import (
+    EXPRESSION_REFERENCE_MODELS,
+    handle_references,
+)
 from ..models import Expression, IndexNumber
 from django.shortcuts import get_object_or_404, render
 from ..forms.expression import *
@@ -261,6 +265,20 @@ def expression_relations(request, pk):
         })
 
         return render(request, path, context)
+
+
+def expression_references(request, pk):
+    expression = get_object_or_404(Expression, pk=pk)
+    return handle_references(
+        request,
+        expression,
+        template='edwoca/expression_references.html',
+        entity_type='expression',
+        url_name='edwoca:expression_references',
+        reference_work_form_class=ExpressionReferenceWorkForm,
+        comment_form_class=ExpressionReferenceCommentForm,
+        relation_models=EXPRESSION_REFERENCE_MODELS
+    )
 
 
 class RelatedExpressionAddView(RelatedEntityAddView):

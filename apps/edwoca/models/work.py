@@ -1,4 +1,11 @@
 from .base import *
+from .reference import (
+    BaseReferenceWork,
+    BaseReferencePerson,
+    BaseReferenceCorporation,
+    BaseReferencePlace,
+    BaseReferenceSubjectTerm,
+)
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dmrism.models import BaseContributor, BaseBib, BasePersonDedication, BaseCorporationDedication
@@ -219,17 +226,7 @@ class AlternativeWorkTitle(models.Model):
     )
 
 
-class ReferenceWork(models.Model):
-    class ReferenceType(models.TextChoices):
-        INSPIRED = 'IN', _('inspired')
-        FREE_ADAPTATION = 'FA', _('free adaptation')
-        REVISION = 'RV', _('revision')
-        ADAPTATION = 'AD', _('adaptation')
-        IMITATION = 'IM', _('imitation')
-        TRANSFORMATION = 'TR', _('transformation')
-        ARRANGEMENT = 'AR', _('arrangement')
-        EXCERPT = 'EX', _('excerpt')
-
+class ReferenceWork(BaseReferenceWork):
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,
@@ -241,15 +238,9 @@ class ReferenceWork(models.Model):
         null = True,
         related_name = 'referencing_work_relations'
     )
-    reference_type = models.CharField(
-        max_length = 2,
-        choices = ReferenceType,
-        default = ReferenceType.INSPIRED
-    )
 
 
-class ReferencePerson(models.Model):
-
+class ReferencePerson(BaseReferencePerson):
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,
@@ -263,8 +254,7 @@ class ReferencePerson(models.Model):
     )
 
 
-class ReferenceCorporation(models.Model):
-
+class ReferenceCorporation(BaseReferenceCorporation):
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,
@@ -278,8 +268,7 @@ class ReferenceCorporation(models.Model):
     )
 
 
-class ReferencePlace(models.Model):
-
+class ReferencePlace(BaseReferencePlace):
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,
@@ -293,8 +282,7 @@ class ReferencePlace(models.Model):
     )
 
 
-class ReferenceSubjectTerm(models.Model):
-
+class ReferenceSubjectTerm(BaseReferenceSubjectTerm):
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,

@@ -1,4 +1,11 @@
 from .base import *
+from .reference import (
+    BaseReferenceWork,
+    BaseReferencePerson,
+    BaseReferenceCorporation,
+    BaseReferencePlace,
+    BaseReferenceSubjectTerm,
+)
 from django.db import models
 from django.db.models import Max
 from django.utils.translation import gettext_lazy as _
@@ -66,6 +73,31 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
             'Expression',
             through='RelatedExpression'
         )
+    reference_works = models.ManyToManyField(
+            'dmad.Work',
+            through='ExpressionReferenceWork',
+            related_name = 'referencing_expressions'
+        )
+    reference_corporations = models.ManyToManyField(
+            'dmad.Corporation',
+            through='ExpressionReferenceCorporation',
+            related_name = 'referencing_expressions'
+        )
+    reference_places = models.ManyToManyField(
+            'dmad.Place',
+            through='ExpressionReferencePlace',
+            related_name = 'referencing_expressions'
+        )
+    reference_subject_terms = models.ManyToManyField(
+            'dmad.SubjectTerm',
+            through='ExpressionReferenceSubjectTerm',
+            related_name = 'referencing_expressions'
+        )
+    reference_persons = models.ManyToManyField(
+            'dmad.Person',
+            through='ExpressionReferencePerson',
+            related_name = 'referencing_expressions'
+        )
     manifestations = models.ManyToManyField(
             'Manifestation',
             related_name = 'expressions'
@@ -74,6 +106,11 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
             blank = True,
             null = True,
             verbose_name = _('private relations comment')
+        )
+    private_reference_comment = models.TextField(
+            blank = True,
+            null = True,
+            verbose_name = _('private reference comment')
         )
     private_head_comment = models.TextField(
             blank = True,
@@ -161,6 +198,76 @@ class RelatedExpression(RelatedEntity):
             'Expression',
             on_delete=models.CASCADE,
             related_name="target_expression_of"
+        )
+
+
+class ExpressionReferenceWork(BaseReferenceWork):
+    expression = models.ForeignKey(
+            'Expression',
+            on_delete=models.CASCADE,
+            related_name='reference_work_relations'
+        )
+    reference_work = models.ForeignKey(
+            'dmad.Work',
+            on_delete=models.SET_NULL,
+            null=True,
+            related_name='referencing_expression_relations'
+        )
+
+
+class ExpressionReferencePerson(BaseReferencePerson):
+    expression = models.ForeignKey(
+            'Expression',
+            on_delete=models.CASCADE,
+            related_name='reference_person_relations'
+        )
+    reference_person = models.ForeignKey(
+            'dmad.Person',
+            on_delete=models.SET_NULL,
+            null=True,
+            related_name='referencing_expression_relations'
+        )
+
+
+class ExpressionReferenceCorporation(BaseReferenceCorporation):
+    expression = models.ForeignKey(
+            'Expression',
+            on_delete=models.CASCADE,
+            related_name='reference_corporation_relations'
+        )
+    reference_corporation = models.ForeignKey(
+            'dmad.Corporation',
+            on_delete=models.SET_NULL,
+            null=True,
+            related_name='referencing_expression_relations'
+        )
+
+
+class ExpressionReferencePlace(BaseReferencePlace):
+    expression = models.ForeignKey(
+            'Expression',
+            on_delete=models.CASCADE,
+            related_name='reference_place_relations'
+        )
+    reference_place = models.ForeignKey(
+            'dmad.Place',
+            on_delete=models.SET_NULL,
+            null=True,
+            related_name='referencing_expression_relations'
+        )
+
+
+class ExpressionReferenceSubjectTerm(BaseReferenceSubjectTerm):
+    expression = models.ForeignKey(
+            'Expression',
+            on_delete=models.CASCADE,
+            related_name='reference_subject_term_relations'
+        )
+    reference_subject_term = models.ForeignKey(
+            'dmad.SubjectTerm',
+            on_delete=models.SET_NULL,
+            null=True,
+            related_name='referencing_expression_relations'
         )
 
 

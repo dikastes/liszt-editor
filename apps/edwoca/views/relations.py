@@ -8,7 +8,7 @@ from dmad_on_django.registry import get_links
 
 from .base import EdwocaListView
 from .. import relations
-from ..models import Work, Manifestation, Item, Letter
+from ..models import Work, Expression, Manifestation, Item, Letter
 
 
 class DmadReverseRelationView(EdwocaListView):
@@ -106,6 +106,15 @@ class CorporationReferencingWorksView(DmadReverseRelationView):
         return relations.corporation_referencing_works(obj)
 
 
+class CorporationReferencingExpressionsView(DmadReverseRelationView):
+    model = Expression
+    dmad_model = Corporation
+    page_title = _('referencing expressions')
+
+    def get_relation_queryset(self, obj):
+        return relations.corporation_referencing_expressions(obj)
+
+
 # Person
 
 class PersonProvenanceItemsView(DmadReverseRelationView):
@@ -169,6 +178,15 @@ class PersonReferencingWorksView(DmadReverseRelationView):
 
     def get_relation_queryset(self, obj):
         return relations.person_referencing_works(obj)
+
+
+class PersonReferencingExpressionsView(DmadReverseRelationView):
+    model = Expression
+    dmad_model = Person
+    page_title = _('referencing expressions')
+
+    def get_relation_queryset(self, obj):
+        return relations.person_referencing_expressions(obj)
 
 
 # Place
@@ -272,6 +290,15 @@ class PlaceReferencingWorksView(DmadReverseRelationView):
         return relations.place_referencing_works(obj)
 
 
+class PlaceReferencingExpressionsView(DmadReverseRelationView):
+    model = Expression
+    dmad_model = Place
+    page_title = _('referencing expressions')
+
+    def get_relation_queryset(self, obj):
+        return relations.place_referencing_expressions(obj)
+
+
 # SubjectTerm
 
 class SubjectTermReferencingWorksView(DmadReverseRelationView):
@@ -283,6 +310,15 @@ class SubjectTermReferencingWorksView(DmadReverseRelationView):
         return relations.subject_term_referencing_works(obj)
 
 
+class SubjectTermReferencingExpressionsView(DmadReverseRelationView):
+    model = Expression
+    dmad_model = SubjectTerm
+    page_title = _('referencing expressions')
+
+    def get_relation_queryset(self, obj):
+        return relations.subject_term_referencing_expressions(obj)
+
+
 # Work (dmad)
 
 class DmadWorkReferencingWorksView(DmadReverseRelationView):
@@ -292,3 +328,12 @@ class DmadWorkReferencingWorksView(DmadReverseRelationView):
 
     def get_relation_queryset(self, obj):
         return relations.work_referencing_works(obj)
+
+
+class DmadWorkReferencingExpressionsView(DmadReverseRelationView):
+    model = Expression
+    dmad_model = DmadWork
+    page_title = _('referencing expressions')
+
+    def get_relation_queryset(self, obj):
+        return relations.work_referencing_expressions(obj)

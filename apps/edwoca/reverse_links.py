@@ -18,7 +18,7 @@ def _make_provider(url_name, label, queryset_func, order):
         return ReverseLink(
             label=label,
             url=reverse(f'edwoca:{url_name}', kwargs={'pk': obj.pk}),
-            count=queryset_func(obj).count(),
+            count=queryset_func(obj).distinct().count(),
             order=order,
         )
 
@@ -42,6 +42,8 @@ RELATIONS = [
      _('letters received'), relations.corporation_letters_received, 60),
     (Corporation, 'referencing_works', 'corporation_referencing_works',
      _('referencing works'), relations.corporation_referencing_works, 70),
+    (Corporation, 'referencing_expressions', 'corporation_referencing_expressions',
+     _('referencing expressions'), relations.corporation_referencing_expressions, 80),
 
     # Person
     (Person, 'provenance_items', 'person_provenance_items',
@@ -58,6 +60,8 @@ RELATIONS = [
      _('letters received'), relations.person_letters_received, 60),
     (Person, 'referencing_works', 'person_referencing_works',
      _('referencing works'), relations.person_referencing_works, 70),
+    (Person, 'referencing_expressions', 'person_referencing_expressions',
+     _('referencing expressions'), relations.person_referencing_expressions, 80),
 
     # Place
     (Place, 'published_manifestations', 'place_published_manifestations',
@@ -82,14 +86,20 @@ RELATIONS = [
      _('works'), relations.place_works, 100),
     (Place, 'referencing_works', 'place_referencing_works',
      _('referencing works'), relations.place_referencing_works, 110),
+    (Place, 'referencing_expressions', 'place_referencing_expressions',
+     _('referencing expressions'), relations.place_referencing_expressions, 120),
 
     # SubjectTerm
     (SubjectTerm, 'referencing_works', 'subject_term_referencing_works',
      _('referencing works'), relations.subject_term_referencing_works, 10),
+    (SubjectTerm, 'referencing_expressions', 'subject_term_referencing_expressions',
+     _('referencing expressions'), relations.subject_term_referencing_expressions, 20),
 
     # Work (dmad)
     (DmadWork, 'referencing_works', 'work_referencing_works',
      _('referencing works'), relations.work_referencing_works, 10),
+    (DmadWork, 'referencing_expressions', 'work_referencing_expressions',
+     _('referencing expressions'), relations.work_referencing_expressions, 20),
 ]
 
 

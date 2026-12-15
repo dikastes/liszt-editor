@@ -4,7 +4,7 @@ This module is the single source of truth for both the relation list views and
 the counts shown in the dmad detail menu.
 """
 
-from .models import Work, Manifestation, Item, Letter
+from .models import Work, Expression, Manifestation, Item, Letter
 
 
 # Corporation
@@ -37,6 +37,10 @@ def corporation_referencing_works(obj):
     return Work.objects.filter(reference_corporations=obj)
 
 
+def corporation_referencing_expressions(obj):
+    return Expression.objects.filter(reference_corporations=obj)
+
+
 # Person
 
 def person_provenance_items(obj):
@@ -65,6 +69,10 @@ def person_letters_received(obj):
 
 def person_referencing_works(obj):
     return Work.objects.filter(reference_persons=obj)
+
+
+def person_referencing_expressions(obj):
+    return Expression.objects.filter(reference_persons=obj)
 
 
 # Place
@@ -113,13 +121,25 @@ def place_referencing_works(obj):
     return Work.objects.filter(reference_places=obj)
 
 
+def place_referencing_expressions(obj):
+    return Expression.objects.filter(reference_places=obj)
+
+
 # SubjectTerm
 
 def subject_term_referencing_works(obj):
     return Work.objects.filter(reference_subject_terms=obj)
 
 
+def subject_term_referencing_expressions(obj):
+    return Expression.objects.filter(reference_subject_terms=obj)
+
+
 # Work (dmad)
 
 def work_referencing_works(obj):
     return Work.objects.filter(reference_works=obj)
+
+
+def work_referencing_expressions(obj):
+    return Expression.objects.filter(reference_works=obj)
