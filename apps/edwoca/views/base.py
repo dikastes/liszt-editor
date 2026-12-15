@@ -445,6 +445,13 @@ class BaseHistoryUpdateView(SimpleFormView):
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+
+        if 'remove-place' in request.POST:
+            place_id = request.POST.get('remove-place')
+            place = get_object_or_404(getattr(self.object, self.place_set_property).all(), pk=place_id)
+            place.delete()
+            return redirect(self.view_name, pk=self.object.id)
+
         form = self.get_form()
 
         if not form.is_valid():
