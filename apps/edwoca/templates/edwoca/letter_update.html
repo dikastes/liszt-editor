@@ -220,17 +220,26 @@
 </h2>
 
 {% for letter_work_reference_form in letter_work_reference_forms %}
-    <div class="my-5 px-5 border border-black">
-        {{ letter_work_reference_form.as_daisy }}
-        <div class="flex">
-            <div class="flex-1"></div>
-            <div class="flex-0">
-                <button type="submit" class="btn btn-outline btn-primary mb-5" form="form" name="remove-work-reference" value="{{ letter_work_reference_form.instance.id }}">
-                    {% translate 'letter.work_references.remove_action' %}
-                </button>
+    <details class="collapse collapse-arrow my-5 border border-black" {% if not letter_work_reference_form.instance.work_title %}open{% endif %}>
+        <summary class="collapse-title font-medium">
+            {% if letter_work_reference_form.instance.work_title %}
+                {{ letter_work_reference_form.instance.work_title }}
+            {% else %}
+                {% translate 'letter.work_references.untitled' %}
+            {% endif %}
+        </summary>
+        <div class="collapse-content">
+            {{ letter_work_reference_form.as_daisy }}
+            <div class="flex">
+                <div class="flex-1"></div>
+                <div class="flex-0">
+                    <button type="submit" class="btn btn-outline btn-primary mb-5" form="form" name="remove-work-reference" value="{{ letter_work_reference_form.instance.id }}">
+                        {% translate 'letter.work_references.remove_action' %}
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
+    </details>
 {% endfor %}
 
 <div class="flex my-5">

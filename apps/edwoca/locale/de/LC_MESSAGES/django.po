@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:03+0100\n"
+"POT-Creation-Date: 2026-12-15 18:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -942,12 +942,16 @@ msgstr "Digitalisat hinzufügen"
 msgid "work relations"
 msgstr "Werkbezüge"
 
-#: templates/edwoca/letter_update.html:229
+#: templates/edwoca/letter_update.html:228
 #| msgid "letter.work_references.add_action"
+msgid "letter.work_references.untitled"
+msgstr "Ohne Titel"
+
+#: templates/edwoca/letter_update.html:237
 msgid "letter.work_references.remove_action"
 msgstr "Löschen"
 
-#: templates/edwoca/letter_update.html:240
+#: templates/edwoca/letter_update.html:249
 msgid "letter.work_references.add_action"
 msgstr "Hinzufügen"
 
