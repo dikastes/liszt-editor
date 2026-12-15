@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('edwoca/', include('edwoca.urls')),
     path('dmad/', include('dmad_on_django.urls')),
+    path('dmont/', include('dmont.urls')),
     path('dmrism/', include('dmrism.urls')),
     path(r'bib/', include('bib.urls',namespace='bib'))
 ] + debug_toolbar_urls()

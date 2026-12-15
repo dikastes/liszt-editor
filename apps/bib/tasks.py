@@ -13,11 +13,8 @@ def update_zotero_items():
     api_key = settings.Z_API_KEY
 
     limit = None
-    try:
-        first_object = ZotItem.objects.first()
-        since = first_object.zot_version
-    except ZotItem.DoesNotExist:
-        since = None
+    first_object = ZotItem.objects.first()
+    since = first_object.zot_version if first_object else None
 
     logger.info('Started Zotero update')
 

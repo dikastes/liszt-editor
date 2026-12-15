@@ -1,0 +1,24 @@
+{% load i18n %}
+
+<div class="dropdown dropdown-end min-h-inherit">
+    <div tabindex="0" role="button" class="text-xl flex mx-10 items-center text-primary rounded-none min-h-inherit h-full">
+        {% translate 'create' %}
+    </div>
+    <ul tabindex="0" class="menu dropdown-content rounded-box z-[1] mt-4 w-52 p-2 shadow bg-white">
+        <li>
+            <a href="{% url 'dmont:genre_create' %}">
+                {% translate 'genre' %}
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dmont:instrument_create' %}">
+                {% translate 'instrument' %}
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'dmont:medium_of_performance_create' %}">
+                {% translate 'medium of performance' %}
+            </a>
+        </li>
+    </ul>
+</div>

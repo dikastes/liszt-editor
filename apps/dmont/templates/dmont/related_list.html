@@ -1,0 +1,85 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {{ page_title }}
+    |
+    {{ object }}
+    |
+    DMOnt
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 min-w-0">
+    <h2 class="my-5">
+        {{ page_title }}
+    </h2>
+    <div class="pagination">
+        {% if page_obj.paginator.num_pages > 1 %}
+            <span class="join mb-5">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1" class="btn-outline btn join-item"> &laquo; </a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="btn-outline btn join-item"> &lsaquo; </a>
+                {% endif %}
+                <span class="current border-black btn-outline btn join-item text-primary">
+                    {% translate 'page' %} {{ page_obj.number }} {% translate 'of' %} {{ page_obj.paginator.num_pages }}
+                </span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="join-item btn-outline btn"> &rsaquo; </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="join-item btn-outline btn"> &raquo; </a>
+                {% endif %}
+            </span>
+        {% endif %}
+        <div class="prose">
+            <ul id="result-list">
+                {% for result in object_list %}
+                    <li>
+                        <a href="{{ result.get_absolute_url }}">{{ result }}</a>
+                    </li>
+                {% empty %}
+                    <li>
+                        <em>{% translate 'no hits' %}</em>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block menu %}
+<div class="flex flex-col h-full">
+    <ul class="menu p-0 flex-1">
+        {% if reverse_links %}
+            <li class="menu-title">
+                {% translate 'references' %}
+            </li>
+            {% for link in reverse_links %}
+                <li>
+                    <a href="{{ link.url }}"
+                        class="{% if request.path == link.url %}active w-full flex{% else %}w-full flex{% endif %}">
+                        <span class="flex-1">{{ link.label|linebreaksbr }}</span>
+                        {% if link.count is not None %}
+                            <span class="flex-0 ml-5">{{ link.count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        {% endif %}
+    </ul>
+    <ul class="menu p-0 flex-0">
+        <li>
+            <a href="{{ object.get_absolute_url }}">
+                {% translate 'back' %}
+            </a>
+        </li>
+    </ul>
+</div>
+{% endblock %}
+
+{% block navbar_title %}
+<div class="mt-5 mx-5 md:mx-10 text-lg lg:text-2xl xl:text-3xl flex">
+    {{ object }}
+</div>
+{% endblock %}

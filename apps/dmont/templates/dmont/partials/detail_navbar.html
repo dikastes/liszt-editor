@@ -1,0 +1,47 @@
+{% load i18n %}
+
+<div class="flex flex-col h-full overflow-auto">
+    <ul class="menu p-0 flex-1">
+        <li>
+            <a href="{% url 'dmont:'|add:entity_type|add:'_update' object.pk %}"
+                class="{% if view == 'update' %}active{% endif %}">
+                {% translate 'update' %}
+            </a>
+        </li>
+        {% if reverse_links %}
+            <li class="menu-title mt-5">
+                {% translate 'references' %}
+            </li>
+            {% for link in reverse_links %}
+                <li>
+                    <a href="{{ link.url }}"
+                        class="{% if request.path == link.url %}active w-full flex{% else %}w-full flex{% endif %}">
+                        <span class="flex-1">
+                            {{ link.label|linebreaksbr }}
+                        </span>
+                        {% if link.count is not None %}
+                            <span class="flex-0 ml-5">
+                                {{ link.count }}
+                            </span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        {% endif %}
+    </ul>
+    <ul class="menu p-0 flex-0">
+        {% if not reverse_links %}
+            <li>
+                <a href="{% url 'dmont:'|add:entity_type|add:'_delete' object.pk %}"
+                    class="text-primary">
+                    {% translate 'delete' %}
+                </a>
+            </li>
+        {% endif %}
+        <li>
+            <a href="{% url 'dmont:'|add:entity_type|add:'_list' %}">
+                {% translate 'back' %}
+            </a>
+        </li>
+    </ul>
+</div>

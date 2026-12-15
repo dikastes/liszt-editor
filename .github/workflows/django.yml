@@ -28,7 +28,8 @@ jobs:
         SECRET_KEY: 'ci-secret-key'
         DJANGO_SETTINGS_MODULE: 'liszteditor.settings'
       run: uv run manage.py collectstatic --noinput
-    - name: run edwoca tests
-      run: uv run manage.py test edwoca
-    - name: run dmad tests
-      run: uv run manage.py test dmad_on_django
+    - name: run tests
+      env:
+        SECRET_KEY: 'ci-secret-key'
+        DJANGO_SETTINGS_MODULE: 'liszteditor.settings'
+      run: uv run manage.py test edwoca dmad_on_django dmrism dmont bib liszt_util --verbosity 2

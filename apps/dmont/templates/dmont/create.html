@@ -1,0 +1,50 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {% translate 'create dataset' %}
+    |
+    DMOnt
+{% endblock %}
+
+{% block navbar_extras %}
+    <div class="flex gap-10 items-center items-stretch">
+        {% include 'dmont/partials/create_button.html' %}
+    </div>
+{% endblock %}
+
+{% block navbar_title %}
+    <div class="mt-5 mx-5 md:mx-10 text-lg lg:text-2xl xl:text-3xl flex">
+        {% translate 'create dataset' %}
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 min-w-0">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_daisy }}
+        <input type="submit" id="submit-form" class="hidden" value="{% translate 'create' %}">
+    </form>
+    {% include 'dmont/partials/subject_term_search_script.html' %}
+</div>
+{% endblock %}
+
+{% block nav %}
+<div class="flex-0 flex flex-col h-full">
+    <div class="flex-1"></div>
+    <ul class="menu gap-5 flex-0">
+        <li>
+            <label class="btn btn-primary btn-outline" for="submit-form">
+                {% translate 'create new' %}
+            </label>
+        </li>
+        <li>
+            <a href="{% url 'dmont:'|add:entity_type|add:'_list' %}">
+                {% translate 'back' %}
+            </a>
+        </li>
+    </ul>
+</div>
+{% endblock %}

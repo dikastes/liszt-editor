@@ -151,17 +151,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
         return None
 
     def get_copy(self):
-        period = None
-        if self.period:
-            period = Period.objects.create(
-                    not_before = self.period.not_before,
-                    not_after = self.period.not_after,
-                    display = self.period.display,
-                    time_mode = self.period.time_mode,
-                    start_qualifier = self.period.start_qualifier,
-                    end_qualifier = self.period.end_qualifier,
-                    imprecision = self.period.imprecision
-                )
+        period = self.period.get_copy() if self.period else None
 
         copy_of = _('copy of')
         copy = Manifestation.objects.create(
@@ -195,7 +185,22 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
             private_title_comment = self.private_title_comment,
             private_history_comment = self.private_history_comment,
             private_dedication_comment = self.private_dedication_comment,
-            private_print_comment = self.private_print_comment
+            private_print_comment = self.private_print_comment,
+            is_collection = self.is_collection,
+            missing_item = self.missing_item,
+            numerus_currens = self.numerus_currens,
+            authorized_edition = self.authorized_edition,
+            first_edition = self.first_edition,
+            further_edition = self.further_edition,
+            is_text = self.is_text,
+            is_lyrics = self.is_lyrics,
+            is_program = self.is_program,
+            is_explanation = self.is_explanation,
+            price = self.price,
+            edition_by_source = self.edition_by_source,
+            is_partial_edition = self.is_partial_edition,
+            without_proof_copy = self.without_proof_copy,
+            part_label = self.part_label
         )
         copy.save()
 
@@ -209,26 +214,22 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
         copy.bib.set(self.bib.all())
         copy.letters.set(self.letters.all())
 
-        for place in self.places.all():
+        for place_relation in ManifestationPlace.objects.filter(manifestation=self):
             ManifestationPlace.objects.create(
-                    place = place,
-                    manifestation = copy
+                    place = place_relation.place,
+                    manifestation = copy,
+                    inferred = place_relation.inferred,
+                    assumed = place_relation.assumed
                 )
 
-        if self.is_singleton or self.source_type == Manifestation.SourceType.MODIFIED_PRINT:
+        if (self.is_singleton or self.source_type == Manifestation.SourceType.MODIFIED_PRINT) and (
+            single_item := self.items.first()
+        ):
             # most of this logic should move to the item copy function
-            single_item = self.items.first()
             single_item_copy = single_item.get_copy(copy)
             copy.items.set([single_item_copy])
             for pps in single_item.person_provenance_stations.all():
-                period = None
-                if pps.period:
-                    period = Period.objects.create(
-                            not_before = pps.period.not_before,
-                            not_after = pps.period.not_after,
-                            assumed = pps.period.assumed,
-                            inferred = pps.period.inferred
-                        )
+                period = pps.period.get_copy() if pps.period else None
                 pps_copy = PersonProvenanceStation.objects.create(
                         item = single_item_copy,
                         period = period
@@ -238,14 +239,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                 pps_copy.save()
 
             for cps in single_item.corporation_provenance_stations.all():
-                period = None
-                if cps.period:
-                    period = Period.objects.create(
-                            not_before = cps.period.not_before,
-                            not_after = cps.period.not_after,
-                            assumed = cps.period.assumed,
-                            inferred = cps.period.inferred
-                        )
+                period = cps.period.get_copy() if cps.period else None
                 cps_copy = CorporationProvenanceStation.objects.create(
                         item = single_item_copy,
                         owner = cps.owner,
@@ -255,18 +249,19 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                 cps_copy.save()
 
             for modification in single_item.modifications.all():
-                if modification.period:
-                    period = Period.objects.create(
-                            not_before = modification.period.not_before,
-                            not_after = modification.period.not_after,
-                            assumed = modification.period.assumed,
-                            inferred = modification.period.inferred
-                        )
+                period = modification.period.get_copy() if modification.period else None
                 modification_copy = ItemModification.objects.create(
                         item = single_item_copy,
+                        period = period,
+                        collection_component = modification.collection_component,
+                        modification_description = modification.modification_description,
                         note = modification.note,
                         related_work = modification.related_work,
-                        related_expression = modification.related_expression
+                        related_expression = modification.related_expression,
+                        is_addition = modification.is_addition,
+                        is_correction = modification.is_correction,
+                        is_note = modification.is_note,
+                        is_title = modification.is_title
                     )
                 for handwriting in modification.handwritings.all():
                     ModificationHandwriting.objects.create(
@@ -316,6 +311,7 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                     source_manifestation = related_manifestation.source_manifestation,
                     target_manifestation = copy,
                     label = related_manifestation.label,
+                    comment = related_manifestation.comment,
                     order = related_manifestation.order
                 )
 
@@ -324,17 +320,12 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
                     source_manifestation = copy,
                     target_manifestation = related_manifestation.target_manifestation,
                     label = related_manifestation.label,
+                    comment = related_manifestation.comment,
                     order = related_manifestation.order
                 )
 
         for person_dedication in self.manifestation_person_dedications.all():
-            period = Period.objects.create(
-                    display = person_dedication.period.display,
-                    not_before = person_dedication.period.not_before,
-                    not_after = person_dedication.period.not_after,
-                    assumed = person_dedication.period.assumed,
-                    inferred = person_dedication.period.inferred
-                    )
+            period = person_dedication.period.get_copy() if person_dedication.period else None
             mpd_copy = ManifestationPersonDedication.objects.create(
                     manifestation = copy,
                     period = period,
@@ -345,20 +336,15 @@ class Manifestation(EdwocaUpdateUrlMixin, DmRismManifestation):
             mpd_copy.save()
 
         for corporation_dedication in self.manifestation_corporation_dedications.all():
-            period = Period.objects.create(
-                    display = corporation_dedication.period.display,
-                    not_before = corporation_dedication.period.not_before,
-                    not_after = corporation_dedication.period.not_after,
-                    assumed = corporation_dedication.period.assumed,
-                    inferred = corporation_dedication.period.inferred
-                    )
-            ManifestationCorporationDedication.objects.create(
+            period = corporation_dedication.period.get_copy() if corporation_dedication.period else None
+            mcd_copy = ManifestationCorporationDedication.objects.create(
                     manifestation = copy,
                     period = period,
                     diplomatic_dedication = corporation_dedication.diplomatic_dedication,
-                    place = corporation_dedication.place,
-                    dedicatee = corporation_dedication.dedicatee
+                    place = corporation_dedication.place
                 )
+            mcd_copy.dedicatee.set(corporation_dedication.dedicatee.all())
+            mcd_copy.save()
 
         copy.save()
 
@@ -1318,22 +1304,3 @@ class ModificationHandwriting(BaseHandwriting):
             on_delete = models.CASCADE
         )
 
-
-class Genre(models.Model):
-    genre_name = models.CharField(
-        max_length = 200,
-        null = True,
-        blank = True
-    )
-    definition = models.TextField(
-        null = True,
-        blank = True
-    )
-    dmad_genre = models.ForeignKey(
-        'dmad.SubjectTerm',
-        null = True,
-        on_delete = models.SET_NULL
-    )
-
-    def __str__(self):
-        return self.genre_name

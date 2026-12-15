@@ -1,0 +1,12 @@
+{% load i18n %}
+
+<ul class="menu" id="facets" hx-swap-oob="true">
+    <li class="menu-title">
+        {% translate 'total' %}
+    </li>
+    <li>
+        <span class="px-4 py-2">
+            {{ paginator.count }}
+        </span>
+    </li>
+</ul>

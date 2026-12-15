@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "abbreviation"
+msgstr "Kürzel"
+
+msgid "add instrument"
+msgstr "instrument anlegen"
+
+msgid "back"
+msgstr "zurück"
+
+msgid "confirm"
+msgstr "bestätigen"
+
+msgid "create"
+msgstr "anlegen"
+
+msgid "create dataset"
+msgstr "Datensatz anlegen"
+
+msgid "create new"
+msgstr "neu anlegen"
+
+msgid "definition"
+msgstr "Definition"
+
+msgid "delete"
+msgstr "löschen"
+
+msgid "DMAD genre"
+msgstr "DMAD-Gattung"
+
+msgid "DMAD instrument"
+msgstr "DMAD-Instrument"
+
+msgid "edit"
+msgstr "bearbeiten"
+
+msgid "genre"
+msgstr "Gattung"
+
+msgid "genre name"
+msgstr "Gattungsname"
+
+msgid "genres"
+msgstr "Gattungen"
+
+msgid "instrument"
+msgstr "Instrument"
+
+msgid "instruments"
+msgstr "Instrumente"
+
+msgid "media of performance"
+msgstr "Besetzungen"
+
+msgid "medium of performance"
+msgstr "Besetzung"
+
+msgid "medium of performance instrument"
+msgstr "Besetzungsinstrument"
+
+msgid "medium of performance instruments"
+msgstr "Besetzungsinstrumente"
+
+msgid "name"
+msgstr "Name"
+
+msgid "no hits"
+msgstr "keine Treffer"
+
+msgid "no search results"
+msgstr "keine Suchergebnisse"
+
+msgid "of"
+msgstr "von"
+
+msgid "page"
+msgstr "Seite"
+
+msgid "Please confirm you want to delete %(object)s."
+msgstr "Bitte bestätigen Sie, dass Sie %(object)s löschen möchten."
+
+msgid "quantity"
+msgstr "Anzahl"
+
+msgid "references"
+msgstr "Verweise"
+
+msgid "save"
+msgstr "speichern"
+
+msgid "search"
+msgstr "suchen"
+
+msgid "search genres"
+msgstr "Gattungen durchsuchen"
+
+msgid "search instruments"
+msgstr "Instrumente durchsuchen"
+
+msgid "search media of performance"
+msgstr "Besetzungen durchsuchen"
+
+msgid "search medium of performance instruments"
+msgstr "Besetzungsinstrumente durchsuchen"
+
+msgid "total"
+msgstr "gesamt"
+
+msgid "update"
+msgstr "Anpassen"
+
+msgid "without name"
+msgstr "ohne Namen"

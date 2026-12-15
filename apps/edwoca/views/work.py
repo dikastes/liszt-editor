@@ -9,6 +9,7 @@ from dmad_on_django.models import Person, Place, Corporation, Status
 from edwoca.forms import EdwocaSearchForm
 from bib.models import ZotItem
 from ..models.letter import Letter
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -78,36 +79,6 @@ def work_update(request, pk):
     }
 
     if request.method == 'POST':
-        if delete_expression_string in request.POST:
-            pk = request.POST.get(delete_expression_string, '')
-            expression = get_object_or_404(Expression, pk = pk)
-            expression.delete()
-
-        if add_expression_string in request.POST:
-            Expression.objects.create(
-                work = work
-            )
-
-        if add_foreign_catalog_number_string in request.POST:
-            WorkForeignCatalogNumber.objects.create(work = work)
-
-        if remove_foreign_catalog_number_string in request.POST:
-            catalog_number_pk = request.POST.get(remove_foreign_catalog_number_string)
-            catalog_number = get_object_or_404(WorkForeignCatalogNumber, pk = catalog_number_pk)
-            catalog_number.delete()
-
-        if add_tag_string in request.POST:
-            tag_pk = request.POST.get(add_tag_string)
-            tag = get_object_or_404(Tag, pk = tag_pk)
-            tag.works.add(work)
-            tag.save()
-
-        if remove_tag_string in request.POST:
-            tag_pk = request.POST.get(remove_tag_string)
-            tag = get_object_or_404(Tag, pk = tag_pk)
-            tag.works.remove(work)
-            tag.save()
-
         form = WorkForm(request.POST, instance = work)
 
         foreign_catalog_number_forms = []
@@ -118,8 +89,39 @@ def work_update(request, pk):
 
         all_forms = foreign_catalog_number_forms + [ form ]
         if all(f.is_valid() for f in all_forms):
-            for form in all_forms:
-                form.save()
+            with transaction.atomic():
+                for form in all_forms:
+                    form.save()
+
+                if delete_expression_string in request.POST:
+                    expression_pk = request.POST.get(delete_expression_string, '')
+                    expression = get_object_or_404(Expression, pk = expression_pk)
+                    expression.delete()
+
+                if add_expression_string in request.POST:
+                    Expression.objects.create(
+                        work = work
+                    )
+
+                if add_foreign_catalog_number_string in request.POST:
+                    WorkForeignCatalogNumber.objects.create(work = work)
+
+                if remove_foreign_catalog_number_string in request.POST:
+                    catalog_number_pk = request.POST.get(remove_foreign_catalog_number_string)
+                    catalog_number = get_object_or_404(WorkForeignCatalogNumber, pk = catalog_number_pk)
+                    catalog_number.delete()
+
+                if add_tag_string in request.POST:
+                    tag_pk = request.POST.get(add_tag_string)
+                    tag = get_object_or_404(Tag, pk = tag_pk)
+                    tag.works.add(work)
+                    tag.save()
+
+                if remove_tag_string in request.POST:
+                    tag_pk = request.POST.get(remove_tag_string)
+                    tag = get_object_or_404(Tag, pk = tag_pk)
+                    tag.works.remove(work)
+                    tag.save()
         else:
             context.update({
                 'form': form,

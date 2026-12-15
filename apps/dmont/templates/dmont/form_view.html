@@ -1,0 +1,77 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {{ object }}
+    |
+    DMOnt
+{% endblock %}
+
+{% block content %}
+<div class="flex-1 min-w-0">
+    <h2 class="my-5">
+        {% translate 'edit' %}
+    </h2>
+
+    <form method="post" id="form">
+        {% csrf_token %}
+        {{ form.as_daisy }}
+
+        {% if formset %}
+            <h2 class="my-5">
+                {% translate 'instruments' %}
+            </h2>
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+                <div class="text-primary">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+            {% for instrument_form in formset %}
+                <div class="border border-base-300 p-3 my-3">
+                    {{ instrument_form.as_daisy }}
+                    {% if instrument_form.instance.pk %}
+                        <div class="flex justify-end mt-3">
+                            <button
+                                type="submit"
+                                form="form"
+                                class="btn btn-outline btn-primary"
+                                name="{{ remove_instrument_string }}"
+                                value="{{ instrument_form.instance.pk }}"
+                            >
+                                {% translate 'delete' %}
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="flex justify-end mt-5">
+                <button
+                    type="submit"
+                    form="form"
+                    class="btn btn-outline"
+                    name="{{ add_instrument_string }}"
+                >
+                    {% translate 'add instrument' %}
+                </button>
+            </div>
+        {% endif %}
+
+        <input type="submit" id="submit-form" class="hidden">
+    </form>
+    {% include 'dmont/partials/subject_term_search_script.html' %}
+</div>
+{% endblock %}
+
+{% block nav %}
+    {% include 'dmont/partials/detail_sidebar.html' %}
+{% endblock %}
+
+{% block menu %}
+    {% include 'dmont/partials/detail_navbar.html' %}
+{% endblock %}
+
+{% block navbar_title %}
+    {% include 'dmont/partials/navbar_title.html' %}
+{% endblock %}

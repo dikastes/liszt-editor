@@ -1,0 +1,51 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {% if active == 'genre' %}
+        {% translate 'genres' %}
+    {% endif %}
+    {% if active == 'instrument' %}
+        {% translate 'instruments' %}
+    {% endif %}
+    {% if active == 'medium_of_performance' %}
+        {% translate 'media of performance' %}
+    {% endif %}
+    {% if active == 'medium_of_performance_instrument' %}
+        {% translate 'medium of performance instruments' %}
+    {% endif %}
+    |
+    DMOnt
+{% endblock %}
+
+{% block content %}
+<div class="bg-white p-5 w-full overflow-auto">
+    <div class="prose">
+        {% include 'dmont/partials/search_results.html' %}
+    </div>
+</div>
+{% endblock %}
+
+{% block nav %}
+<div class="flex-none prose" id="sidebar">
+    {% include 'dmont/partials/facets.html' %}
+</div>
+{% endblock %}
+
+{% block menu %}
+    {% include 'dmont/partials/navbar.html' %}
+{% endblock %}
+
+{% block navbar_extras %}
+    <div class="flex gap-10 items-center items-stretch">
+        {% include 'dmont/partials/search_form.html' with action_url=search_url hx_get=search_url %}
+        {% include 'dmont/partials/create_button.html' %}
+    </div>
+{% endblock %}
+
+{% block navbar_title %}
+<div class="mt-5 mx-5 md:mx-10 text-lg lg:text-2xl xl:text-3xl flex">
+    &nbsp;
+</div>
+{% endblock %}

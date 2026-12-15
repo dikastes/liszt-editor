@@ -1,9 +1,20 @@
 from ...forms.manifestation import *
-from ...models import Manifestation as EdwocaManifestation
+from ...models import (
+    Item,
+    Library,
+    Manifestation as EdwocaManifestation,
+    Period,
+    RelatedExpression,
+    RelatedManifestation,
+)
+from dmad_on_django.models import Corporation
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
 from dmrism.models import ItemSignature, Publication
 
+
+@transaction.atomic
 def singleton_collection_create(request):
     if request.method == 'POST':
         form = SingletonCreateForm(request.POST, show_source_title = True)
@@ -43,6 +54,7 @@ def singleton_collection_create(request):
     })
 
 
+@transaction.atomic
 def singleton_create(request):
     if request.method == 'POST':
         form = SingletonCreateForm(request.POST)
@@ -81,6 +93,7 @@ def singleton_create(request):
     })
 
 
+@transaction.atomic
 def manifestation_collection_create(request, publisher_pk=None):
     publisher = get_object_or_404(Corporation, pk=publisher_pk) if publisher_pk else None
 
@@ -147,6 +160,7 @@ def manifestation_collection_create(request, publisher_pk=None):
         return render(request, 'edwoca/create_manifestation.html', context)
 
 
+@transaction.atomic
 def manifestation_create(request, publisher_pk=None):
     publisher = get_object_or_404(Corporation, pk=publisher_pk) if publisher_pk else None
 
@@ -198,6 +212,7 @@ def manifestation_create(request, publisher_pk=None):
                 'page_title': _('create print'),
                 'view_title': _('create print')
             }
+            return render(request, 'edwoca/create_manifestation.html', context)
     else:
         context = {
             'form': ManifestationCreateForm(),
@@ -209,6 +224,7 @@ def manifestation_create(request, publisher_pk=None):
         return render(request, 'edwoca/create_manifestation.html', context)
 
 
+@transaction.atomic
 def modified_print_create(request):
     if request.method == 'POST':
         data = request.POST.copy()

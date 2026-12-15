@@ -1,0 +1,31 @@
+{% load i18n %}
+
+<ul class="menu">
+    <li>
+        <a href="{% url 'dmont:genre_list' %}"
+            class="{% if active == 'genre' %}active{% endif %}">
+            {% translate 'genres' %}
+            <span class="badge">
+                {{ genre_count }}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'dmont:instrument_list' %}"
+            class="{% if active == 'instrument' %}active{% endif %}">
+            {% translate 'instruments' %}
+            <span class="badge">
+                {{ instrument_count }}
+            </span>
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'dmont:medium_of_performance_list' %}"
+            class="{% if active == 'medium_of_performance' %}active{% endif %}">
+            {% translate 'media of performance' %}
+            <span class="badge">
+                {{ medium_of_performance_count }}
+            </span>
+        </a>
+    </li>
+</ul>

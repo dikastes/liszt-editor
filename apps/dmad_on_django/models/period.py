@@ -68,6 +68,19 @@ class Period(DocumentationStatusMixin):
             verbose_name = _("imprecision"),
         )
 
+    def get_copy(self):
+        return Period.objects.create(
+            not_before=self.not_before,
+            not_after=self.not_after,
+            display=self.display,
+            time_mode=self.time_mode,
+            start_qualifier=self.start_qualifier,
+            end_qualifier=self.end_qualifier,
+            imprecision=self.imprecision,
+            assumed=self.assumed,
+            inferred=self.inferred,
+        )
+
     def render_detailed(self):
         if self.not_before == self.not_after:
             return f"{self.display} ({self.not_before})"

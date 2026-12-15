@@ -174,12 +174,21 @@ class Item(Sortable, WemiBaseClass, TrackedModel):
                 private_manuscript_comment = self.private_manuscript_comment,
                 private_dedication_comment = self.private_dedication_comment,
                 private_provenance_comment = self.private_provenance_comment,
+                private_history_comment = self.private_history_comment,
+                date_diplomatic = self.date_diplomatic,
                 album_page = self.album_page,
                 source_type = self.source_type,
                 performance_material = self.performance_material,
                 correction_sheet = self.correction_sheet,
                 stitch_template = self.stitch_template,
                 dedication_item = self.dedication_item,
+                hand_copy = self.hand_copy,
+                is_lyrics = self.is_lyrics,
+                is_program = self.is_program,
+                is_explanation = self.is_explanation,
+                is_incomplete = self.is_incomplete,
+                edition = self.edition,
+                period = self.period.get_copy() if self.period else None,
             )
         for signature in self.signatures.all():
             ItemSignature.objects.create(

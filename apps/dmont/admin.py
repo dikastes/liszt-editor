@@ -1,0 +1,38 @@
+from django.contrib import admin
+
+from .models import (
+    Genre,
+    Instrument,
+    MediumOfPerformance,
+    MediumOfPerformanceInstrument,
+)
+
+
+class MediumOfPerformanceInstrumentInline(admin.TabularInline):
+    model = MediumOfPerformanceInstrument
+    extra = 1
+
+
+@admin.register(Genre)
+class GenreAdmin(admin.ModelAdmin):
+    list_display = ['genre_name', 'dmad_genre']
+    search_fields = ['genre_name', 'definition']
+
+
+@admin.register(Instrument)
+class InstrumentAdmin(admin.ModelAdmin):
+    list_display = ['name', 'abbreviation', 'dmad_instrument']
+    search_fields = ['name', 'abbreviation', 'definition']
+
+
+@admin.register(MediumOfPerformance)
+class MediumOfPerformanceAdmin(admin.ModelAdmin):
+    list_display = ['name']
+    search_fields = ['name']
+    inlines = [MediumOfPerformanceInstrumentInline]
+
+
+@admin.register(MediumOfPerformanceInstrument)
+class MediumOfPerformanceInstrumentAdmin(admin.ModelAdmin):
+    list_display = ['medium_of_performance', 'instrument', 'quantity']
+    search_fields = ['instrument__name', 'medium_of_performance__name']

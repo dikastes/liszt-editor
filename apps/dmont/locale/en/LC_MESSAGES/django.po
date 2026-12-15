@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-15 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "abbreviation"
+msgstr ""
+
+msgid "add instrument"
+msgstr ""
+
+msgid "back"
+msgstr ""
+
+msgid "confirm"
+msgstr ""
+
+msgid "create"
+msgstr ""
+
+msgid "create dataset"
+msgstr ""
+
+msgid "create new"
+msgstr ""
+
+msgid "definition"
+msgstr ""
+
+msgid "delete"
+msgstr ""
+
+msgid "DMAD genre"
+msgstr ""
+
+msgid "DMAD instrument"
+msgstr ""
+
+msgid "edit"
+msgstr ""
+
+msgid "genre"
+msgstr ""
+
+msgid "genre name"
+msgstr ""
+
+msgid "genres"
+msgstr ""
+
+msgid "instrument"
+msgstr ""
+
+msgid "instruments"
+msgstr ""
+
+msgid "media of performance"
+msgstr ""
+
+msgid "medium of performance"
+msgstr ""
+
+msgid "medium of performance instrument"
+msgstr ""
+
+msgid "medium of performance instruments"
+msgstr ""
+
+msgid "name"
+msgstr ""
+
+msgid "no hits"
+msgstr ""
+
+msgid "no search results"
+msgstr ""
+
+msgid "of"
+msgstr ""
+
+msgid "page"
+msgstr ""
+
+msgid "Please confirm you want to delete %(object)s."
+msgstr ""
+
+msgid "quantity"
+msgstr ""
+
+msgid "references"
+msgstr ""
+
+msgid "save"
+msgstr ""
+
+msgid "search"
+msgstr ""
+
+msgid "search genres"
+msgstr ""
+
+msgid "search instruments"
+msgstr ""
+
+msgid "search media of performance"
+msgstr ""
+
+msgid "search medium of performance instruments"
+msgstr ""
+
+msgid "total"
+msgstr ""
+
+msgid "update"
+msgstr ""
+
+msgid "without name"
+msgstr ""

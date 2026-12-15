@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     'dmrism.apps.DmrismConfig',
     'edwoca.apps.EdwocaConfig',
     'dmad_on_django',
+    'dmont.apps.DmontConfig',
     'liszt_util'
 ]
 
@@ -244,6 +245,10 @@ GLOBAL_NAVIGATION = {
         'dmad_on_django': {
                 'label': 'DMAd',
                 'href': reverse_lazy('dmad_on_django:index')
+            },
+        'dmont': {
+                'label': 'DMOnt',
+                'href': reverse_lazy('dmont:index')
             },
         #'bib': {
                 #'label': 'Bib',
