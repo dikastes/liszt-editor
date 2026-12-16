@@ -347,15 +347,6 @@ def manifestation_add_place_view(request, pk, place_id):
     return redirect('edwoca:manifestation_history', pk=pk)
 
 
-def manifestation_remove_place_view(request, pk, place_id):
-    get_object_or_404(Manifestation, pk=pk)
-    manifestation_place = get_object_or_404(ManifestationPlace, pk=place_id)
-
-    manifestation_place.delete()
-
-    return redirect('edwoca:manifestation_history', pk=pk)
-
-
 def manifestation_add_publisher(request, pk, publisher_id):
     manifestation = get_object_or_404(Manifestation, pk=pk)
     publisher = get_object_or_404(Corporation, pk=publisher_id)
