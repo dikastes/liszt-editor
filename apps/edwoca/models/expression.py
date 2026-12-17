@@ -150,7 +150,7 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
     _group_field_names = ['work']
 
     def __str__(self):
-        return self.working_title or "< ohne Titel >"
+        return self.working_title or "<< ohne Titel >>"
 
     @property
     def title_body(self):

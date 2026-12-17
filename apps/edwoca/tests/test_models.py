@@ -1,3 +1,17 @@
+from django.test import TestCase
+from ..models import Expression
+
+
+class ExpressionTitleTest(TestCase):
+
+    def test_expression_with_empty_title_uses_fallback_string(self):
+        self.assertEqual(str(Expression.objects.create()), '<< ohne Titel >>')
+        self.assertEqual(
+            str(Expression.objects.create(working_title='Titel')),
+            'Titel',
+        )
+
+
 """
 class TitleModelTests(TestCase):
     title = 'example title'
