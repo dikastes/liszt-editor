@@ -3,8 +3,8 @@ from datetime import date
 from django.test import SimpleTestCase, override_settings
 from django.utils import translation
 
-from .models import Period
-from .models.period_calculation import resolve_month, resolve_period
+from ..models import Period
+from ..models.period_calculation import resolve_month, resolve_period
 
 
 class ResolveAliasesTest(SimpleTestCase):

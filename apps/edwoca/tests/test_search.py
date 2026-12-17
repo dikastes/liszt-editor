@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from .forms.manifestation import ManifestationSearchForm
+from ..forms.manifestation import ManifestationSearchForm
 
 
 class ManifestationSearchFormTest(SimpleTestCase):

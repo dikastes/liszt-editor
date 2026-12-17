@@ -3,9 +3,9 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
 
-from .models import ZotItem
-from .tasks import update_zotero_items
-from .zot_utils import create_zotitem, items_to_dict
+from ..models import ZotItem
+from ..tasks import update_zotero_items
+from ..zot_utils import create_zotitem, items_to_dict
 
 
 def zotero_item(key='ABC123', version='7'):

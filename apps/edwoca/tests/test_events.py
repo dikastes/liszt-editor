@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 from dmad_on_django.models import Person, Place, Period
-from .models import Event, EventContributor, Expression, Work
+from ..models import Event, EventContributor, Expression, Work
 
 
 class EventModelTest(TestCase):

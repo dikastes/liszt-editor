@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 import requests
 from django.test import SimpleTestCase
 
-from .rism_tools import get_rism_data
+from ..rism_tools import get_rism_data
 
 
 class RismToolsTest(SimpleTestCase):

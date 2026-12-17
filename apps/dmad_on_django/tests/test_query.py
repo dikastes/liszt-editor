@@ -2,7 +2,7 @@ from datetime import datetime, UTC
 
 from django.test import TestCase
 
-from .models import Person, PersonName, Status
+from ..models import Person, PersonName, Status
 
 
 class DisplayableQuerySetOrderingTest(TestCase):

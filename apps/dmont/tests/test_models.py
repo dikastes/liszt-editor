@@ -1,0 +1,98 @@
+from django.apps import apps
+from django.db import IntegrityError, transaction
+from django.test import TestCase
+from django.urls import reverse
+from dmad_on_django.models import Status, SubjectTerm, SubjectTermName
+from ..models import (
+    Genre,
+    Instrument,
+    MediumOfPerformance,
+    MediumOfPerformanceInstrument,
+)
+
+
+class DmontModelTest(TestCase):
+    def setUp(self):
+        self.subject_term = SubjectTerm.objects.create(interim_designator='string term')
+        SubjectTermName.objects.create(
+            name='string term',
+            status=Status.PRIMARY,
+            subject_term=self.subject_term,
+        )
+
+    def test_genre_is_only_registered_in_dmont(self):
+        self.assertIs(apps.get_model('dmont', 'Genre'), Genre)
+        with self.assertRaises(LookupError):
+            apps.get_model('edwoca', 'Genre')
+
+    def test_genre_references_dmad_subject_term(self):
+        genre = Genre.objects.create(
+            genre_name='sonata',
+            definition='definition',
+            dmad_genre=self.subject_term,
+        )
+        self.assertEqual(genre.dmad_genre, self.subject_term)
+        self.assertEqual(genre.get_absolute_url(), reverse('dmont:genre_update', kwargs={'pk': genre.pk}))
+
+    def test_instrument_has_name_definition_abbreviation_and_dmad_reference(self):
+        instrument = Instrument.objects.create(
+            name='Violine',
+            definition='bowed string instrument',
+            abbreviation='vl',
+            dmad_instrument=self.subject_term,
+        )
+        self.assertEqual(str(instrument), 'Violine (vl)')
+        self.assertEqual(instrument.dmad_instrument, self.subject_term)
+
+    def test_instrument_abbreviation_is_unique(self):
+        Instrument.objects.create(name='Violine', abbreviation='vl')
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Instrument.objects.create(name='Other', abbreviation='vl')
+
+    def test_medium_of_performance_has_name_and_instruments_with_quantity(self):
+        medium = MediumOfPerformance.objects.create(name='string orchestra')
+        violin = Instrument.objects.create(name='Violine', abbreviation='vl')
+        viola = Instrument.objects.create(name='Viola', abbreviation='va')
+        MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            instrument=violin,
+            quantity=12,
+        )
+        MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            instrument=viola,
+            quantity=8,
+        )
+        self.assertEqual(medium.instruments.count(), 2)
+        self.assertEqual(
+            medium.instrument_assignments.get(instrument=violin).quantity,
+            12,
+        )
+
+    def test_instrument_can_only_appear_once_per_medium_of_performance(self):
+        medium = MediumOfPerformance.objects.create(name='ensemble')
+        instrument = Instrument.objects.create(name='Flöte', abbreviation='fl')
+        MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            instrument=instrument,
+            quantity=2,
+        )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MediumOfPerformanceInstrument.objects.create(
+                    medium_of_performance=medium,
+                    instrument=instrument,
+                    quantity=1,
+                )
+
+    def test_quantity_must_be_positive_at_database_level(self):
+        medium = MediumOfPerformance.objects.create(name='ensemble')
+        instrument = Instrument.objects.create(name='Oboe', abbreviation='ob')
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                MediumOfPerformanceInstrument.objects.create(
+                    medium_of_performance=medium,
+                    instrument=instrument,
+                    quantity=0,
+                )

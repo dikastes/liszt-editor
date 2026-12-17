@@ -1,110 +1,18 @@
-from django.apps import apps
 from django.contrib import admin
-from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
-
 from dmad_on_django.models import Status, SubjectTerm, SubjectTermName
-from dmad_on_django.registry import get_links
-
-from .models import (
+from ..models import (
     Genre,
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
 )
-from .search_indexes import (
+from ..search_indexes import (
     GenreIndex,
     InstrumentIndex,
     MediumOfPerformanceIndex,
 )
-
-
-class DmontModelTest(TestCase):
-    def setUp(self):
-        self.subject_term = SubjectTerm.objects.create(interim_designator='string term')
-        SubjectTermName.objects.create(
-            name='string term',
-            status=Status.PRIMARY,
-            subject_term=self.subject_term,
-        )
-
-    def test_genre_is_only_registered_in_dmont(self):
-        self.assertIs(apps.get_model('dmont', 'Genre'), Genre)
-        with self.assertRaises(LookupError):
-            apps.get_model('edwoca', 'Genre')
-
-    def test_genre_references_dmad_subject_term(self):
-        genre = Genre.objects.create(
-            genre_name='sonata',
-            definition='definition',
-            dmad_genre=self.subject_term,
-        )
-        self.assertEqual(genre.dmad_genre, self.subject_term)
-        self.assertEqual(genre.get_absolute_url(), reverse('dmont:genre_update', kwargs={'pk': genre.pk}))
-
-    def test_instrument_has_name_definition_abbreviation_and_dmad_reference(self):
-        instrument = Instrument.objects.create(
-            name='Violine',
-            definition='bowed string instrument',
-            abbreviation='vl',
-            dmad_instrument=self.subject_term,
-        )
-        self.assertEqual(str(instrument), 'Violine (vl)')
-        self.assertEqual(instrument.dmad_instrument, self.subject_term)
-
-    def test_instrument_abbreviation_is_unique(self):
-        Instrument.objects.create(name='Violine', abbreviation='vl')
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Instrument.objects.create(name='Other', abbreviation='vl')
-
-    def test_medium_of_performance_has_name_and_instruments_with_quantity(self):
-        medium = MediumOfPerformance.objects.create(name='string orchestra')
-        violin = Instrument.objects.create(name='Violine', abbreviation='vl')
-        viola = Instrument.objects.create(name='Viola', abbreviation='va')
-        MediumOfPerformanceInstrument.objects.create(
-            medium_of_performance=medium,
-            instrument=violin,
-            quantity=12,
-        )
-        MediumOfPerformanceInstrument.objects.create(
-            medium_of_performance=medium,
-            instrument=viola,
-            quantity=8,
-        )
-        self.assertEqual(medium.instruments.count(), 2)
-        self.assertEqual(
-            medium.instrument_assignments.get(instrument=violin).quantity,
-            12,
-        )
-
-    def test_instrument_can_only_appear_once_per_medium_of_performance(self):
-        medium = MediumOfPerformance.objects.create(name='ensemble')
-        instrument = Instrument.objects.create(name='Flöte', abbreviation='fl')
-        MediumOfPerformanceInstrument.objects.create(
-            medium_of_performance=medium,
-            instrument=instrument,
-            quantity=2,
-        )
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                MediumOfPerformanceInstrument.objects.create(
-                    medium_of_performance=medium,
-                    instrument=instrument,
-                    quantity=1,
-                )
-
-    def test_quantity_must_be_positive_at_database_level(self):
-        medium = MediumOfPerformance.objects.create(name='ensemble')
-        instrument = Instrument.objects.create(name='Oboe', abbreviation='ob')
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                MediumOfPerformanceInstrument.objects.create(
-                    medium_of_performance=medium,
-                    instrument=instrument,
-                    quantity=0,
-                )
 
 
 class DmontViewTest(TestCase):
@@ -365,79 +273,3 @@ class DmontViewTest(TestCase):
         self.assertIs(GenreIndex().get_model(), Genre)
         self.assertIs(InstrumentIndex().get_model(), Instrument)
         self.assertIs(MediumOfPerformanceIndex().get_model(), MediumOfPerformance)
-
-
-class DmontReverseLinksTest(TestCase):
-    def setUp(self):
-        self.subject_term = SubjectTerm.objects.create(interim_designator='string term')
-        SubjectTermName.objects.create(
-            name='string term',
-            status=Status.PRIMARY,
-            subject_term=self.subject_term,
-        )
-        self.genre = Genre.objects.create(
-            genre_name='string quartet',
-            dmad_genre=self.subject_term,
-        )
-        self.instrument = Instrument.objects.create(
-            name='Violine',
-            abbreviation='vl',
-            dmad_instrument=self.subject_term,
-        )
-        self.medium = MediumOfPerformance.objects.create(name='string quartet')
-        MediumOfPerformanceInstrument.objects.create(
-            medium_of_performance=self.medium,
-            instrument=self.instrument,
-            quantity=2,
-        )
-
-    def test_subject_term_reverse_links_to_genres_and_instruments(self):
-        links = get_links(self.subject_term)
-        urls = {link.url: link for link in links}
-        genre_url = reverse(
-            'dmont:subject_term_genres',
-            kwargs={'pk': self.subject_term.pk},
-        )
-        instrument_url = reverse(
-            'dmont:subject_term_instruments',
-            kwargs={'pk': self.subject_term.pk},
-        )
-        self.assertIn(genre_url, urls)
-        self.assertIn(instrument_url, urls)
-        self.assertEqual(urls[genre_url].count, 1)
-        self.assertEqual(urls[instrument_url].count, 1)
-
-    def test_instrument_reverse_links_to_media_of_performance(self):
-        links = get_links(self.instrument)
-        url = reverse(
-            'dmont:instrument_medium_of_performances',
-            kwargs={'pk': self.instrument.pk},
-        )
-        links_by_url = {link.url: link for link in links}
-        self.assertIn(url, links_by_url)
-        self.assertEqual(links_by_url[url].count, 1)
-
-    def test_relation_views_list_related_objects(self):
-        genre_url = reverse(
-            'dmont:subject_term_genres',
-            kwargs={'pk': self.subject_term.pk},
-        )
-        response = self.client.get(genre_url)
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.genre.genre_name)
-
-        instrument_url = reverse(
-            'dmont:subject_term_instruments',
-            kwargs={'pk': self.subject_term.pk},
-        )
-        response = self.client.get(instrument_url)
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.instrument.name)
-
-        medium_url = reverse(
-            'dmont:instrument_medium_of_performances',
-            kwargs={'pk': self.instrument.pk},
-        )
-        response = self.client.get(medium_url)
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.medium.name)

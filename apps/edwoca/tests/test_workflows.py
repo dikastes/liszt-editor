@@ -5,7 +5,7 @@ from django.urls import reverse
 from dmad_on_django.models import Corporation, Period
 from dmrism.models import ItemSignature, Publication, RelatedExpression
 
-from .models import (
+from ..models import (
     Expression,
     Letter,
     Manifestation,

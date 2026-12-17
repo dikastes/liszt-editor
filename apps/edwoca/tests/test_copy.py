@@ -20,7 +20,7 @@ from dmrism.models import (
     RelatedManifestation,
 )
 
-from .models import Item, Manifestation, ItemModification, ModificationHandwriting
+from ..models import Item, Manifestation, ItemModification, ModificationHandwriting
 from bib.models import ZotItem
 from edwoca.models import Letter
 

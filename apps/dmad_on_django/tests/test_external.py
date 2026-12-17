@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
 
-from .models import Corporation, Person, Place, Period, SubjectTerm, Work
+from ..models import Corporation, Person, Place, Period, SubjectTerm, Work
 
 
 class LobidSearchTest(SimpleTestCase):

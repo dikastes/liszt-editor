@@ -30,8 +30,8 @@ from dmrism.models import (
     ManifestationCorporationDedication,
 )
 
-from . import relations
-from .models import (
+from .. import relations
+from ..models import (
     Expression,
     Item,
     Letter,
@@ -44,7 +44,7 @@ from .models import (
     SenderPlace,
     Work,
 )
-from .reverse_links import RELATIONS
+from ..reverse_links import RELATIONS
 
 
 class ReverseRelationQuerySetCoverageTest(TestCase):
