@@ -1,0 +1,19 @@
+{% load i18n %}
+
+{% if results %}
+<ul class="menu p-2 bg-base-100 rounded-box w-full shadow-lg border border-base-300">
+    {% for result in results %}
+        <li>
+            <button type="button"
+                    class="text-left w-full block p-2 hover:bg-base-200"
+                    onclick="selectDmontDmadWork('{{ field_name|escapejs }}', '{{ result.pk }}', '{{ result|escapejs }}')">
+                {{ result }}
+            </button>
+        </li>
+    {% endfor %}
+</ul>
+{% elif query %}
+<div class="p-4 text-sm text-base-content/50 bg-base-100 rounded-box shadow-lg border border-base-300">
+    {% translate 'no search results' %}
+</div>
+{% endif %}

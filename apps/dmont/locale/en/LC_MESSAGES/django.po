@@ -125,3 +125,27 @@ msgstr ""
 
 msgid "without name"
 msgstr ""
+
+msgid "category"
+msgstr ""
+
+msgid "DMAD work"
+msgstr ""
+
+msgid "literature"
+msgstr ""
+
+msgid "music"
+msgstr ""
+
+msgid "search works"
+msgstr ""
+
+msgid "visual arts"
+msgstr ""
+
+msgid "work"
+msgstr ""
+
+msgid "works"
+msgstr ""

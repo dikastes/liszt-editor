@@ -3,20 +3,27 @@ import json
 from django import forms
 from django.urls import reverse
 from django.utils.html import format_html
-from dmad_on_django.models import SubjectTerm
+from dmad_on_django.models import SubjectTerm, Work as DmadWork
 
 
-class SubjectTermSearchWidget(forms.Widget):
-    """Render an HTMX-powered search field for a SubjectTerm foreign key."""
+class DmontSearchWidget(forms.Widget):
+    """Render an HTMX-powered search field for a foreign key."""
+
+    model = None
+    search_url_name = None
+    placeholder = ''
 
     def get_label(self, value):
         if not value:
             return ''
         try:
-            subject_term = SubjectTerm.objects.filter(pk=value).first()
+            obj = self.model.objects.filter(pk=value).first()
         except (TypeError, ValueError):
             return ''
-        return str(subject_term) if subject_term else ''
+        return str(obj) if obj else ''
+
+    def get_search_placeholder(self):
+        return self.placeholder
 
     def render(self, name, value, attrs=None, renderer=None):
         attrs = attrs or {}
@@ -39,9 +46,25 @@ class SubjectTermSearchWidget(forms.Widget):
             value or '',
             search_id,
             self.get_label(value),
-            SubjectTerm.get_search_placeholder(),
-            reverse('dmont:subject_term_search'),
+            self.get_search_placeholder(),
+            reverse(self.search_url_name),
             results_id,
             hx_vals,
             results_id,
         )
+
+
+class SubjectTermSearchWidget(DmontSearchWidget):
+    """Render an HTMX-powered search field for a SubjectTerm foreign key."""
+
+    model = SubjectTerm
+    search_url_name = 'dmont:subject_term_search'
+    placeholder = SubjectTerm.get_search_placeholder()
+
+
+class DmadWorkSearchWidget(DmontSearchWidget):
+    """Render an HTMX-powered search field for a DMAD work foreign key."""
+
+    model = DmadWork
+    search_url_name = 'dmont:dmad_work_search'
+    placeholder = DmadWork.get_search_placeholder()

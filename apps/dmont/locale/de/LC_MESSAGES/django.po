@@ -125,3 +125,27 @@ msgstr "Anpassen"
 
 msgid "without name"
 msgstr "ohne Namen"
+
+msgid "category"
+msgstr "Kategorie"
+
+msgid "DMAD work"
+msgstr "DMAD-Werk"
+
+msgid "literature"
+msgstr "Literatur"
+
+msgid "music"
+msgstr "Musik"
+
+msgid "search works"
+msgstr "Werke durchsuchen"
+
+msgid "visual arts"
+msgstr "Bildende Kunst"
+
+msgid "work"
+msgstr "Werk"
+
+msgid "works"
+msgstr "Werke"

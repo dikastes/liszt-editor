@@ -105,6 +105,65 @@ class Instrument(models.Model):
         ]))
 
 
+class Work(models.Model):
+    class Category(models.TextChoices):
+        MUSIC = 'music', _('music')
+        LITERATURE = 'literature', _('literature')
+        VISUAL_ARTS = 'visual_arts', _('visual arts')
+
+    name = models.CharField(
+        max_length=200,
+        null=True,
+        blank=True,
+        verbose_name=_('name')
+    )
+    definition = models.TextField(
+        null=True,
+        blank=True,
+        verbose_name=_('definition')
+    )
+    category = models.CharField(
+        max_length=20,
+        choices=Category,
+        null=True,
+        blank=True,
+        verbose_name=_('category')
+    )
+    dmad_work = models.ForeignKey(
+        'dmad.Work',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='dmont_works',
+        verbose_name=_('DMAD work')
+    )
+
+    class Meta:
+        ordering = ['name']
+        verbose_name = _('work')
+        verbose_name_plural = _('works')
+
+    def __str__(self):
+        return self.name or str(_('without name'))
+
+    def get_absolute_url(self):
+        return reverse('dmont:work_update', kwargs={'pk': self.pk})
+
+    def get_designator(self):
+        return str(self)
+
+    def get_search_placeholder():
+        return _('search works')
+
+    def get_index_title(self):
+        return ' '.join(filter(None, [
+            self.name,
+            self.definition,
+            self.get_category_display() if self.category else '',
+            str(self.dmad_work) if self.dmad_work else ''
+        ]))
+
+
 class MediumOfPerformance(models.Model):
     name = models.CharField(
         max_length=200,
@@ -162,6 +221,13 @@ class MediumOfPerformanceInstrument(models.Model):
         default=1,
         validators=[MinValueValidator(1)],
         verbose_name=_('quantity')
+    )
+
+    tuning = models.CharField(
+        max_length=200,
+        null=True,
+        blank=True,
+        verbose_name=_('tuning')
     )
 
     class Meta:

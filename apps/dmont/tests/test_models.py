@@ -2,12 +2,13 @@ from django.apps import apps
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Status, SubjectTerm, SubjectTermName
+from dmad_on_django.models import Status, SubjectTerm, SubjectTermName, Work as DmadWork
 from ..models import (
     Genre,
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
+    Work,
 )
 
 
@@ -49,6 +50,23 @@ class DmontModelTest(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Instrument.objects.create(name='Other', abbreviation='vl')
+
+    def test_work_references_dmad_work_and_has_category(self):
+        dmad_work = DmadWork.objects.create(interim_designator='dmad work')
+        work = Work.objects.create(
+            name='Sinfonie',
+            definition='definition',
+            category=Work.Category.MUSIC,
+            dmad_work=dmad_work,
+        )
+
+        self.assertEqual(work.dmad_work, dmad_work)
+        self.assertEqual(work.category, Work.Category.MUSIC)
+        self.assertEqual(
+            work.get_absolute_url(),
+            reverse('dmont:work_update', kwargs={'pk': work.pk}),
+        )
+        self.assertIn('Sinfonie', work.get_index_title())
 
     def test_medium_of_performance_has_name_and_instruments_with_quantity(self):
         medium = MediumOfPerformance.objects.create(name='string orchestra')

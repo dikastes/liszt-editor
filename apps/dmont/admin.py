@@ -5,6 +5,7 @@ from .models import (
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
+    Work,
 )
 
 
@@ -23,6 +24,12 @@ class GenreAdmin(admin.ModelAdmin):
 class InstrumentAdmin(admin.ModelAdmin):
     list_display = ['name', 'abbreviation', 'dmad_instrument']
     search_fields = ['name', 'abbreviation', 'definition']
+
+
+@admin.register(Work)
+class WorkAdmin(admin.ModelAdmin):
+    list_display = ['name', 'category', 'dmad_work']
+    search_fields = ['name', 'definition']
 
 
 @admin.register(MediumOfPerformance)

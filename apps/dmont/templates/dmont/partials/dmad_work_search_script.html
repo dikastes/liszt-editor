@@ -1,0 +1,12 @@
+<script>
+function selectDmontDmadWork(fieldName, pk, label) {
+    const hiddenField = document.getElementById('id_' + fieldName);
+    if (hiddenField) hiddenField.value = pk;
+
+    const searchField = document.getElementById('id_' + fieldName + '_search');
+    if (searchField) searchField.value = label;
+
+    const resultsContainer = document.getElementById('id_' + fieldName + '-results');
+    if (resultsContainer) resultsContainer.innerHTML = '';
+}
+</script>

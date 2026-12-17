@@ -7,8 +7,9 @@ from .models import (
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
+    Work,
 )
-from .widgets import SubjectTermSearchWidget
+from .widgets import DmadWorkSearchWidget, SubjectTermSearchWidget
 
 
 class DmontModelForm(GenericAsDaisyMixin, ModelForm):
@@ -30,6 +31,15 @@ class InstrumentForm(DmontModelForm):
         fields = ['name', 'definition', 'abbreviation', 'dmad_instrument']
         widgets = {
             'dmad_instrument': SubjectTermSearchWidget(),
+        }
+
+
+class WorkForm(DmontModelForm):
+    class Meta:
+        model = Work
+        fields = ['name', 'definition', 'category', 'dmad_work']
+        widgets = {
+            'dmad_work': DmadWorkSearchWidget(),
         }
 
 
