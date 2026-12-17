@@ -43,6 +43,11 @@ class WorkReferencesTest(TestCase):
         self.assertEqual(add_response.status_code, 200)
         relation = ReferenceWork.objects.get(work=self.work)
         self.assertEqual(relation.reference_work, self.dmont_work)
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            'pseudo-input flex items-center border border-black',
+        )
 
         save_response = self.client.post(
             url,
