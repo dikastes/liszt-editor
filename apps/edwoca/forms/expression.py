@@ -239,6 +239,8 @@ class MovementForm(ModelForm):
             'musical_incipit',
             'textual_incipit',
             'extent',
+            'metronome_note_value',
+            'metronome_time_value',
             #'tempo',
             #'meter'
         ]
@@ -265,6 +267,14 @@ class MovementForm(ModelForm):
                 }),
                 'extent': Textarea( attrs = {
                     'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
+                'metronome_note_value': Select( attrs = {
+                    'class': SimpleFormMixin.select_classes,
+                    'form': 'form'
+                }),
+                'metronome_time_value': TextInput( attrs = {
+                    'class': SimpleFormMixin.text_input_classes,
                     'form': 'form'
                 }),
             }
@@ -331,6 +341,8 @@ class MovementForm(ModelForm):
         musical_incipit_field = self['musical_incipit']
         textual_incipit_field = self['textual_incipit']
         extent_field = self['extent']
+        metronome_note_value_field = self['metronome_note_value']
+        metronome_time_value_field = self['metronome_time_value']
         mode_field = self['mode']
         note_field = self['note']
         accidental_field = self['accidental']
@@ -352,6 +364,15 @@ class MovementForm(ModelForm):
                 with div(cls=SimpleFormMixin.label_classes):
                     span(extent_field.label, cls=SimpleFormMixin.label_text_classes)
                 raw(str(extent_field))
+            with div(cls=SimpleFormMixin.palette_classes):
+                with label(cls=SimpleFormMixin.palette_form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(metronome_note_value_field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(metronome_note_value_field))
+                with label(cls=SimpleFormMixin.palette_form_control_classes):
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(metronome_time_value_field.label, cls=SimpleFormMixin.label_text_classes)
+                    raw(str(metronome_time_value_field))
             with div(cls=SimpleFormMixin.palette_classes):
                 with label(cls=SimpleFormMixin.palette_form_control_classes):
                     with div(cls=SimpleFormMixin.label_classes):

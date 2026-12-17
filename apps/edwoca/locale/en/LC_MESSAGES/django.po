@@ -1604,5 +1604,26 @@ msgstr ""
 msgid "search place"
 msgstr ""
 
+msgid "note value"
+msgstr ""
+
+msgid "time value"
+msgstr ""
+
+msgid "metronome"
+msgstr ""
+
+msgid "whole"
+msgstr ""
+
+msgid "half"
+msgstr ""
+
+msgid "quarter"
+msgstr ""
+
+msgid "eighth"
+msgstr ""
+
 msgid "musical note"
 msgstr "note"

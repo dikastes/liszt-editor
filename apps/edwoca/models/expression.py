@@ -322,6 +322,12 @@ class Metronom(models.Model):
 
 
 class Movement(models.Model):
+    class NoteValue(models.TextChoices):
+        WHOLE = 'whole', _('whole')
+        HALF = 'half', _('half')
+        QUARTER = 'quarter', _('quarter')
+        EIGHTH = 'eighth', _('eighth')
+
     expression = models.ForeignKey(
             'Expression',
             on_delete=models.CASCADE,
@@ -370,6 +376,19 @@ class Movement(models.Model):
             max_length=100,
             blank = True,
             null = True
+        )
+    metronome_note_value = models.CharField(
+            max_length=10,
+            choices=NoteValue.choices,
+            null=True,
+            blank=True,
+            verbose_name=_('note value')
+        )
+    metronome_time_value = models.CharField(
+            max_length=100,
+            null=True,
+            blank=True,
+            verbose_name=_('time value')
         )
 
     def __init__(self, *args, **kwargs):

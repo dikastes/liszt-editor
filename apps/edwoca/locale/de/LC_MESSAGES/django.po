@@ -2610,5 +2610,26 @@ msgstr "Metrum hinzufügen"
 msgid "remove meter"
 msgstr "Metrum entfernen"
 
+msgid "note value"
+msgstr "Notenwert"
+
+msgid "time value"
+msgstr "Zeitwert"
+
+msgid "metronome"
+msgstr "Metronom"
+
+msgid "whole"
+msgstr "Ganze"
+
+msgid "half"
+msgstr "Halbe"
+
+msgid "quarter"
+msgstr "Viertel"
+
+msgid "eighth"
+msgstr "Achtel"
+
 msgid "musical note"
 msgstr "Note"

@@ -143,3 +143,41 @@ class MovementMeterTest(TestCase):
             reverse('edwoca:meter_symbol', kwargs={'pk': meter.pk, 'symbol': 'cut'}),
             html,
         )
+
+    def test_movement_metronome_can_be_saved_and_rendered(self):
+        url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
+        prefix = f'movement-{self.movement.pk}'
+
+        response = self.client.post(url, {
+            f'{prefix}-title': 'Satz 1',
+            f'{prefix}-metronome_note_value': Movement.NoteValue.QUARTER,
+            f'{prefix}-metronome_time_value': '120',
+        })
+
+        self.assertRedirects(response, url)
+        self.movement.refresh_from_db()
+        self.assertEqual(
+            self.movement.metronome_note_value,
+            Movement.NoteValue.QUARTER,
+        )
+        self.assertEqual(self.movement.metronome_time_value, '120')
+
+        page = self.client.get(url)
+        html = page.content.decode()
+        self.assertIn(f'name="{prefix}-metronome_note_value"', html)
+        self.assertIn(f'name="{prefix}-metronome_time_value"', html)
+        self.assertIn('value="120"', html)
+        for note_value in ('whole', 'half', 'quarter', 'eighth'):
+            self.assertIn(f'value="{note_value}"', html)
+
+        response = self.client.post(url, {
+            f'{prefix}-title': 'Satz 1',
+            f'{prefix}-metronome_note_value': 'sixteenth',
+            f'{prefix}-metronome_time_value': '80',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.movement.refresh_from_db()
+        self.assertEqual(
+            self.movement.metronome_note_value,
+            Movement.NoteValue.QUARTER,
+        )
