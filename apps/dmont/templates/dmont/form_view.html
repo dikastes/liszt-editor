@@ -29,7 +29,7 @@
                 </div>
             {% endif %}
             {% for instrument_form in formset %}
-                <div class="border border-base-300 p-3 my-3">
+                <div class="border border-black p-3 my-5">
                     {{ instrument_form.as_daisy }}
                     {% if instrument_form.instance.pk %}
                         <div class="flex justify-end mt-3">

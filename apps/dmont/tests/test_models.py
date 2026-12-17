@@ -114,3 +114,16 @@ class DmontModelTest(TestCase):
                     instrument=instrument,
                     quantity=0,
                 )
+
+    def test_empty_instrument_assignments_can_be_saved(self):
+        medium = MediumOfPerformance.objects.create(name='ensemble')
+        first = MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+        )
+        MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+        )
+        self.assertIsNone(first.instrument)
+        self.assertIsNone(first.quantity)
+        self.assertIsNone(first.tuning)
+        self.assertEqual(medium.instrument_assignments.count(), 2)

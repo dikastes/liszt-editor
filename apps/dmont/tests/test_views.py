@@ -234,20 +234,31 @@ class DmontViewTest(TestCase):
         self.assertEqual(self.medium.name, 'chamber orchestra')
         self.assertEqual(self.assignment.quantity, 20)
 
+    def _form_prefix_by_pk(self, url, pk):
+        page = self.client.get(url)
+        formset = page.context['formset']
+        self.assertEqual(formset.extra, 0)
+        return page, next(
+            form.prefix
+            for form in formset.forms
+            if form.instance.pk == pk
+        )
+
     def test_medium_of_performance_adds_and_deletes_assignments_with_buttons(self):
         viola = Instrument.objects.create(name='Viola', abbreviation='va')
         url = self.medium.get_absolute_url()
 
         page = self.client.get(url)
         self.assertContains(page, 'name="add-instrument"')
-        self.assertContains(page, 'instrument anlegen')
+        self.assertContains(page, 'Instrument anlegen')
         self.assertContains(page, 'name="remove-instrument"')
         self.assertContains(page, 'class="btn btn-outline btn-primary"')
+        self.assertContains(page, 'border border-black p-3 my-5')
 
         response = self.client.post(
             url,
             {
-                'name': 'chamber orchestra',
+                'name': 'orchestra',
                 'add-instrument': '',
                 **self._assignment_formset_data(
                     total_forms=1,
@@ -256,24 +267,64 @@ class DmontViewTest(TestCase):
                 ),
             },
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'instrument_assignments-1-instrument')
-        self.assertContains(response, 'value="chamber orchestra"')
-        self.assertEqual(response.context['formset'].extra, 0)
+        self.assertRedirects(response, url)
+        self.assertEqual(self.medium.instrument_assignments.count(), 2)
+        empty_assignment = self.medium.instrument_assignments.get(
+            instrument__isnull=True
+        )
+        self.assertIsNone(empty_assignment.instrument)
+        self.assertIsNone(empty_assignment.quantity)
+
+        page, existing_prefix = self._form_prefix_by_pk(
+            url, self.assignment.pk
+        )
+        empty_prefix = next(
+            form.prefix
+            for form in page.context['formset'].forms
+            if form.instance.pk == empty_assignment.pk
+        )
+        self.assertContains(page, f'{empty_prefix}-instrument')
+        self.assertEqual(len(page.context['formset'].forms), 2)
 
         response = self.client.post(
             url,
             {
+                'name': 'orchestra',
+                **self._assignment_formset_data(total_forms=2, initial_forms=2),
+                f'{existing_prefix}-id': str(self.assignment.pk),
+                f'{existing_prefix}-instrument': str(self.instrument.pk),
+                f'{existing_prefix}-quantity': '24',
+                f'{empty_prefix}-id': str(empty_assignment.pk),
+                f'{empty_prefix}-instrument': '',
+                f'{empty_prefix}-quantity': '',
+                f'{empty_prefix}-tuning': '',
+            },
+        )
+        self.assertRedirects(response, url)
+        self.assertEqual(self.medium.instrument_assignments.count(), 2)
+        empty_assignment.refresh_from_db()
+        self.assertIsNone(empty_assignment.instrument)
+        self.assertIsNone(empty_assignment.quantity)
+
+        page, existing_prefix = self._form_prefix_by_pk(
+            url, self.assignment.pk
+        )
+        empty_prefix = next(
+            form.prefix
+            for form in page.context['formset'].forms
+            if form.instance.pk == empty_assignment.pk
+        )
+        response = self.client.post(
+            url,
+            {
                 'name': 'chamber orchestra',
-                **self._assignment_formset_data(
-                    total_forms=2,
-                    initial_forms=1,
-                    **self._existing_assignment_data(),
-                    **{
-                        'instrument_assignments-1-instrument': str(viola.pk),
-                        'instrument_assignments-1-quantity': '12',
-                    },
-                ),
+                **self._assignment_formset_data(total_forms=2, initial_forms=2),
+                f'{existing_prefix}-id': str(self.assignment.pk),
+                f'{existing_prefix}-instrument': str(self.instrument.pk),
+                f'{existing_prefix}-quantity': '24',
+                f'{empty_prefix}-id': str(empty_assignment.pk),
+                f'{empty_prefix}-instrument': str(viola.pk),
+                f'{empty_prefix}-quantity': '12',
             },
         )
         self.assertRedirects(response, url)
@@ -283,6 +334,7 @@ class DmontViewTest(TestCase):
             self.medium.instrument_assignments.get(instrument=viola).quantity,
             12,
         )
+        self.assertEqual(self.medium.instrument_assignments.count(), 2)
 
         response = self.client.post(url, {
             'remove-instrument': str(self.assignment.pk),

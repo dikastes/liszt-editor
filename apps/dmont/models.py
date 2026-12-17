@@ -214,11 +214,14 @@ class MediumOfPerformanceInstrument(models.Model):
     instrument = models.ForeignKey(
         'Instrument',
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name='medium_of_performance_assignments',
         verbose_name=_('instrument')
     )
     quantity = models.PositiveIntegerField(
-        default=1,
+        null=True,
+        blank=True,
         validators=[MinValueValidator(1)],
         verbose_name=_('quantity')
     )
@@ -240,7 +243,7 @@ class MediumOfPerformanceInstrument(models.Model):
                 name='unique_instrument_per_medium_of_performance'
             ),
             models.CheckConstraint(
-                condition=Q(quantity__gt=0),
+                condition=Q(quantity__gt=0) | Q(quantity__isnull=True),
                 name='medium_of_performance_instrument_quantity_positive'
             )
         ]

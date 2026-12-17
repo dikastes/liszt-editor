@@ -16,7 +16,7 @@ msgid "abbreviation"
 msgstr "Kürzel"
 
 msgid "add instrument"
-msgstr "instrument anlegen"
+msgstr "Instrument anlegen"
 
 msgid "back"
 msgstr "zurück"

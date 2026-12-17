@@ -136,14 +136,10 @@ class MediumOfPerformanceUpdateView(DmontUpdateView):
         self.object = self.get_object()
 
         if self.add_instrument_string in request.POST:
-            data = request.POST.copy()
-            prefix = self.formset_class.get_default_prefix()
-            total_forms = int(data.get(f'{prefix}-TOTAL_FORMS', 0))
-            data[f'{prefix}-TOTAL_FORMS'] = str(total_forms + 1)
-            return self.render_to_response(self.get_context_data(
-                form=self.get_form(),
-                formset=self.get_formset(data=data),
-            ))
+            MediumOfPerformanceInstrument.objects.create(
+                medium_of_performance=self.object
+            )
+            return redirect(self.get_success_url())
 
         if self.remove_instrument_string in request.POST:
             assignment = get_object_or_404(
