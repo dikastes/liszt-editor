@@ -7,8 +7,9 @@ database queries happen while the app is starting.
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, Work as DmadWork
+from dmad_on_django.models import Corporation, Person, Place, SubjectTerm
 from dmad_on_django.registry import ReverseLink, register
+from dmont.models import Work as DmontWork
 
 from . import relations
 
@@ -95,10 +96,10 @@ RELATIONS = [
     (SubjectTerm, 'referencing_expressions', 'subject_term_referencing_expressions',
      _('referencing expressions'), relations.subject_term_referencing_expressions, 20),
 
-    # Work (dmad)
-    (DmadWork, 'referencing_works', 'work_referencing_works',
+    # Work (dmont)
+    (DmontWork, 'referencing_works', 'work_referencing_works',
      _('referencing works'), relations.work_referencing_works, 10),
-    (DmadWork, 'referencing_expressions', 'work_referencing_expressions',
+    (DmontWork, 'referencing_expressions', 'work_referencing_expressions',
      _('referencing expressions'), relations.work_referencing_expressions, 20),
 ]
 

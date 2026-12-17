@@ -135,7 +135,7 @@ def subject_term_referencing_expressions(obj):
     return Expression.objects.filter(reference_subject_terms=obj)
 
 
-# Work (dmad)
+# Work (dmont)
 
 def work_referencing_works(obj):
     return Work.objects.filter(reference_works=obj)

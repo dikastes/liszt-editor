@@ -161,15 +161,15 @@ urlpatterns = [
         name='subject_term_referencing_expressions',
     ),
 
-    # Work (dmad)
+    # Work (dmont)
     path(
-        'dmad-works/<int:pk>/referencing-works',
-        views.DmadWorkReferencingWorksView.as_view(),
+        'dmont-works/<int:pk>/referencing-works',
+        views.DmontWorkReferencingWorksView.as_view(),
         name='work_referencing_works',
     ),
     path(
-        'dmad-works/<int:pk>/referencing-expressions',
-        views.DmadWorkReferencingExpressionsView.as_view(),
+        'dmont-works/<int:pk>/referencing-expressions',
+        views.DmontWorkReferencingExpressionsView.as_view(),
         name='work_referencing_expressions',
     ),
 ]

@@ -7,9 +7,9 @@ from dmad_on_django.models import (
     Status,
     SubjectTerm,
     SubjectTermName,
-    Work as DmadWork,
 )
 from dmad_on_django.registry import get_links
+from dmont.models import Work as DmontWork
 from dmrism.models import (
     Annotation,
     AnnotationHandwriting,
@@ -59,7 +59,10 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             name='Term',
             status=Status.PRIMARY,
         )
-        self.dmad_work = DmadWork.objects.create(interim_designator='Dmad Work')
+        self.dmont_work = DmontWork.objects.create(
+            name='Dmont Work',
+            category=DmontWork.Category.MUSIC,
+        )
 
         self.manifestation = Manifestation.objects.create(
             stitcher=self.corporation,
@@ -133,13 +136,13 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
         self.work.reference_persons.add(self.person)
         self.work.reference_places.add(self.place)
         self.work.reference_subject_terms.add(self.subject_term)
-        self.work.reference_works.add(self.dmad_work)
+        self.work.reference_works.add(self.dmont_work)
 
         self.expression.reference_corporations.add(self.corporation)
         self.expression.reference_persons.add(self.person)
         self.expression.reference_places.add(self.place)
         self.expression.reference_subject_terms.add(self.subject_term)
-        self.expression.reference_works.add(self.dmad_work)
+        self.expression.reference_works.add(self.dmont_work)
 
     def test_all_relation_querysets_return_expected_objects(self):
         cases = [
@@ -173,8 +176,8 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             (self.place, relations.place_referencing_expressions, self.expression),
             (self.subject_term, relations.subject_term_referencing_works, self.work),
             (self.subject_term, relations.subject_term_referencing_expressions, self.expression),
-            (self.dmad_work, relations.work_referencing_works, self.work),
-            (self.dmad_work, relations.work_referencing_expressions, self.expression),
+            (self.dmont_work, relations.work_referencing_works, self.work),
+            (self.dmont_work, relations.work_referencing_expressions, self.expression),
         ]
 
         for obj, function, expected in cases:
@@ -188,7 +191,7 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             self.person,
             self.place,
             self.subject_term,
-            self.dmad_work,
+            self.dmont_work,
         ]
 
         for model, key, url_name, label, queryset_func, order in RELATIONS:
@@ -211,34 +214,31 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
                         queryset.distinct().count(),
                     )
 
-    def test_delete_is_blocked_for_every_dmad_model_with_reverse_links(self):
+    def test_delete_is_blocked_for_every_model_with_reverse_links(self):
         objects = [
-            (self.corporation, 'corporation'),
-            (self.person, 'person'),
-            (self.place, 'place'),
-            (self.subject_term, 'subject_term'),
-            (self.dmad_work, 'work'),
+            (self.corporation, 'dmad_on_django:corporation_delete'),
+            (self.person, 'dmad_on_django:person_delete'),
+            (self.place, 'dmad_on_django:place_delete'),
+            (self.subject_term, 'dmad_on_django:subject_term_delete'),
+            (self.dmont_work, 'dmont:work_delete'),
         ]
 
-        for obj, entity in objects:
-            with self.subTest(entity=entity):
-                url = reverse(
-                    f'dmad_on_django:{entity}_delete',
-                    kwargs={'pk': obj.pk},
-                )
+        for obj, url_name in objects:
+            with self.subTest(url_name=url_name):
+                url = reverse(url_name, kwargs={'pk': obj.pk})
                 response = self.client.post(url)
                 self.assertRedirects(response, obj.get_absolute_url())
                 self.assertTrue(
                     obj.__class__.objects.filter(pk=obj.pk).exists()
                 )
 
-    def test_delete_is_allowed_for_every_dmad_model_without_reverse_links(self):
+    def test_delete_is_allowed_for_models_without_reverse_links(self):
         objects = [
-            (Corporation.objects.create(interim_designator='Empty Corp'), 'corporation'),
-            (Person.objects.create(interim_designator='Empty Person'), 'person'),
-            (Place.objects.create(interim_designator='Empty Place'), 'place'),
-            (SubjectTerm.objects.create(interim_designator='Empty Term'), 'subject_term'),
-            (DmadWork.objects.create(interim_designator='Empty Work'), 'work'),
+            (Corporation.objects.create(interim_designator='Empty Corp'), 'dmad_on_django:corporation_delete'),
+            (Person.objects.create(interim_designator='Empty Person'), 'dmad_on_django:person_delete'),
+            (Place.objects.create(interim_designator='Empty Place'), 'dmad_on_django:place_delete'),
+            (SubjectTerm.objects.create(interim_designator='Empty Term'), 'dmad_on_django:subject_term_delete'),
+            (DmontWork.objects.create(name='Empty Work'), 'dmont:work_delete'),
         ]
         subject_term = objects[3][0]
         SubjectTermName.objects.create(
@@ -247,12 +247,9 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             status=Status.PRIMARY,
         )
 
-        for obj, entity in objects:
-            with self.subTest(entity=entity):
-                url = reverse(
-                    f'dmad_on_django:{entity}_delete',
-                    kwargs={'pk': obj.pk},
-                )
+        for obj, url_name in objects:
+            with self.subTest(url_name=url_name):
+                url = reverse(url_name, kwargs={'pk': obj.pk})
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
 

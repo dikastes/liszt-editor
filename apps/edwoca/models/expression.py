@@ -88,7 +88,7 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
             through='RelatedExpression'
         )
     reference_works = models.ManyToManyField(
-            'dmad.Work',
+            'dmont.Work',
             through='ExpressionReferenceWork',
             related_name = 'referencing_expressions'
         )
@@ -222,7 +222,7 @@ class ExpressionReferenceWork(BaseReferenceWork):
             related_name='reference_work_relations'
         )
     reference_work = models.ForeignKey(
-            'dmad.Work',
+            'dmont.Work',
             on_delete=models.SET_NULL,
             null=True,
             related_name='referencing_expression_relations'
