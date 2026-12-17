@@ -6,7 +6,46 @@ from django.forms import ModelForm, TextInput, Select, HiddenInput, Textarea
 from django.db.models.fields import BLANK_CHOICE_DASH
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from django.urls import reverse_lazy
 from django.utils.safestring import mark_safe
+
+
+class ExpressionCreateForm(forms.Form):
+    template_manifestation = forms.IntegerField(
+        widget=HiddenInput(),
+        required=False,
+    )
+
+    template_manifestation_search = forms.CharField(
+        label=_('template manifestation'),
+        required=False,
+        widget=TextInput(attrs={
+            'class': 'input input-bordered w-full bg-white border-black',
+            'placeholder': _('search template manifestation'),
+            'hx-get': reverse_lazy('edwoca:template_manifestation_search_view'),
+            'hx-trigger': 'keyup changed delay:300ms',
+            'hx-target': '#template_manifestation-results'
+        })
+    )
+
+    def as_daisy(self):
+        form = div(cls='mb-10')
+
+        template_manifestation_search_field = self['template_manifestation_search']
+        template_manifestation_field = self['template_manifestation']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(template_manifestation_search_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(template_manifestation_search_field))
+                raw(str(template_manifestation_field))
+                div(id='template_manifestation-results', cls='w-full bg-base-100 rounded-box shadow-lg')
+                if template_manifestation_field.errors:
+                    with div(cls=SimpleFormMixin.label_classes):
+                        span(template_manifestation_field.errors, cls=SimpleFormMixin.error_label_text_classes)
+
+        return mark_safe(str(form))
 
 
 class ExpressionRelationsForm(GenericAsDaisyMixin, ModelForm):

@@ -3,7 +3,7 @@ from .references import (
     EXPRESSION_REFERENCE_MODELS,
     handle_references,
 )
-from ..models import Expression, IndexNumber, Meter
+from ..models import Expression, IndexNumber, Manifestation, Meter
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from ..forms.expression import *
@@ -15,6 +15,7 @@ from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.db import transaction
 
 from liszt_util.tools import swap_order
 
@@ -39,6 +40,40 @@ class ExpressionSearchView(EdwocaSearchView):
         context = super().get_context_data(**kwargs)
         context['page_title'] = _('expressions')
         return context
+
+
+@transaction.atomic
+def expression_create(request):
+    if request.method == 'POST':
+        form = ExpressionCreateForm(request.POST)
+        if form.is_valid():
+            expression = Expression.objects.create()
+            template_manifestation_id = form.cleaned_data.get(
+                'template_manifestation'
+            )
+            if template_manifestation_id:
+                template_manifestation = get_object_or_404(
+                    Manifestation,
+                    pk=template_manifestation_id,
+                )
+                expression.private_head_comment = (
+                    template_manifestation.private_head_comment
+                )
+                expression.save()
+            return redirect('edwoca:expression_update', pk=expression.pk)
+        context = {
+            'form': form,
+            'page_title': _('create expression'),
+            'view_title': _('create expression'),
+        }
+        return render(request, 'edwoca/create_expression.html', context)
+
+    context = {
+        'form': ExpressionCreateForm(),
+        'page_title': _('create expression'),
+        'view_title': _('create expression'),
+    }
+    return render(request, 'edwoca/create_expression.html', context)
 
 
 class ExpressionCreateView(EntityMixin, CreateView):

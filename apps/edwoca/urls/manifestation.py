@@ -82,6 +82,7 @@ urlpatterns = [
     path('<int:pk>/addplace/<int:place_id>', views.manifestation_add_place_view, name = 'manifestation_place_add'),
     path('publisher-search', views.publisher_search_view, name='publisher_search_view'),
     path('print-search', views.print_search_view, name='print_search_view'),
+    path('template-manifestation-search', views.template_manifestation_search_view, name='template_manifestation_search_view'),
     path('library-search', views.library_search_view, name='library_search_view'),
     path('<int:pk>/swap_order/<int:parent_pk>/<str:direction>', views.collection_part_swap_view, name = 'collection_part_swap_order')
 ]

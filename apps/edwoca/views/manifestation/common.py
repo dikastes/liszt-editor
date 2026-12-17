@@ -10,6 +10,7 @@ from ..base import *
 from ...models import ItemDigitalCopy
 from bib.models import ZotItem
 from bib.tasks import update_zotero_items
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -120,6 +121,36 @@ def print_search_view(request):
         for p in SearchQuerySet().models(Manifestation).filter(content=search_text, is_singleton=False)[:10]
     ]
     return render(request, 'edwoca/partials/manifestation/results.html', {'result_list': prints, 'type': 'related_print'})
+
+
+def template_manifestation_search_view(request):
+    search_text = (
+        request.GET.get('template_manifestation_search')
+        or request.GET.get('q', '')
+    ).strip()
+
+    if not search_text:
+        return HttpResponse('')
+
+    manifestations = EdwocaManifestation.objects.filter(
+        Q(source_title__icontains=search_text)
+        | Q(rism_id__icontains=search_text)
+        | Q(private_head_comment__icontains=search_text)
+        | Q(titles__title__icontains=search_text)
+    ).distinct()[:10]
+
+    results = [
+        {
+            'id': manifestation.id,
+            'name': str(manifestation),
+        }
+        for manifestation in manifestations
+    ]
+    return render(
+        request,
+        'edwoca/partials/manifestation/results.html',
+        {'result_list': results, 'type': 'template_manifestation'},
+    )
 
 
 def publisher_search_view(request):

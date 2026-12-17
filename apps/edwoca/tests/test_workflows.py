@@ -148,11 +148,19 @@ class WorkWorkflowTest(TestCase):
             data,
         )
 
-    def test_work_update_can_add_and_delete_expression(self):
+    def test_work_update_add_expression_redirects_to_create_step_and_delete(self):
         work = Work.objects.create()
+        create_url = reverse('edwoca:expression_create', kwargs={'pk': work.pk})
 
         response = self.update_work(work, **{'add-expression': ''})
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, create_url)
+        self.assertFalse(Expression.objects.filter(work=work).exists())
+
+        response = self.client.post(create_url, {})
+        self.assertRedirects(
+            response,
+            reverse('edwoca:work_relations', kwargs={'pk': work.pk}),
+        )
         expression = Expression.objects.get(work=work)
 
         response = self.update_work(
@@ -161,6 +169,52 @@ class WorkWorkflowTest(TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Expression.objects.filter(pk=expression.pk).exists())
+
+    def test_expression_create_copies_head_comment_from_template_manifestation(self):
+        work = Work.objects.create()
+        template_manifestation = Manifestation.objects.create(
+            source_title='Vorlagendruck',
+            private_head_comment='Kommentar der Vorlage',
+        )
+        create_url = reverse('edwoca:expression_create', kwargs={'pk': work.pk})
+
+        page = self.client.get(create_url)
+        self.assertContains(page, 'name="template_manifestation_search"')
+        self.assertContains(page, 'name="template_manifestation"')
+
+        search_response = self.client.get(
+            reverse('edwoca:template_manifestation_search_view'),
+            {'template_manifestation_search': 'Vorlagendruck'},
+        )
+        self.assertEqual(search_response.status_code, 200)
+        self.assertContains(search_response, 'Vorlagendruck')
+        self.assertContains(
+            search_response,
+            f"selectResult('{template_manifestation.pk}'",
+        )
+
+        response = self.client.post(
+            create_url,
+            {'template_manifestation': template_manifestation.pk},
+        )
+        self.assertRedirects(
+            response,
+            reverse('edwoca:work_relations', kwargs={'pk': work.pk}),
+        )
+        expression = Expression.objects.get(work=work)
+        self.assertEqual(
+            expression.private_head_comment,
+            template_manifestation.private_head_comment,
+        )
+
+    def test_expression_create_with_invalid_template_creates_nothing(self):
+        work = Work.objects.create()
+        create_url = reverse('edwoca:expression_create', kwargs={'pk': work.pk})
+
+        response = self.client.post(create_url, {'template_manifestation': 9999})
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Expression.objects.filter(work=work).exists())
 
     def test_work_update_can_add_and_remove_foreign_catalog_number(self):
         work = Work.objects.create()
@@ -220,3 +274,29 @@ class LetterWorkflowTest(TestCase):
 
         self.assertRedirects(response, reverse('edwoca:letter_list'))
         self.assertFalse(Letter.objects.filter(pk=letter.pk).exists())
+
+
+class ExpressionCreationWorkflowTest(TestCase):
+
+    def test_central_create_menu_offers_expression_as_fassung(self):
+        response = self.client.get(reverse('edwoca:work_list'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse('edwoca:expression_create'))
+        self.assertContains(response, 'Fassung')
+
+    def test_expression_create_from_central_menu_creates_expression(self):
+        url = reverse('edwoca:expression_create')
+
+        page = self.client.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'name="template_manifestation_search"')
+
+        response = self.client.post(url, {})
+
+        expression = Expression.objects.get()
+        self.assertIsNone(expression.work)
+        self.assertRedirects(
+            response,
+            reverse('edwoca:expression_update', kwargs={'pk': expression.pk}),
+        )

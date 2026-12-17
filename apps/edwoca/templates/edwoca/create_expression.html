@@ -1,0 +1,27 @@
+{% extends 'edwoca/base.html' %}
+
+{% load i18n %}
+
+{% block content %}
+    <h2>
+        {% if view_title %}
+            {{ view_title }}
+        {% else %}
+            {% translate 'create expression' %}
+        {% endif %}
+    </h2>
+
+    {% if object %}
+        <p class="my-5">
+            {% translate 'work' %}: {{ object }}
+        </p>
+    {% endif %}
+
+    {% if form %}
+        <form method="post" class="mt-5 mx-2">
+            {% csrf_token %}
+            {{ form.as_daisy }}
+            <input type="submit" id="submit-form" class="hidden">
+        </form>
+    {% endif %}
+{% endblock %}

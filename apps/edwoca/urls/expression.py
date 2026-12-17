@@ -4,6 +4,7 @@ from .. import views
 urlpatterns = [
     path('', views.ExpressionListView.as_view(), name = 'expression_list'),
     path('search', views.ExpressionSearchView.as_view(), name = 'expression_search'),
+    path('new', views.expression_create, name = 'expression_create'),
     path('<int:pk>/update', views.expression_update, name = 'expression_update'),
     path('<int:pk>/detail', views.ExpressionDetailView.as_view(), name = 'expression_detail'),
     path('<int:pk>/index_number_create', views.index_number_create, name = 'index_number_create'),

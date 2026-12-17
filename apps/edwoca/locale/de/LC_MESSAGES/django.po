@@ -2633,3 +2633,12 @@ msgstr "Achtel"
 
 msgid "musical note"
 msgstr "Note"
+
+msgid "template manifestation"
+msgstr "Vorlagemanifestation"
+
+msgid "search template manifestation"
+msgstr "Vorlagemanifestation durchsuchen"
+
+msgid "create expression"
+msgstr "Fassung anlegen"

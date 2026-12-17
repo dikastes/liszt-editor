@@ -5,6 +5,8 @@ from .references import (
 )
 from ..models.work import *
 from ..forms.work import *
+from ..forms.expression import ExpressionCreateForm
+from ..models import Manifestation
 from dmad_on_django.models import Person, Place, Corporation, Status
 from edwoca.forms import EdwocaSearchForm
 from bib.models import ZotItem
@@ -89,6 +91,7 @@ def work_update(request, pk):
 
         all_forms = foreign_catalog_number_forms + [ form ]
         if all(f.is_valid() for f in all_forms):
+            add_expression_requested = add_expression_string in request.POST
             with transaction.atomic():
                 for form in all_forms:
                     form.save()
@@ -97,11 +100,6 @@ def work_update(request, pk):
                     expression_pk = request.POST.get(delete_expression_string, '')
                     expression = get_object_or_404(Expression, pk = expression_pk)
                     expression.delete()
-
-                if add_expression_string in request.POST:
-                    Expression.objects.create(
-                        work = work
-                    )
 
                 if add_foreign_catalog_number_string in request.POST:
                     WorkForeignCatalogNumber.objects.create(work = work)
@@ -122,6 +120,8 @@ def work_update(request, pk):
                     tag = get_object_or_404(Tag, pk = tag_pk)
                     tag.works.remove(work)
                     tag.save()
+            if add_expression_requested:
+                return redirect('edwoca:expression_create', pk = pk)
         else:
             context.update({
                 'form': form,
@@ -355,10 +355,40 @@ def work_references(request, pk):
     )
 
 
+@transaction.atomic
 def work_expression_create(request, pk):
     work = get_object_or_404(Work, pk = pk)
-    Expression.objects.create(work = work)
-    return redirect('edwoca:work_relations', pk = pk)
+
+    if request.method == 'POST':
+        form = ExpressionCreateForm(request.POST)
+        if form.is_valid():
+            expression = Expression.objects.create(work=work)
+            template_manifestation_id = form.cleaned_data.get('template_manifestation')
+            if template_manifestation_id:
+                template_manifestation = get_object_or_404(
+                    Manifestation,
+                    pk=template_manifestation_id,
+                )
+                expression.private_head_comment = template_manifestation.private_head_comment
+                expression.save()
+            return redirect('edwoca:work_relations', pk=pk)
+        context = {
+            'form': form,
+            'object': work,
+            'page_title': _('create expression'),
+            'view_title': _('create expression'),
+            'entity_type': 'work',
+        }
+        return render(request, 'edwoca/create_expression.html', context)
+
+    context = {
+        'form': ExpressionCreateForm(),
+        'object': work,
+        'page_title': _('create expression'),
+        'view_title': _('create expression'),
+        'entity_type': 'work',
+    }
+    return render(request, 'edwoca/create_expression.html', context)
 
 
 def work_person_dedication_add(request, pk):

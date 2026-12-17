@@ -1627,3 +1627,12 @@ msgstr ""
 
 msgid "musical note"
 msgstr "note"
+
+msgid "template manifestation"
+msgstr ""
+
+msgid "search template manifestation"
+msgstr ""
+
+msgid "create expression"
+msgstr ""
