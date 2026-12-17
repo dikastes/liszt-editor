@@ -20,6 +20,7 @@ urlpatterns = [
     path('<int:pk>/categorisation', views.ExpressionCategorisationUpdateView.as_view(), name = 'expression_categorisation'),
     path('<int:pk>/mediumofperformance', views.ExpressionMediumofperformanceUpdateView.as_view(), name = 'expression_mediumofperformance'),
     path('<int:pk>/movements', views.expression_movements, name = 'expression_movements'),
+    path('meter/<int:pk>/<str:symbol>', views.meter_set_symbol, name = 'meter_symbol'),
     path('<int:pk>/comment', views.ExpressionCommentUpdateView.as_view(), name = 'expression_comment'),
     path('<int:pk>/<str:direction>/swap', views.expression_swap_view, name='expression_swap_order'),
     path('<int:pk>/delete', views.ExpressionDeleteView.as_view(), name = 'expression_delete'),

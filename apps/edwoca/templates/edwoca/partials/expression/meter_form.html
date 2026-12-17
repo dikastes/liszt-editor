@@ -1,0 +1,67 @@
+{% load i18n %}
+
+<div id="meter-{{ meter_form.instance.pk }}" class="flex items-end gap-5 my-5">
+    {{ meter_form.symbol }}
+    <div class="flex flex-1 items-end gap-5{% if meter_form.instance.symbol %} hidden{% endif %}">
+        <label class="form-control flex-1">
+            <div class="label">
+                <span class="label-text">{{ meter_form.numerator.label }}</span>
+            </div>
+            {{ meter_form.numerator }}
+        </label>
+        <label class="form-control flex-1">
+            <div class="label">
+                <span class="label-text">{{ meter_form.denominator.label }}</span>
+            </div>
+            {{ meter_form.denominator }}
+        </label>
+    </div>
+    <div class="flex flex-none items-center gap-2">
+        {% if meter_form.instance.symbol == 'common' %}
+            <button type="button" class="btn btn-primary" aria-pressed="true"
+                title="{% translate 'common time' %}"
+                hx-post="{% url 'edwoca:meter_symbol' meter_form.instance.pk 'clear' %}"
+                hx-target="#meter-{{ meter_form.instance.pk }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                C
+            </button>
+        {% elif meter_form.instance.symbol == 'cut' %}
+            <button type="button" class="btn btn-primary" aria-pressed="true"
+                title="{% translate 'cut time' %}"
+                hx-post="{% url 'edwoca:meter_symbol' meter_form.instance.pk 'clear' %}"
+                hx-target="#meter-{{ meter_form.instance.pk }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                <span class="relative inline-block">
+                    C
+                    <span style="position: absolute; left: 50%; top: 0; height: 100%; width: 1px; transform: translateX(-50%); background: currentColor;" aria-hidden="true"></span>
+                </span>
+            </button>
+        {% else %}
+            <button type="button" class="btn btn-outline"
+                title="{% translate 'common time' %}"
+                hx-post="{% url 'edwoca:meter_symbol' meter_form.instance.pk 'common' %}"
+                hx-target="#meter-{{ meter_form.instance.pk }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                C
+            </button>
+            <button type="button" class="btn btn-outline"
+                title="{% translate 'cut time' %}"
+                hx-post="{% url 'edwoca:meter_symbol' meter_form.instance.pk 'cut' %}"
+                hx-target="#meter-{{ meter_form.instance.pk }}"
+                hx-swap="outerHTML"
+                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                <span class="relative inline-block">
+                    C
+                    <span style="position: absolute; left: 50%; top: 0; height: 100%; width: 1px; transform: translateX(-50%); background: currentColor;" aria-hidden="true"></span>
+                </span>
+            </button>
+        {% endif %}
+        <button type="submit" class="btn btn-outline btn-primary" form="form"
+            name="{{ delete_meter_string }}" value="{{ meter_form.instance.pk }}">
+            {% translate 'remove meter' %}
+        </button>
+    </div>
+</div>

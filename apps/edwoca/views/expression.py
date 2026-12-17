@@ -3,7 +3,8 @@ from .references import (
     EXPRESSION_REFERENCE_MODELS,
     handle_references,
 )
-from ..models import Expression, IndexNumber
+from ..models import Expression, IndexNumber, Meter
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from ..forms.expression import *
 from django.shortcuts import redirect
@@ -315,49 +316,115 @@ def expression_movements(request, pk):
     def get_movement_prefix(pk):
         return f'movement-{pk}'
 
+    def get_meter_prefix(pk):
+        return f'meter-{pk}'
+
     expression = get_object_or_404(Expression, pk = pk)
     template = 'edwoca/expression_movements.html'
     add_movement_string = 'add-movement'
     delete_movement_string = 'delete-movement'
+    add_meter_string = 'add-meter'
+    delete_meter_string = 'delete-meter'
 
     context = {
         'object': expression,
         'entity_type': 'expression',
         'add_movement_string': add_movement_string,
-        'delete_movement_string': delete_movement_string
+        'delete_movement_string': delete_movement_string,
+        'add_meter_string': add_meter_string,
+        'delete_meter_string': delete_meter_string
     }
 
-    if request.method == 'POST':
-        movement_forms = []
+    def build_movement_sections(data = None):
+        sections = []
 
+        for movement in expression.movements.all():
+            meter_forms = []
+            for meter in movement.meters.all():
+                prefix = get_meter_prefix(meter.pk)
+                if data is not None:
+                    meter_forms.append(MeterForm(data, instance = meter, prefix = prefix))
+                else:
+                    meter_forms.append(MeterForm(instance = meter, prefix = prefix))
+
+            prefix = get_movement_prefix(movement.pk)
+            if data is not None:
+                form = MovementForm(data, instance = movement, prefix = prefix)
+            else:
+                form = MovementForm(instance = movement, prefix = prefix)
+
+            sections.append({
+                'movement': movement,
+                'form': form,
+                'meter_forms': meter_forms
+            })
+
+        return sections
+
+    if request.method == 'POST':
         if add_movement_string in request.POST:
             Movement.objects.create(expression = expression)
 
         if delete_movement_string in request.POST:
             movement_pk = request.POST.get(delete_movement_string, None)
-            movement = get_object_or_404(Movement, pk = movement_pk)
+            movement = get_object_or_404(Movement, pk = movement_pk, expression = expression)
             movement.delete()
 
-        for movement in expression.movements.all():
-            movement_forms += [ MovementForm(request.POST, instance = movement, prefix = get_movement_prefix(movement.pk)) ]
+        if add_meter_string in request.POST:
+            movement_pk = request.POST.get(add_meter_string, None)
+            movement = get_object_or_404(Movement, pk = movement_pk, expression = expression)
+            Meter.objects.create(movement = movement)
 
-        if all(f.is_valid() for f in movement_forms):
-            for f in movement_forms:
+        if delete_meter_string in request.POST:
+            meter_pk = request.POST.get(delete_meter_string, None)
+            meter = get_object_or_404(Meter, pk = meter_pk, movement__expression = expression)
+            meter.delete()
+
+        movement_sections = build_movement_sections(request.POST)
+        all_forms = []
+        for section in movement_sections:
+            all_forms.append(section['form'])
+            all_forms.extend(section['meter_forms'])
+
+        if all(f.is_valid() for f in all_forms):
+            for f in all_forms:
                 f.save()
         else:
-            context.update({'movement_forms': movement_forms})
+            context.update({'movement_sections': movement_sections})
             return render(request, template, context)
 
         return redirect('edwoca:expression_movements', pk = expression.pk)
 
     else:
-        movement_forms = []
-
-        for movement in expression.movements.all():
-            movement_forms += [ MovementForm(instance = movement, prefix = get_movement_prefix(movement.pk)) ]
-
-        context.update({'movement_forms': movement_forms})
+        movement_sections = build_movement_sections()
+        context.update({'movement_sections': movement_sections})
         return render(request, template, context)
+
+
+@require_POST
+def meter_set_symbol(request, pk, symbol):
+    meter = get_object_or_404(Meter, pk = pk)
+
+    if symbol == 'clear':
+        meter.symbol = None
+    elif symbol == 'common':
+        meter.symbol = Meter.Symbol.COMMON
+        meter.numerator = 0
+        meter.denominator = 0
+    elif symbol == 'cut':
+        meter.symbol = Meter.Symbol.CUT
+        meter.numerator = 0
+        meter.denominator = 0
+    else:
+        raise Http404
+
+    meter.save()
+
+    meter_form = MeterForm(instance = meter, prefix = f'meter-{meter.pk}')
+    return render(request, 'edwoca/partials/expression/meter_form.html', {
+        'meter_form': meter_form,
+        'delete_meter_string': 'delete-meter'
+    })
 
 
 class ExpressionCommentUpdateView(EntityMixin, UpdateView):

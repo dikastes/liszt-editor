@@ -9,7 +9,7 @@
         <h2>Neue Handschrift anlegen</h2>
     {% endif %}
 
-    <form method="post" class="mt-5">
+    <form method="post" class="mt-5 mx-2">
         {% csrf_token %}
         {{ form.as_daisy }}
 

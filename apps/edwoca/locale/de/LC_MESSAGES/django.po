@@ -2585,3 +2585,27 @@ msgstr "Erwähnung"
 
 msgid "occupation"
 msgstr "Beschäftigung"
+
+msgid "numerator"
+msgstr "Zähler"
+
+msgid "denominator"
+msgstr "Nenner"
+
+msgid "symbol"
+msgstr "Symbol"
+
+msgid "common time"
+msgstr "C-Takt"
+
+msgid "cut time"
+msgstr "alla breve"
+
+msgid "meters"
+msgstr "Metren"
+
+msgid "add meter"
+msgstr "Metrum hinzufügen"
+
+msgid "remove meter"
+msgstr "Metrum entfernen"

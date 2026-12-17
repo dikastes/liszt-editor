@@ -373,6 +373,37 @@ class MovementForm(ModelForm):
         return mark_safe(str(form))
 
 
+class MeterForm(ModelForm):
+    class Meta:
+        model = Meter
+        fields = [
+            'numerator',
+            'denominator',
+            'symbol'
+        ]
+        widgets = {
+                'numerator': forms.NumberInput( attrs = {
+                    'class': SimpleFormMixin.text_input_classes + ' text-center',
+                    'form': 'form',
+                    'min': 0
+                }),
+                'denominator': forms.NumberInput( attrs = {
+                    'class': SimpleFormMixin.text_input_classes + ' text-center',
+                    'form': 'form',
+                    'min': 0
+                }),
+                'symbol': HiddenInput( attrs = {
+                    'form': 'form'
+                })
+            }
+
+    def clean_numerator(self):
+        return self.cleaned_data.get('numerator') or 0
+
+    def clean_denominator(self):
+        return self.cleaned_data.get('denominator') or 0
+
+
 class KeyForm(ModelForm):
     class Meta:
         model = Key

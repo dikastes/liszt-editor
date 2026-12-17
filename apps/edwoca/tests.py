@@ -9,6 +9,8 @@ from .models import (
     Library,
     Work,
     Expression,
+    Movement,
+    Meter,
     ReferenceWork,
     ExpressionReferenceWork,
     ExpressionReferencePerson,
@@ -759,6 +761,144 @@ class ExpressionReferencesTest(TestCase):
                     ),
                 )
                 self.assertFalse(relation_model.objects.filter(pk=relation.pk).exists())
+
+
+class MovementMeterTest(TestCase):
+
+    def setUp(self):
+        self.expression = Expression.objects.create(
+            incipit_music='',
+            incipit_text='',
+            period_comment='',
+            history='',
+        )
+        self.movement = Movement.objects.create(expression=self.expression)
+
+    def test_add_update_and_remove_multiple_meters(self):
+        url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
+
+        response = self.client.post(url, {'add-meter': self.movement.pk})
+        self.assertRedirects(response, url)
+        self.assertEqual(self.movement.meters.count(), 1)
+
+        response = self.client.post(url, {'add-meter': self.movement.pk})
+        self.assertRedirects(response, url)
+        self.assertEqual(self.movement.meters.count(), 2)
+
+        first_meter, second_meter = self.movement.meters.order_by('pk')
+        response = self.client.post(url, {
+            f'movement-{self.movement.pk}-title': 'Satz 1',
+            f'meter-{first_meter.pk}-numerator': '3',
+            f'meter-{first_meter.pk}-denominator': '4',
+            f'meter-{first_meter.pk}-symbol': '',
+            f'meter-{second_meter.pk}-numerator': '6',
+            f'meter-{second_meter.pk}-denominator': '8',
+            f'meter-{second_meter.pk}-symbol': '',
+        })
+        self.assertRedirects(response, url)
+
+        first_meter.refresh_from_db()
+        second_meter.refresh_from_db()
+        self.assertEqual((first_meter.numerator, first_meter.denominator), (3, 4))
+        self.assertEqual((second_meter.numerator, second_meter.denominator), (6, 8))
+
+        response = self.client.post(url, {
+            f'movement-{self.movement.pk}-title': 'Satz 1',
+            f'meter-{first_meter.pk}-numerator': '3',
+            f'meter-{first_meter.pk}-denominator': '4',
+            f'meter-{first_meter.pk}-symbol': '',
+            'delete-meter': second_meter.pk,
+        })
+        self.assertRedirects(response, url)
+        self.assertFalse(Meter.objects.filter(pk=second_meter.pk).exists())
+        self.assertEqual(self.movement.meters.count(), 1)
+
+    def test_meter_symbol_requests_set_numeric_fields_to_zero(self):
+        meter = Meter.objects.create(
+            movement=self.movement,
+            numerator=3,
+            denominator=4,
+        )
+
+        common_url = reverse(
+            'edwoca:meter_symbol',
+            kwargs={'pk': meter.pk, 'symbol': 'common'},
+        )
+        response = self.client.post(common_url)
+
+        self.assertEqual(response.status_code, 200)
+        meter.refresh_from_db()
+        self.assertEqual(meter.symbol, Meter.Symbol.COMMON)
+        self.assertEqual(meter.numerator, 0)
+        self.assertEqual(meter.denominator, 0)
+
+        html = response.content.decode()
+        clear_url = reverse(
+            'edwoca:meter_symbol',
+            kwargs={'pk': meter.pk, 'symbol': 'clear'},
+        )
+        cut_url = reverse(
+            'edwoca:meter_symbol',
+            kwargs={'pk': meter.pk, 'symbol': 'cut'},
+        )
+        self.assertIn(f'id="meter-{meter.pk}"', html)
+        self.assertIn(clear_url, html)
+        self.assertNotIn(cut_url, html)
+        self.assertIn('value="0"', html)
+        self.assertIn(' hidden"', html)
+
+        cut_url = reverse(
+            'edwoca:meter_symbol',
+            kwargs={'pk': meter.pk, 'symbol': 'cut'},
+        )
+        response = self.client.post(cut_url)
+
+        self.assertEqual(response.status_code, 200)
+        meter.refresh_from_db()
+        self.assertEqual(meter.symbol, Meter.Symbol.CUT)
+        self.assertEqual(meter.numerator, 0)
+        self.assertEqual(meter.denominator, 0)
+        self.assertNotIn(common_url, response.content.decode())
+
+        clear_url = reverse(
+            'edwoca:meter_symbol',
+            kwargs={'pk': meter.pk, 'symbol': 'clear'},
+        )
+        response = self.client.post(clear_url)
+
+        self.assertEqual(response.status_code, 200)
+        meter.refresh_from_db()
+        self.assertIsNone(meter.symbol)
+        html = response.content.decode()
+        self.assertIn(common_url, html)
+        self.assertIn(cut_url, html)
+        self.assertNotIn(clear_url, html)
+
+    def test_movement_page_renders_meter_controls(self):
+        meter = Meter.objects.create(
+            movement=self.movement,
+            numerator=3,
+            denominator=4,
+        )
+        response = self.client.get(reverse(
+            'edwoca:expression_movements',
+            kwargs={'pk': self.expression.pk},
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn(f'id="meter-{meter.pk}"', html)
+        self.assertIn('name="add-meter"', html)
+        self.assertIn('value="3"', html)
+        self.assertIn('value="4"', html)
+        self.assertIn(
+            reverse('edwoca:meter_symbol', kwargs={'pk': meter.pk, 'symbol': 'common'}),
+            html,
+        )
+        self.assertIn(
+            reverse('edwoca:meter_symbol', kwargs={'pk': meter.pk, 'symbol': 'cut'}),
+            html,
+        )
 
 
 class HistoryRemovePlaceTest(TestCase):

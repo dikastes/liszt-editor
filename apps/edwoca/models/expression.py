@@ -377,6 +377,35 @@ class Movement(models.Model):
             self.key = Key.objects.create()
 
 
+class Meter(models.Model):
+    class Symbol(models.TextChoices):
+        COMMON = 'common', _('common time')
+        CUT = 'cut', _('cut time')
+
+    movement = models.ForeignKey(
+            Movement,
+            on_delete=models.CASCADE,
+            related_name='meters'
+        )
+    numerator = models.PositiveSmallIntegerField(
+            default=0,
+            blank=True,
+            verbose_name=_('numerator')
+        )
+    denominator = models.PositiveSmallIntegerField(
+            default=0,
+            blank=True,
+            verbose_name=_('denominator')
+        )
+    symbol = models.CharField(
+            max_length=10,
+            choices=Symbol,
+            null=True,
+            blank=True,
+            verbose_name=_('symbol')
+        )
+
+
 class IndexNumber(models.Model):
     class Indexes(models.TextChoices):
         RAABE = 'RAABE', _('Raabe')

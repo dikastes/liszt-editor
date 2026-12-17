@@ -22,7 +22,7 @@
 
 {% block content %}
 <div class="flex-1 min-w-0">
-    <form method="post">
+    <form method="post" class="mx-2">
         {% csrf_token %}
         {{ form.as_daisy }}
         <input type="submit" id="submit-form" class="hidden" value="{% translate 'create' %}">

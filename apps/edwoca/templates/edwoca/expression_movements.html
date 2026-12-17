@@ -15,12 +15,12 @@
     {% translate 'movements' %}
 </h2>
 
-{% for form in movement_forms %}
+{% for section in movement_sections %}
     <div class="collapse bg-base-100 my-5 collapse-arrow">
         <input type="checkbox" />
         <div class="collapse-title truncate">
-            {% if form.instance.title %}
-                {{ form.instance.title }}
+            {% if section.form.instance.title %}
+                {{ section.form.instance.title }}
             {% else %}
                 &laquo;
                 {% translate 'no title' %}
@@ -28,10 +28,22 @@
             {% endif %}
         </div>
         <div class="collapse-content">
-            {{ form.as_daisy }}
+            {{ section.form.as_daisy }}
+            <h3 class="my-5">
+                {% translate 'meters' %}
+            </h3>
+            {% for meter_form in section.meter_forms %}
+                {% include 'edwoca/partials/expression/meter_form.html' %}
+            {% endfor %}
             <div class="flex my-5">
                 <div class="flex-1"></div>
-                <button class="btn btn-outline btn-primary" form="form" name="{{ delete_movement_string }}" value="{{ form.instance.pk }}">
+                <button class="btn btn-outline" form="form" name="{{ add_meter_string }}" value="{{ section.movement.pk }}">
+                    {% translate 'add meter' %}
+                </button>
+            </div>
+            <div class="flex my-5">
+                <div class="flex-1"></div>
+                <button class="btn btn-outline btn-primary" form="form" name="{{ delete_movement_string }}" value="{{ section.movement.pk }}">
                     {% translate 'remove movement' %}
                 </button>
             </div>

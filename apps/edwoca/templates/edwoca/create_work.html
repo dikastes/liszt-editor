@@ -4,7 +4,7 @@
 <div class="bg-white border border-base-300 p-5">
     <h2 class="card-title mt-0">Neues Werk anlegen</h2>
 
-    <form method="post" class="mt-5">
+    <form method="post" class="mt-5 mx-2">
         {% csrf_token %}
         <label class="input input-bordered flex items-center gap-2">
             {{ form.temporary_title.label }}
