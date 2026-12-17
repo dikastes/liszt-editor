@@ -2,6 +2,9 @@
 
 error.log*
 
+# local prompts/notes
+*.md
+
 # Whoosh index
 
 liszteditor/whoosh_index/
