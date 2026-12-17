@@ -84,30 +84,32 @@
     </button>
 </div>
 
-<h3 class="my-5">
-    {% translate 'title page' %}
-</h3>
+{% if not object.is_singleton %}
+    <h3 class="my-5">
+        {% translate 'title page' %}
+    </h3>
 
-{% if object.source_type == 'MPR' and object.get_related_manifestation %}
-    <p class="note">
-        {% if object.get_related_manifestation.figure %}
-            {% translate 'figurative title page' %}
-        {% else %}
-            {% translate 'no figurative title page' %}
-        {% endif %}
-    </p>
-    <div class="form-control">
-        <div class="label">
-            <span class="label-text">
-                {% translate 'title page diplomatic' %}
-            </span>
+    {% if object.source_type == 'MPR' and object.get_related_manifestation %}
+        <p class="note">
+            {% if object.get_related_manifestation.figure %}
+                {% translate 'figurative title page' %}
+            {% else %}
+                {% translate 'no figurative title page' %}
+            {% endif %}
+        </p>
+        <div class="form-control">
+            <div class="label">
+                <span class="label-text">
+                    {% translate 'title page diplomatic' %}
+                </span>
+            </div>
+            <div class="border border-black p-3">
+                {{ object.get_related_manifestation.title_page }}
+            </div>
         </div>
-        <div class="border border-black p-3">
-            {{ object.get_related_manifestation.title_page }}
-        </div>
-    </div>
-{% else %}
-    {{ title_page_form.as_daisy }}
+    {% else %}
+        {{ title_page_form.as_daisy }}
+    {% endif %}
 {% endif %}
 
 <h2 class="my-5"> {% translate 'dedications' %} </h2>
