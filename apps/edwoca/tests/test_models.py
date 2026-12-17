@@ -1,14 +1,33 @@
 from django.test import TestCase
-from ..models import Expression
+from django.urls import reverse
+from ..models import (
+    Expression,
+)
 
 
 class ExpressionTitleTest(TestCase):
 
-    def test_expression_with_empty_title_uses_fallback_string(self):
-        self.assertEqual(str(Expression.objects.create()), '<< ohne Titel >>')
+    def test_expression_title_uses_fallback_in_body(self):
+        expression = Expression.objects.create()
+        self.assertEqual(expression.title_prefix, '')
+        self.assertEqual(expression.title_body, '<< ohne Titel >>')
+        self.assertEqual(expression.title_suffix, '')
+        self.assertEqual(str(expression), '<< ohne Titel >>')
         self.assertEqual(
             str(Expression.objects.create(working_title='Titel')),
             'Titel',
+        )
+
+    def test_expression_page_title_uses_title_body(self):
+        expression = Expression.objects.create()
+        response = self.client.get(reverse(
+            'edwoca:expression_update',
+            kwargs={'pk': expression.pk},
+        ))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            '&lt;&lt; ohne Titel &gt;&gt;',
         )
 
 

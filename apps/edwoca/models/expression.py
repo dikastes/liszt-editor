@@ -149,12 +149,24 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
 
     _group_field_names = ['work']
 
-    def __str__(self):
-        return self.working_title or "<< ohne Titel >>"
+    @property
+    def title_prefix(self):
+        return ''
 
     @property
     def title_body(self):
-        return self.working_title
+        return self.working_title or "<< ohne Titel >>"
+
+    @property
+    def title_suffix(self):
+        return ''
+
+    def __str__(self):
+        return ' '.join(filter(None, [
+            self.title_prefix,
+            self.title_body,
+            self.title_suffix,
+        ]))
 
     def save(self, *args, **kwargs):
 
