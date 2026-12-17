@@ -2,7 +2,7 @@
 
 <div id="meter-{{ meter_form.instance.pk }}" class="flex items-end gap-5 my-5">
     {{ meter_form.symbol }}
-    <div class="flex flex-1 items-end gap-5{% if meter_form.instance.symbol %} hidden{% endif %}">
+    <div class="flex flex-1 items-end gap-5{% if meter_form.instance.symbol %} opacity-50{% endif %}"{% if meter_form.instance.symbol %} aria-disabled="true"{% endif %}>
         <label class="form-control flex-1">
             <div class="label">
                 <span class="label-text">{{ meter_form.numerator.label }}</span>

@@ -90,7 +90,16 @@ class MovementMeterTest(TestCase):
         self.assertIn(clear_url, html)
         self.assertNotIn(cut_url, html)
         self.assertIn('value="0"', html)
-        self.assertIn(' hidden"', html)
+        self.assertNotIn(' hidden"', html)
+        self.assertIn('opacity-50', html)
+        self.assertIn('aria-disabled="true"', html)
+        for field_name in ('numerator', 'denominator'):
+            match = re.search(
+                rf'<input[^>]*name="meter-{meter.pk}-{field_name}"[^>]*>',
+                html,
+            )
+            self.assertIsNotNone(match)
+            self.assertIn('disabled', match.group(0))
 
         cut_url = reverse(
             'edwoca:meter_symbol',
@@ -236,3 +245,22 @@ class MovementMeterTest(TestCase):
                 html,
             )
             self.assertIsNotNone(match)
+
+    def test_meter_with_symbol_saves_without_numeric_fields(self):
+        url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
+        meter = Meter.objects.create(
+            movement=self.movement,
+            numerator=3,
+            denominator=4,
+        )
+
+        response = self.client.post(url, {
+            f'movement-{self.movement.pk}-title': 'Satz 1',
+            f'meter-{meter.pk}-symbol': 'common',
+        })
+
+        self.assertRedirects(response, url)
+        meter.refresh_from_db()
+        self.assertEqual(meter.symbol, Meter.Symbol.COMMON)
+        self.assertEqual(meter.numerator, 0)
+        self.assertEqual(meter.denominator, 0)

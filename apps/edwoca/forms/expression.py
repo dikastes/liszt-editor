@@ -457,6 +457,12 @@ class MeterForm(ModelForm):
                 })
             }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.symbol:
+            self.fields['numerator'].widget.attrs['disabled'] = True
+            self.fields['denominator'].widget.attrs['disabled'] = True
+
     def clean_numerator(self):
         return self.cleaned_data.get('numerator') or 0
 
