@@ -443,12 +443,12 @@ class MeterForm(ModelForm):
         ]
         widgets = {
                 'numerator': forms.NumberInput( attrs = {
-                    'class': SimpleFormMixin.text_input_classes + ' text-center',
+                    'class': SimpleFormMixin.text_input_classes,
                     'form': 'form',
                     'min': 0
                 }),
                 'denominator': forms.NumberInput( attrs = {
-                    'class': SimpleFormMixin.text_input_classes + ' text-center',
+                    'class': SimpleFormMixin.text_input_classes,
                     'form': 'form',
                     'min': 0
                 }),

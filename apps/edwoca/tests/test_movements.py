@@ -1,3 +1,4 @@
+import re
 from django.test import TestCase
 from django.urls import reverse
 from ..models import (
@@ -181,3 +182,34 @@ class MovementMeterTest(TestCase):
             self.movement.metronome_note_value,
             Movement.NoteValue.QUARTER,
         )
+
+    def test_movement_form_labels_and_meter_field_classes(self):
+        meter = Meter.objects.create(
+            movement=self.movement,
+            numerator=3,
+            denominator=4,
+        )
+        response = self.client.get(reverse(
+            'edwoca:expression_movements',
+            kwargs={'pk': self.expression.pk},
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        for value, label in (
+            ('whole', 'Ganze'),
+            ('half', 'Halbe'),
+            ('quarter', 'Viertel'),
+            ('eighth', 'Achtel'),
+        ):
+            self.assertIn(f'<option value="{value}">{label}</option>', html)
+        self.assertIn('Note', html)
+        self.assertNotIn('Metronom', html)
+        self.assertNotIn('text-center', html)
+        self.assertNotIn('<h3', html)
+        for field_name in ('numerator', 'denominator'):
+            match = re.search(
+                rf'<input[^>]*name="meter-{meter.pk}-{field_name}"[^>]*>',
+                html,
+            )
+            self.assertIsNotNone(match)

@@ -29,9 +29,6 @@
         </div>
         <div class="collapse-content">
             {{ section.form.as_daisy }}
-            <h3 class="my-5">
-                {% translate 'meters' %}
-            </h3>
             {% for meter_form in section.meter_forms %}
                 {% include 'edwoca/partials/expression/meter_form.html' %}
             {% endfor %}
