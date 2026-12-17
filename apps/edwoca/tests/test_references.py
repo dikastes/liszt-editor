@@ -64,6 +64,35 @@ class WorkReferencesTest(TestCase):
         self.assertRedirects(remove_response, url)
         self.assertFalse(ReferenceWork.objects.filter(pk=relation.pk).exists())
 
+    def test_non_music_reference_type_is_fixed_to_inspired(self):
+        dmont_work = DmontWork.objects.create(
+            name='Novel',
+            category=DmontWork.Category.LITERATURE,
+        )
+        relation = ReferenceWork.objects.create(
+            work=self.work,
+            reference_work=dmont_work,
+            reference_type='FA',
+        )
+        url = reverse('edwoca:work_references', kwargs={'pk': self.work.pk})
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        form = response.context['reference_work_forms'][0]
+        self.assertTrue(form.fields['reference_type'].disabled)
+        self.assertContains(response, 'disabled')
+
+        response = self.client.post(
+            url,
+            {
+                'private_reference_comment': '',
+                f'reference-work-{relation.pk}-reference_type': 'FA',
+            },
+        )
+        self.assertRedirects(response, url)
+        relation.refresh_from_db()
+        self.assertEqual(relation.reference_type, 'IN')
+
 
 class ExpressionReferencesTest(TestCase):
 
@@ -158,13 +187,44 @@ class ExpressionReferencesTest(TestCase):
         self.assertEqual(relation.reference_type, 'FA')
         self.assertEqual(self.expression.private_reference_comment, 'Reference note')
 
+    def test_non_music_reference_type_is_fixed_to_inspired(self):
+        dmont_work = DmontWork.objects.create(
+            name='Painting',
+            category=DmontWork.Category.VISUAL_ARTS,
+        )
+        relation = ExpressionReferenceWork.objects.create(
+            expression=self.expression,
+            reference_work=dmont_work,
+            reference_type='FA',
+        )
+        url = reverse(
+            'edwoca:expression_references',
+            kwargs={'pk': self.expression.pk},
+        )
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        form = response.context['reference_work_forms'][0]
+        self.assertTrue(form.fields['reference_type'].disabled)
+
+        response = self.client.post(
+            url,
+            {
+                'private_reference_comment': '',
+                f'reference-work-{relation.pk}-reference_type': 'FA',
+            },
+        )
+        self.assertRedirects(response, url)
+        relation.refresh_from_db()
+        self.assertEqual(relation.reference_type, 'IN')
+
     def test_remove_references(self):
         associations = [
             (
                 ExpressionReferenceWork,
                 'work',
                 'reference_work',
-                self.dmad_work,
+                self.dmont_work,
             ),
             (
                 ExpressionReferencePerson,

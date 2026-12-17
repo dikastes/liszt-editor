@@ -500,3 +500,16 @@ class ExpressionReferenceWorkForm(GenericAsDaisyMixin, ModelForm):
                 'form': 'form'
             })
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reference_work = self.instance.reference_work if self.instance else None
+        is_music = (
+            reference_work is not None
+            and reference_work.category == 'music'
+        )
+        if not is_music:
+            inspired = BaseReferenceWork.ReferenceType.INSPIRED
+            self.fields['reference_type'].disabled = True
+            self.fields['reference_type'].initial = inspired
+            self.initial['reference_type'] = inspired
