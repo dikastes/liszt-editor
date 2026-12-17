@@ -41,5 +41,5 @@ class MediumOfPerformanceAdmin(admin.ModelAdmin):
 
 @admin.register(MediumOfPerformanceInstrument)
 class MediumOfPerformanceInstrumentAdmin(admin.ModelAdmin):
-    list_display = ['medium_of_performance', 'instrument', 'quantity']
-    search_fields = ['instrument__name', 'medium_of_performance__name']
+    list_display = ['medium_of_performance', 'instrument', 'quantity', 'tuning']
+    search_fields = ['instrument__name', 'medium_of_performance__name', 'tuning']

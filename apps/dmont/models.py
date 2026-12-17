@@ -5,6 +5,16 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 
+class Note(models.TextChoices):
+    A = 'A', _('A')
+    B = 'B', _('B')
+    C = 'C', _('C')
+    D = 'D', _('D')
+    E = 'E', _('E')
+    F = 'F', _('F')
+    G = 'G', _('G')
+
+
 class Genre(models.Model):
     genre_name = models.CharField(
         max_length=200,
@@ -225,9 +235,9 @@ class MediumOfPerformanceInstrument(models.Model):
         validators=[MinValueValidator(1)],
         verbose_name=_('quantity')
     )
-
     tuning = models.CharField(
-        max_length=200,
+        max_length=1,
+        choices=Note.choices,
         null=True,
         blank=True,
         verbose_name=_('tuning')
@@ -238,10 +248,6 @@ class MediumOfPerformanceInstrument(models.Model):
         verbose_name = _('medium of performance instrument')
         verbose_name_plural = _('medium of performance instruments')
         constraints = [
-            models.UniqueConstraint(
-                fields=['medium_of_performance', 'instrument'],
-                name='unique_instrument_per_medium_of_performance'
-            ),
             models.CheckConstraint(
                 condition=Q(quantity__gt=0) | Q(quantity__isnull=True),
                 name='medium_of_performance_instrument_quantity_positive'
@@ -267,5 +273,6 @@ class MediumOfPerformanceInstrument(models.Model):
         return ' '.join(filter(None, [
             str(self.medium_of_performance),
             str(self.instrument),
-            str(self.quantity)
+            str(self.quantity),
+            self.tuning
         ]))

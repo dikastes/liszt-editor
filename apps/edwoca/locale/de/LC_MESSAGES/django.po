@@ -2609,3 +2609,6 @@ msgstr "Metrum hinzufügen"
 
 msgid "remove meter"
 msgstr "Metrum entfernen"
+
+msgid "musical note"
+msgstr "Note"

@@ -141,6 +141,9 @@ msgstr "Musik"
 msgid "search works"
 msgstr "Werke durchsuchen"
 
+msgid "tuning"
+msgstr "Stimmung"
+
 msgid "visual arts"
 msgstr "Bildende Kunst"
 

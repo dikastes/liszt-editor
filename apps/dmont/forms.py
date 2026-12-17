@@ -52,7 +52,7 @@ class MediumOfPerformanceForm(DmontModelForm):
 class MediumOfPerformanceInstrumentForm(DmontModelForm):
     class Meta:
         model = MediumOfPerformanceInstrument
-        fields = ['instrument', 'quantity']
+        fields = ['instrument', 'quantity', 'tuning']
 
 
 MediumOfPerformanceInstrumentFormSet = inlineformset_factory(

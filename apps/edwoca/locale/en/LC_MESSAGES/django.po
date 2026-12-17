@@ -1603,3 +1603,6 @@ msgstr ""
 #: apps/edwoca/views/manifestation/title.py:203
 msgid "search place"
 msgstr ""
+
+msgid "musical note"
+msgstr "note"

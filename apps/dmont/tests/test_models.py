@@ -8,6 +8,7 @@ from ..models import (
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
+    Note,
     Work,
 )
 
@@ -68,6 +69,19 @@ class DmontModelTest(TestCase):
         )
         self.assertIn('Sinfonie', work.get_index_title())
 
+    def test_medium_of_performance_instrument_stores_tuning(self):
+        medium = MediumOfPerformance.objects.create(name='orchestra')
+        instrument = Instrument.objects.create(name='Violine', abbreviation='vl')
+        assignment = MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            instrument=instrument,
+            quantity=1,
+            tuning=Note.C,
+        )
+
+        self.assertEqual(assignment.tuning, Note.C)
+        self.assertIn('C', assignment.get_index_title())
+
     def test_medium_of_performance_has_name_and_instruments_with_quantity(self):
         medium = MediumOfPerformance.objects.create(name='string orchestra')
         violin = Instrument.objects.create(name='Violine', abbreviation='vl')
@@ -88,21 +102,27 @@ class DmontModelTest(TestCase):
             12,
         )
 
-    def test_instrument_can_only_appear_once_per_medium_of_performance(self):
+    def test_same_instrument_can_appear_multiple_times_with_different_tunings(self):
         medium = MediumOfPerformance.objects.create(name='ensemble')
         instrument = Instrument.objects.create(name='Flöte', abbreviation='fl')
         MediumOfPerformanceInstrument.objects.create(
             medium_of_performance=medium,
             instrument=instrument,
             quantity=2,
+            tuning=Note.C,
         )
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                MediumOfPerformanceInstrument.objects.create(
-                    medium_of_performance=medium,
-                    instrument=instrument,
-                    quantity=1,
-                )
+        MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            instrument=instrument,
+            quantity=1,
+            tuning=Note.G,
+        )
+        assignments = medium.instrument_assignments.filter(instrument=instrument)
+        self.assertEqual(assignments.count(), 2)
+        self.assertEqual(
+            set(assignments.values_list('tuning', flat=True)),
+            {Note.C, Note.G},
+        )
 
     def test_quantity_must_be_positive_at_database_level(self):
         medium = MediumOfPerformance.objects.create(name='ensemble')

@@ -13,6 +13,7 @@ from liszt_util.models import Sortable
 from dmrism.models import BaseContributor, RelatedEntity, BasePersonDedication, BaseCorporationDedication
 from dmrism.models.base import TrackedModel
 from .work import Work
+from dmont.models import Note as DmontNote
 
 class Expression(Sortable, WeBaseClass, TrackedModel):
     working_title = models.TextField(
@@ -443,14 +444,7 @@ class Key(models.Model):
         MAJOR = 'MA', _('Major')
         MINOR = 'MI', _('Minor')
 
-    class Note(models.TextChoices):
-        A = 'A', _('A')
-        B = 'B', _('B')
-        C = 'C', _('C')
-        D = 'D', _('D')
-        E = 'E', _('e')
-        F = 'F', _('F')
-        G = 'G', _('G')
+    Note = DmontNote
 
     class Acc(models.TextChoices):
         NULL = '', ''
@@ -470,7 +464,7 @@ class Key(models.Model):
             max_length=1,
             choices=Note,
             default=Note.C,
-            verbose_name=_('note'),
+            verbose_name=_('musical note'),
             null = True
         )
     accidental = models.CharField(

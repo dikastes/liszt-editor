@@ -7,6 +7,7 @@ from ..models import (
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
+    Note,
     Work,
 )
 from ..search_indexes import (
@@ -346,6 +347,36 @@ class DmontViewTest(TestCase):
             ).exists()
         )
 
+    def test_medium_of_performance_saves_multiple_same_instruments_with_tunings(self):
+        url = self.medium.get_absolute_url()
+        response = self.client.post(
+            url,
+            {
+                'name': 'orchestra',
+                **self._assignment_formset_data(
+                    total_forms=2,
+                    initial_forms=1,
+                    **self._existing_assignment_data(
+                        **{'instrument_assignments-0-tuning': Note.C}
+                    ),
+                    **{
+                        'instrument_assignments-1-instrument': str(self.instrument.pk),
+                        'instrument_assignments-1-quantity': '2',
+                        'instrument_assignments-1-tuning': Note.G,
+                    },
+                ),
+            },
+        )
+        self.assertRedirects(response, url)
+        assignments = self.medium.instrument_assignments.filter(
+            instrument=self.instrument
+        )
+        self.assertEqual(assignments.count(), 2)
+        self.assertEqual(
+            set(assignments.values_list('tuning', flat=True)),
+            {Note.C, Note.G},
+        )
+
     def test_medium_of_performance_rejects_non_positive_quantity(self):
         viola = Instrument.objects.create(name='Viola', abbreviation='va')
         response = self.client.post(self.medium.get_absolute_url(), {
@@ -367,6 +398,30 @@ class DmontViewTest(TestCase):
                 instrument=viola,
             ).exists()
         )
+
+    def test_medium_of_performance_detail_view_saves_tuning(self):
+        url = self.medium.get_absolute_url()
+        page = self.client.get(url)
+        self.assertContains(page, 'instrument_assignments-0-tuning')
+        self.assertContains(page, '<option value="C">C</option>')
+        self.assertNotContains(page, 'scordatura')
+
+        response = self.client.post(
+            url,
+            {
+                'name': 'orchestra',
+                **self._assignment_formset_data(
+                    total_forms=1,
+                    initial_forms=1,
+                    **self._existing_assignment_data(
+                        **{'instrument_assignments-0-tuning': Note.C}
+                    ),
+                ),
+            },
+        )
+        self.assertRedirects(response, url)
+        self.assignment.refresh_from_db()
+        self.assertEqual(self.assignment.tuning, Note.C)
 
     def test_delete_view_removes_genre(self):
         response = self.client.post(
