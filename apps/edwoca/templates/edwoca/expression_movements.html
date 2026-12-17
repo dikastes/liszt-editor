@@ -17,7 +17,7 @@
 
 {% for section in movement_sections %}
     <div class="collapse bg-base-100 my-5 collapse-arrow">
-        <input type="checkbox" />
+        <input type="checkbox" name="{{ open_collapse_string }}" value="{{ section.movement.pk }}" form="form"{% if section.movement.pk in open_collapse_ids %} checked{% endif %} />
         <div class="collapse-title truncate">
             {% if section.form.instance.title %}
                 {{ section.form.instance.title }}

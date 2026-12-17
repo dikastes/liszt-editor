@@ -16,6 +16,7 @@ from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db import transaction
+from urllib.parse import urlencode
 
 from liszt_util.tools import swap_order
 
@@ -360,6 +361,20 @@ def expression_movements(request, pk):
     delete_movement_string = 'delete-movement'
     add_meter_string = 'add-meter'
     delete_meter_string = 'delete-meter'
+    open_collapse_string = 'open-collapse'
+
+    def get_open_collapse_ids(data):
+        open_ids = set()
+        for value in data.getlist(open_collapse_string):
+            try:
+                open_ids.add(int(value))
+            except (TypeError, ValueError):
+                continue
+        return open_ids
+
+    open_collapse_ids = get_open_collapse_ids(
+        request.POST if request.method == 'POST' else request.GET
+    )
 
     context = {
         'object': expression,
@@ -367,7 +382,9 @@ def expression_movements(request, pk):
         'add_movement_string': add_movement_string,
         'delete_movement_string': delete_movement_string,
         'add_meter_string': add_meter_string,
-        'delete_meter_string': delete_meter_string
+        'delete_meter_string': delete_meter_string,
+        'open_collapse_string': open_collapse_string,
+        'open_collapse_ids': open_collapse_ids
     }
 
     def build_movement_sections(data = None):
@@ -428,7 +445,17 @@ def expression_movements(request, pk):
             context.update({'movement_sections': movement_sections})
             return render(request, template, context)
 
-        return redirect('edwoca:expression_movements', pk = expression.pk)
+        url = str(reverse_lazy('edwoca:expression_movements', kwargs={'pk': expression.pk}))
+        existing_open_ids = expression.movements.filter(
+            pk__in = open_collapse_ids
+        ).values_list('pk', flat = True)
+        params = urlencode([
+            (open_collapse_string, movement_pk)
+            for movement_pk in sorted(existing_open_ids)
+        ])
+        if params:
+            url = f'{url}?{params}'
+        return redirect(url)
 
     else:
         movement_sections = build_movement_sections()

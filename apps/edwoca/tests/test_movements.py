@@ -145,6 +145,29 @@ class MovementMeterTest(TestCase):
             html,
         )
 
+    def test_open_collapses_are_preserved_on_post(self):
+        url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
+        other_movement = Movement.objects.create(expression=self.expression)
+
+        response = self.client.post(url, {
+            f'movement-{self.movement.pk}-title': 'Satz 1',
+            'open-collapse': self.movement.pk,
+        })
+
+        expected_url = f'{url}?open-collapse={self.movement.pk}'
+        self.assertRedirects(response, expected_url)
+
+        response = self.client.get(expected_url)
+        html = response.content.decode()
+        self.assertIn(
+            f'value="{self.movement.pk}" form="form" checked',
+            html,
+        )
+        self.assertNotIn(
+            f'value="{other_movement.pk}" form="form" checked',
+            html,
+        )
+
     def test_movement_metronome_can_be_saved_and_rendered(self):
         url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
         prefix = f'movement-{self.movement.pk}'
