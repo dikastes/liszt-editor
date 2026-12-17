@@ -4,6 +4,7 @@ error.log*
 
 # local prompts/notes
 *.md
+!README.md
 
 # Whoosh index
 
