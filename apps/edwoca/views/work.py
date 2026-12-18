@@ -8,6 +8,7 @@ from ..forms.work import *
 from ..forms.expression import ExpressionCreateForm
 from ..models import Manifestation
 from dmad_on_django.models import Person, Place, Corporation, Status
+from dmont.models import Genre
 from edwoca.forms import EdwocaSearchForm
 from bib.models import ZotItem
 from ..models.letter import Letter
@@ -61,6 +62,7 @@ def work_update(request, pk):
     work = get_object_or_404(Work, pk = pk)
     add_tag_string = 'add-tag'
     remove_tag_string = 'remove-tag'
+    remove_genre_string = 'remove-genre'
     delete_expression_string = 'delete-expression'
     add_expression_string = 'add-expression'
     foreign_catalog_number_string = 'foreign-catalog-number'
@@ -71,6 +73,7 @@ def work_update(request, pk):
     context = {
         'add_tag_string': add_tag_string,
         'remove_tag_string': remove_tag_string,
+        'remove_genre_string': remove_genre_string,
         'delete_expression_string': delete_expression_string,
         'add_expression_string': add_expression_string,
         'add_foreign_catalog_number_string': add_foreign_catalog_number_string,
@@ -120,6 +123,11 @@ def work_update(request, pk):
                     tag = get_object_or_404(Tag, pk = tag_pk)
                     tag.works.remove(work)
                     tag.save()
+
+                if remove_genre_string in request.POST:
+                    genre_pk = request.POST.get(remove_genre_string)
+                    genre = get_object_or_404(Genre, pk = genre_pk)
+                    work.genres.remove(genre)
             if add_expression_requested:
                 return redirect('edwoca:expression_create', pk = pk)
         else:

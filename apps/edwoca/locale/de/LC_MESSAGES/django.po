@@ -350,6 +350,16 @@ msgstr "LQWV-Nummer"
 msgid "GND number"
 msgstr "GND-Nummer"
 
+#: apps/edwoca/models/work.py:63
+msgid "genres"
+msgstr "Gattungen"
+
+msgid "genre"
+msgstr "Gattung"
+
+msgid "search genres"
+msgstr "Gattungen durchsuchen"
+
 #: apps/edwoca/models/expression.py:35
 msgid "opus number"
 msgstr "Opusnummer"

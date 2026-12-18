@@ -59,6 +59,12 @@ class Work(WeBaseClass, TrackedModel):
             'dmad.Person',
             through = 'WorkContributor'
         )
+    genres = models.ManyToManyField(
+            'dmont.Genre',
+            blank = True,
+            related_name = 'works',
+            verbose_name = _('genres')
+        )
     bib = models.ManyToManyField(
             'bib.ZotItem',
             through = 'WorkBib'

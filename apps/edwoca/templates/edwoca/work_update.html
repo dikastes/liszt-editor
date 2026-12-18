@@ -43,9 +43,39 @@
 
 {{ form.gnd_id_as_daisy }}
 
-<p>
-    🚧 Gattung 🚧
-</p>
+{% translate 'genre' as genre_label %}
+{% translate 'search genres' as search_genres_placeholder %}
+
+<h3 class="my-5">
+    {% translate 'genres' %}
+</h3>
+
+{% for genre in object.genres.all %}
+    <div class="flex my-5 items-end gap-5">
+        <label class="flex-1 form-control">
+            <div class="label">
+                <span class="label-text">
+                    {{ genre_label }}
+                </span>
+            </div>
+            <div class="pseudo-input flex items-center border border-black">
+                {{ genre }}
+            </div>
+        </label>
+        <button
+            class="flex-0 btn btn-outline btn-primary"
+            name="{{ remove_genre_string }}"
+            value="{{ genre.pk }}"
+            form="form"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
+
+<div id="search-container-work-{{ object.id }}-genres" class="my-5">
+    {% include 'edwoca/partials/htmx/search.html' with label=genre_label search_type='genre' field_name='genres' app='edwoca' model_name='work' target_app='dmont' target_model='genre' id=object.id placeholder=search_genres_placeholder multiplicity='multiple' %}
+</div>
 
 <h2 class="my-5">
     {% translate 'expressions' %}

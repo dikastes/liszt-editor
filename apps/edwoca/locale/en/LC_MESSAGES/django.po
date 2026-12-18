@@ -226,6 +226,16 @@ msgstr ""
 msgid "GND number"
 msgstr ""
 
+#: apps/edwoca/models/work.py:63
+msgid "genres"
+msgstr ""
+
+msgid "genre"
+msgstr ""
+
+msgid "search genres"
+msgstr ""
+
 #: apps/edwoca/models/expression.py:19
 msgid "incipit music"
 msgstr ""

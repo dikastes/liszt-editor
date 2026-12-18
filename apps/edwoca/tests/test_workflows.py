@@ -5,6 +5,7 @@ from django.urls import reverse
 from dmad_on_django.models import Corporation, Period
 from dmrism.models import ItemSignature, Publication, RelatedExpression
 
+from dmont.models import Genre
 from ..models import (
     Expression,
     Letter,
@@ -235,6 +236,41 @@ class WorkWorkflowTest(TestCase):
         self.assertFalse(
             WorkForeignCatalogNumber.objects.filter(pk=catalog_number.pk).exists()
         )
+
+    def test_work_update_has_genre_search_and_supports_genres(self):
+        work = Work.objects.create()
+        genre = Genre.objects.create(genre_name='Sinfonie')
+
+        response = self.client.get(
+            reverse('edwoca:work_update', kwargs={'pk': work.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'LQWV-Nummer')
+        self.assertContains(response, 'GND-Nummer')
+        self.assertContains(response, 'Gattung')
+        self.assertContains(response, f'id="search-container-work-{work.pk}-genres"')
+        self.assertContains(response, '"target_model": "genre"')
+        self.assertContains(response, '"field_name": "genres"')
+
+        response = self.client.post(
+            reverse('edwoca:htmx_update'),
+            {
+                'app': 'edwoca',
+                'model_name': 'work',
+                'target_app': 'dmont',
+                'target_model': 'genre',
+                'model_id': work.pk,
+                'target_model_id': genre.pk,
+                'field_name': 'genres',
+                'label': 'genre',
+                'multiplicity': 'multiple',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(work, genre.works.all())
+
+        self.update_work(work, **{'remove-genre': str(genre.pk)})
+        self.assertNotIn(work, genre.works.all())
 
     def test_work_update_rolls_back_expression_deletion_on_form_error(self):
         work = Work.objects.create()
