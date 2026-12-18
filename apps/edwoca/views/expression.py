@@ -61,6 +61,7 @@ def expression_create(request):
                     template_manifestation.private_head_comment
                 )
                 expression.save()
+                expression.manifestations.add(template_manifestation)
             return redirect('edwoca:expression_update', pk=expression.pk)
         context = {
             'form': form,

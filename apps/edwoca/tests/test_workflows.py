@@ -220,6 +220,9 @@ class WorkWorkflowTest(TestCase):
             expression.private_head_comment,
             template_manifestation.private_head_comment,
         )
+        self.assertTrue(
+            expression.manifestations.filter(pk=template_manifestation.pk).exists()
+        )
 
     def test_expression_create_with_invalid_template_creates_nothing(self):
         work = Work.objects.create()
@@ -382,6 +385,27 @@ class ExpressionCreationWorkflowTest(TestCase):
         self.assertRedirects(
             response,
             reverse('edwoca:expression_update', kwargs={'pk': expression.pk}),
+        )
+
+    def test_expression_create_links_template_manifestation(self):
+        url = reverse('edwoca:expression_create')
+        template_manifestation = Manifestation.objects.create(
+            source_title='Vorlagendruck',
+            private_head_comment='Kommentar der Vorlage',
+        )
+
+        response = self.client.post(
+            url,
+            {'template_manifestation': template_manifestation.pk},
+        )
+
+        expression = Expression.objects.get()
+        self.assertRedirects(
+            response,
+            reverse('edwoca:expression_update', kwargs={'pk': expression.pk}),
+        )
+        self.assertTrue(
+            expression.manifestations.filter(pk=template_manifestation.pk).exists()
         )
 
     def test_expression_update_has_work_search_and_links_existing_work(self):

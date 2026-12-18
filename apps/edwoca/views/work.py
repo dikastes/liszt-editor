@@ -385,6 +385,7 @@ def work_expression_create(request, pk):
                 )
                 expression.private_head_comment = template_manifestation.private_head_comment
                 expression.save()
+                expression.manifestations.add(template_manifestation)
             return redirect('edwoca:work_relations', pk=pk)
         context = {
             'form': form,
