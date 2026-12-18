@@ -36,6 +36,39 @@ class ExpressionTitleTest(TestCase):
         self.assertContains(response, 'Vollständigkeit')
         self.assertContains(response, '🚧 GND-Nummer 🚧')
 
+    def test_work_and_expression_navigation_lists_related_entries(self):
+        work = Work.objects.create()
+        expression = Expression.objects.create(work=work)
+        sibling_expression = Expression.objects.create(work=work)
+
+        work_response = self.client.get(
+            reverse('edwoca:work_update', kwargs={'pk': work.pk})
+        )
+        self.assertContains(
+            work_response,
+            reverse('edwoca:work_update', kwargs={'pk': work.pk}),
+        )
+        self.assertContains(
+            work_response,
+            reverse('edwoca:expression_update', kwargs={'pk': expression.pk}),
+        )
+        self.assertContains(
+            work_response,
+            reverse('edwoca:expression_update', kwargs={'pk': sibling_expression.pk}),
+        )
+
+        expression_response = self.client.get(
+            reverse('edwoca:expression_update', kwargs={'pk': expression.pk})
+        )
+        self.assertContains(
+            expression_response,
+            reverse('edwoca:work_update', kwargs={'pk': work.pk}),
+        )
+        self.assertContains(
+            expression_response,
+            reverse('edwoca:expression_update', kwargs={'pk': sibling_expression.pk}),
+        )
+
     def test_relation_search_labels_are_translated(self):
         work = Work.objects.create()
         expression = Expression.objects.create()

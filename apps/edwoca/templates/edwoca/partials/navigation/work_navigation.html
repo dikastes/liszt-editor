@@ -1,0 +1,95 @@
+{% load i18n %}
+
+<ul class="menu p-0">
+    {% if object.parent_work %}
+        <li class="list-row mb-2">
+            <a
+                href="{% url 'edwoca:work_update' object.parent_work.id %}"
+                title="{{ object.parent_work }}">
+                W-{{ object.parent_work.id }}
+            </a>
+            {% if object.parent_work.expressions.exists %}
+                <ul>
+                    {% for expression in object.parent_work.expressions.all %}
+                        <li>
+                            <a
+                                href="{% url 'edwoca:expression_update' expression.id %}"
+                                title="{{ expression }}">
+                                E-{{ expression.id }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <ul>
+                {% for work in object.parent_work.child_works.all %}
+                    <li>
+                        <a
+                            href="{% url 'edwoca:work_update' work.id %}"
+                            title="{{ work }}"
+                            {% if work.id == object.id %}class="active"{% endif %}>
+                            W-{{ work.id }}
+                        </a>
+                        {% if work.expressions.exists %}
+                            <ul>
+                                {% for expression in work.expressions.all %}
+                                    <li>
+                                        <a
+                                            href="{% url 'edwoca:expression_update' expression.id %}"
+                                            title="{{ expression }}">
+                                            E-{{ expression.id }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </li>
+    {% else %}
+        <li class="list-row mb-2">
+            <a
+                href="{% url 'edwoca:work_update' object.id %}"
+                title="{{ object }}"
+                class="active">
+                W-{{ object.id }}
+            </a>
+            {% if object.expressions.exists %}
+                <ul>
+                    {% for expression in object.expressions.all %}
+                        <li>
+                            <a
+                                href="{% url 'edwoca:expression_update' expression.id %}"
+                                title="{{ expression }}">
+                                E-{{ expression.id }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </li>
+        {% for work in object.child_works.all %}
+            <li>
+                <a
+                    href="{% url 'edwoca:work_update' work.id %}"
+                    title="{{ work }}">
+                    W-{{ work.id }}
+                </a>
+                {% if work.expressions.exists %}
+                    <ul>
+                        {% for expression in work.expressions.all %}
+                            <li>
+                                <a
+                                    href="{% url 'edwoca:expression_update' expression.id %}"
+                                    title="{{ expression }}">
+                                    E-{{ expression.id }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </li>
+        {% endfor %}
+    {% endif %}
+</ul>
