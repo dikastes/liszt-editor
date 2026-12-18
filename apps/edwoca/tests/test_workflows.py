@@ -285,6 +285,40 @@ class WorkWorkflowTest(TestCase):
         self.update_work(work, **{'remove-genre': str(genre.pk)})
         self.assertNotIn(work, genre.works.all())
 
+    def test_work_update_has_expression_search_and_links_existing_expression(self):
+        work = Work.objects.create()
+        expression = Expression.objects.create()
+
+        response = self.client.get(
+            reverse('edwoca:work_update', kwargs={'pk': work.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'id="search-container-work-{work.pk}-expressions"',
+        )
+        self.assertContains(response, '"target_model": "expression"')
+        self.assertContains(response, '"field_name": "expressions"')
+        self.assertContains(response, 'Fassungen durchsuchen')
+
+        response = self.client.post(
+            reverse('edwoca:htmx_update'),
+            {
+                'app': 'edwoca',
+                'model_name': 'work',
+                'target_app': 'edwoca',
+                'target_model': 'expression',
+                'model_id': work.pk,
+                'target_model_id': expression.pk,
+                'field_name': 'expressions',
+                'label': 'Fassung',
+                'multiplicity': 'multiple',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        expression.refresh_from_db()
+        self.assertEqual(expression.work, work)
+
     def test_work_update_rolls_back_expression_deletion_on_form_error(self):
         work = Work.objects.create()
         expression = Expression.objects.create(work=work)
@@ -349,3 +383,37 @@ class ExpressionCreationWorkflowTest(TestCase):
             response,
             reverse('edwoca:expression_update', kwargs={'pk': expression.pk}),
         )
+
+    def test_expression_update_has_work_search_and_links_existing_work(self):
+        expression = Expression.objects.create()
+        work = Work.objects.create()
+
+        response = self.client.get(
+            reverse('edwoca:expression_update', kwargs={'pk': expression.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response,
+            f'id="search-container-expression-{expression.pk}-work"',
+        )
+        self.assertContains(response, '"target_model": "work"')
+        self.assertContains(response, '"field_name": "work"')
+        self.assertContains(response, 'Werke durchsuchen')
+
+        response = self.client.post(
+            reverse('edwoca:htmx_update'),
+            {
+                'app': 'edwoca',
+                'model_name': 'expression',
+                'target_app': 'edwoca',
+                'target_model': 'work',
+                'model_id': expression.pk,
+                'target_model_id': work.pk,
+                'field_name': 'work',
+                'label': 'Werk',
+                'multiplicity': 'single',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        expression.refresh_from_db()
+        self.assertEqual(expression.work, work)

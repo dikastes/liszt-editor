@@ -65,6 +65,11 @@
     <button class="btn btn-outline" form="form" name="{{ add_work_string }}">
         {% translate 'create work' %}
     </button>
+    {% translate 'work' as work_label %}
+    {% translate 'search works' as search_works_placeholder %}
+    <div id="search-container-expression-{{ object.id }}-work" class="my-5">
+        {% include 'edwoca/partials/htmx/search.html' with label=work_label search_type='work' field_name='work' app='edwoca' model_name='expression' target_app='edwoca' target_model='work' id=object.id placeholder=search_works_placeholder search_key='work' %}
+    </div>
 {% endif %}
 
 {% translate 'manuscripts' as manuscripts_label %}

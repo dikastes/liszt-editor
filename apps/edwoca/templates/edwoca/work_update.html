@@ -96,6 +96,13 @@
     </div>
 {% endfor %}
 
+{% translate 'expression' as expression_label %}
+{% translate 'search expressions' as search_expressions_placeholder %}
+
+<div id="search-container-work-{{ object.id }}-expressions" class="my-5">
+    {% include 'edwoca/partials/htmx/search.html' with label=expression_label search_type='expression' field_name='expressions' app='edwoca' model_name='work' target_app='edwoca' target_model='expression' id=object.id placeholder=search_expressions_placeholder multiplicity='multiple' search_key='expressions' %}
+</div>
+
 <div class="flex">
     <div class="flex-1"></div>
     <div class="flex-0">
