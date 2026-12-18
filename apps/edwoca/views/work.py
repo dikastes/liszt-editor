@@ -275,10 +275,16 @@ class WorkSearchView(EdwocaSearchView):
 class WorkContributorsUpdateView(EntityMixin, ContributorsUpdateView):
     model = Work
     form_class = WorkContributorForm
+    include_corporations = True
 
 
 class WorkContributorAddView(ContributorAddView):
     model = WorkContributor
+
+
+class WorkCorporationContributorAddView(ContributorAddView):
+    model = WorkContributor
+    contributor_type = 'corporation'
 
 
 class WorkContributorRemoveView(DeleteView):

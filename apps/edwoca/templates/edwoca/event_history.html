@@ -28,7 +28,7 @@
             {% for contributor_form in entry.contributor_forms %}
                 <div class="flex items-end gap-5 my-3">
                     <div class="flex-1 pseudo-input border border-black bg-white items-center flex">
-                        {{ contributor_form.instance.person }}
+                        {{ contributor_form.instance.contributor }}
                     </div>
                     <div class="flex-0 w-48">
                         {{ contributor_form.role }}
@@ -45,6 +45,10 @@
 
             <div id="search-container-event-{{ entry.event.pk }}-contributors" class="my-5">
                 {% include 'edwoca/partials/htmx/search.html' with label='participants' search_type='person' field_name='contributors' app='edwoca' model_name='event' target_app='dmad' target_model='person' id=entry.event.pk placeholder='search persons' multiplicity='multiple' %}
+            </div>
+
+            <div id="search-container-event-{{ entry.event.pk }}-corporation_contributors" class="my-5">
+                {% include 'edwoca/partials/htmx/search.html' with label='participants' search_type='corporation' field_name='corporation_contributors' app='edwoca' model_name='event' target_app='dmad' target_model='corporation' id=entry.event.pk placeholder='search corporations' multiplicity='multiple' %}
             </div>
 
             <h3 class="my-5">

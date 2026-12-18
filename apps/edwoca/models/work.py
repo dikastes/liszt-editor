@@ -59,6 +59,11 @@ class Work(WeBaseClass, TrackedModel):
             'dmad.Person',
             through = 'WorkContributor'
         )
+    corporation_contributors = models.ManyToManyField(
+            'dmad.Corporation',
+            through = 'WorkContributor',
+            related_name = 'contributing_works'
+        )
     genres = models.ManyToManyField(
             'dmont.Genre',
             blank = True,
@@ -197,8 +202,8 @@ class Work(WeBaseClass, TrackedModel):
         history.text = self.history
 
         contributors = ET.Element('contributor')
-        for contributor in self.contributors.all():
-            contributors.append(contributor)
+        for contributor in self.contributor_relations.all():
+            contributors.append(contributor.to_mei())
 
         work.append(gnd_id)
         work.append(work_catalog_number)
@@ -312,11 +317,45 @@ class ReferenceSubjectTerm(BaseReferenceSubjectTerm):
 
 
 class WorkContributor(BaseContributor):
+    person = models.ForeignKey(
+        'dmad.Person',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='%(class)s_set'
+    )
+    corporation = models.ForeignKey(
+        'dmad.Corporation',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='work_contributor_relations'
+    )
     work = models.ForeignKey(
         'Work',
         on_delete=models.CASCADE,
         related_name='contributor_relations'
     )
+
+    @property
+    def contributor(self):
+        return self.person or self.corporation
+
+    def __str__(self):
+        return f'{self.contributor} ({self.get_role_display()})'
+
+    def to_mei(self):
+        if self.person:
+            return super().to_mei()
+
+        contributor = ET.Element('corpName')
+        contributor.attrib['role'] = self.role
+        contributor.attrib['auth'] = 'GND'
+        contributor.attrib['auth.uri'] = 'd-nb.info/gnd'
+        contributor.attrib['codedval'] = self.corporation.gnd_id
+        contributor.text = self.corporation.get_default_name()
+
+        return contributor
 
 
 class WorkBib(BaseBib):

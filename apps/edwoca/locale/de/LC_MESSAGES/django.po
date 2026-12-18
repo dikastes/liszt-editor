@@ -881,6 +881,15 @@ msgstr "in Arbeit"
 msgid "completeness"
 msgstr "Vollständigkeit"
 
+msgid "persons"
+msgstr "Personen"
+
+msgid "corporations"
+msgstr "Körperschaften"
+
+msgid "a contributor must be either a person or a corporation"
+msgstr "Ein Beteiligter muss entweder eine Person oder eine Körperschaft sein"
+
 #: apps/edwoca/templates/edwoca/expression_relations.html:31
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:52
 #: apps/edwoca/templates/edwoca/work_relations.html:44

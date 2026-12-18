@@ -17,7 +17,7 @@
             – {{ event.places.all|join:", " }}
         {% endif %}
         {% for contributor in event.contributor_relations.all %}
-            – {{ contributor.person }} ({{ contributor.get_role_display }})
+            – {{ contributor.contributor }} ({{ contributor.get_role_display }})
         {% endfor %}
     </p>
 {% endfor %}

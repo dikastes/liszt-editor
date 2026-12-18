@@ -227,8 +227,24 @@ class WorkHeadCommentForm(ModelForm, SimpleFormMixin):
 class WorkContributorForm(ContributorForm):
     class Meta(ContributorForm.Meta):
         model = WorkContributor
-        fields = ContributorForm.Meta.fields + ['work']
-        widgets = dict(ContributorForm.Meta.widgets, **{ 'work': HiddenInput() })
+        fields = ['person', 'corporation', 'role', 'id', 'work']
+        widgets = dict(
+            ContributorForm.Meta.widgets,
+            **{
+                'corporation': HiddenInput(),
+                'work': HiddenInput()
+            }
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        person = cleaned_data.get('person')
+        corporation = cleaned_data.get('corporation')
+        if bool(person) == bool(corporation):
+            raise forms.ValidationError(
+                _('a contributor must be either a person or a corporation')
+            )
+        return cleaned_data
 
 
 class WorkBibForm(BaseBibForm):

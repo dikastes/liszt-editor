@@ -1,5 +1,5 @@
 {% extends 'edwoca/base.html' %}
-
+{% load i18n %}
 
 {% block content %}
 
@@ -13,9 +13,15 @@
 		{% for contributor in object.contributor_relations.all %}
 			<li>
 				<div class="flex">
-					<a href="{% url 'dmad_on_django:person_update' contributor.person.id %}" class="flex-1">
-						{{ contributor.person }} ({{ contributor.role }})
-					</a>
+					{% if contributor.person %}
+						<a href="{% url 'dmad_on_django:person_update' contributor.person.id %}" class="flex-1">
+							{{ contributor.contributor }} ({{ contributor.get_role_display }})
+						</a>
+					{% elif contributor.corporation %}
+						<a href="{% url 'dmad_on_django:corporation_update' contributor.corporation.id %}" class="flex-1">
+							{{ contributor.contributor }} ({{ contributor.get_role_display }})
+						</a>
+					{% endif %}
 					<form method="post" action="{% url 'edwoca:'|add:entity_type|add:'_contributor_remove' contributor.id %}" class="flex-0">
 						{% csrf_token %}
 						<input type="submit" class="btn btn-small" value="entfernen">
@@ -37,27 +43,47 @@
 			<input type="submit" id="submit-form" class="btn" />
 		</form>
 		
-		<ul>
 		{% if query %}
-			{% for found_contributor in found_contributors %}
-				<li>
-					<a href="{% url 'edwoca:'|add:entity_type|add:'_contributor_add' object.id found_contributor.object.id %}">
-						{{ found_contributor.object }}
-					</a>
-				</li>
-			{% empty %}
-				<li> <em> keine Suchergebnisse </em> </li>
-			{% endfor %}
+			{% if found_contributors %}
+				<h4> {% translate 'persons' %} </h4>
+				<ul>
+				{% for found_contributor in found_contributors %}
+					<li>
+						<a href="{% url 'edwoca:'|add:entity_type|add:'_contributor_add' object.id found_contributor.object.id %}">
+							{{ found_contributor.object }}
+						</a>
+					</li>
+				{% endfor %}
+				</ul>
+			{% endif %}
+			{% if found_corporations %}
+				<h4> {% translate 'corporations' %} </h4>
+				<ul>
+				{% for found_corporation in found_corporations %}
+					<li>
+						<a href="{% url 'edwoca:'|add:entity_type|add:'_corporation_contributor_add' object.id found_corporation.object.id %}">
+							{{ found_corporation.object }}
+						</a>
+					</li>
+				{% endfor %}
+				</ul>
+			{% endif %}
+			{% if not found_contributors and not found_corporations %}
+				<ul>
+					<li> <em> keine Suchergebnisse </em> </li>
+				</ul>
+			{% endif %}
 		{% else %}
-			<li> <em> bitte Suchbegriff eingeben </em> </li>
+			<ul>
+				<li> <em> bitte Suchbegriff eingeben </em> </li>
+			</ul>
 		{% endif %}
-		</ul>
 
 		{% else %}
 
 		<form method="post">
 			{% csrf_token %}
-			{{ person }} mit {{ object }} verknüpfen als:
+			{{ contributor }} mit {{ object }} verknüpfen als:
 			{{ form }}
 			<input type="submit" id="submit-form" class="btn" />
 		</form>

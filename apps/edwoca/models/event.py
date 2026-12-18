@@ -37,6 +37,12 @@ class Event(models.Model):
             related_name = 'events',
             verbose_name = _('participants')
         )
+    corporation_contributors = models.ManyToManyField(
+            'dmad.Corporation',
+            through = 'EventContributor',
+            related_name = 'contributing_events',
+            verbose_name = _('participants')
+        )
     places = models.ManyToManyField(
             'dmad.Place',
             blank = True,
@@ -67,6 +73,15 @@ class EventContributor(models.Model):
     person = models.ForeignKey(
         'dmad.Person',
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='event_contributor_relations'
+    )
+    corporation = models.ForeignKey(
+        'dmad.Corporation',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name='event_contributor_relations'
     )
     role = models.CharField(
@@ -76,5 +91,9 @@ class EventContributor(models.Model):
             verbose_name = _('role')
         )
 
+    @property
+    def contributor(self):
+        return self.person or self.corporation
+
     def __str__(self):
-        return f'{self.person} ({self.get_role_display()})'
+        return f'{self.contributor} ({self.get_role_display()})'

@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Person, Place, Period
-from ..models import Event, EventContributor, Expression, Work
+from dmad_on_django.models import Corporation, Person, Place, Period
+from ..models import Event, EventContributor, Expression, Work, WorkContributor
 
 
 class EventModelTest(TestCase):
@@ -226,6 +226,121 @@ class EventHistoryViewTest(TestCase):
         )
         self.assertRedirects(response, url)
         self.assertFalse(EventContributor.objects.filter(pk=relation.pk).exists())
+
+    def test_event_supports_corporation_contributors(self):
+        url = reverse('edwoca:work_history', kwargs={'pk': self.work.pk})
+        self.client.post(url, {'add-event': ''})
+        event = self.work.events.get()
+        corporation = Corporation.objects.create(interim_designator='Orchestra')
+
+        response = self.client.post(
+            reverse('edwoca:htmx_update'),
+            {
+                'app': 'edwoca',
+                'model_name': 'event',
+                'target_app': 'dmad',
+                'target_model': 'corporation',
+                'model_id': event.pk,
+                'target_model_id': corporation.pk,
+                'field_name': 'corporation_contributors',
+                'label': 'participants',
+                'multiplicity': 'multiple',
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        relation = EventContributor.objects.get(
+            event=event,
+            corporation=corporation,
+        )
+        self.assertIn(corporation, event.corporation_contributors.all())
+        self.assertFalse(event.contributors.filter(pk=self.person.pk).exists())
+
+        data = self._event_post_data(event)
+        data[f'event-contributor-{relation.pk}-role'] = 'WR'
+        response = self.client.post(url, data)
+        self.assertRedirects(response, url)
+        relation.refresh_from_db()
+        self.assertEqual(relation.role, EventContributor.Role.WRITER)
+
+        response = self.client.get(url)
+        self.assertContains(
+            response,
+            f'id="search-container-event-{event.pk}-corporation_contributors"',
+        )
+        self.assertContains(response, 'Orchestra')
+
+        response = self.client.post(url, {'remove-contributor': relation.pk})
+        self.assertRedirects(response, url)
+        self.assertFalse(EventContributor.objects.filter(pk=relation.pk).exists())
+
+    def test_work_supports_corporation_contributors(self):
+        corporation = Corporation.objects.create(interim_designator='Orchestra')
+        add_url = reverse(
+            'edwoca:work_corporation_contributor_add',
+            kwargs={'pk': self.work.pk, 'corporation': corporation.pk},
+        )
+
+        response = self.client.get(add_url)
+        self.assertContains(
+            response,
+            f'name="corporation" value="{corporation.pk}"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'name="work" value="{self.work.pk}"',
+            html=False,
+        )
+
+        response = self.client.post(
+            add_url,
+            {
+                'person': '',
+                'corporation': corporation.pk,
+                'role': WorkContributor.Role.COMPOSER,
+                'work': self.work.pk,
+            },
+        )
+        self.assertRedirects(
+            response,
+            reverse('edwoca:work_contributors', kwargs={'pk': self.work.pk}),
+        )
+        relation = WorkContributor.objects.get(
+            work=self.work,
+            corporation=corporation,
+        )
+        self.assertEqual(relation.role, WorkContributor.Role.COMPOSER)
+        self.assertIn(corporation, self.work.corporation_contributors.all())
+        self.assertFalse(self.work.contributors.exists())
+
+        response = self.client.get(
+            reverse('edwoca:work_contributors', kwargs={'pk': self.work.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Orchestra')
+
+        response = self.client.post(
+            reverse(
+                'edwoca:work_contributor_add',
+                kwargs={'pk': self.work.pk, 'person': self.person.pk},
+            ),
+            {
+                'person': self.person.pk,
+                'corporation': '',
+                'role': WorkContributor.Role.WRITER,
+                'work': self.work.pk,
+            },
+        )
+        self.assertRedirects(
+            response,
+            reverse('edwoca:work_contributors', kwargs={'pk': self.work.pk}),
+        )
+        self.assertTrue(
+            WorkContributor.objects.filter(
+                work=self.work,
+                person=self.person,
+            ).exists()
+        )
 
     def test_open_event_collapses_are_kept_open_after_post(self):
         url = reverse('edwoca:work_history', kwargs={'pk': self.work.pk})

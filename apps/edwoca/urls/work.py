@@ -23,6 +23,7 @@ urlpatterns = [
     path('<int:pk>/dedication/<int:dedication_id>/remove_place/', views.work_dedication_remove_place, name='work_dedication_remove_place'),
     path('<int:pk>/contributors', views.WorkContributorsUpdateView.as_view(), name = 'work_contributors'),
     path('<int:pk>/contributors/addcontributor/<int:person>', views.WorkContributorAddView.as_view(), name = 'work_contributor_add'),
+    path('<int:pk>/contributors/addcorporation/<int:corporation>', views.WorkCorporationContributorAddView.as_view(), name = 'work_corporation_contributor_add'),
     path('removecontributor/<int:pk>', views.WorkContributorRemoveView.as_view(), name = 'work_contributor_remove'),
     path('<int:pk>/history', views.WorkHistoryUpdateView.as_view(), name = 'work_history'),
     path('<int:pk>/bibliography', views.WorkBibliographyUpdateView.as_view(), name = 'work_bibliography'),

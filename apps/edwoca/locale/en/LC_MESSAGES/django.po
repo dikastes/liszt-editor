@@ -1665,3 +1665,12 @@ msgstr ""
 
 msgid "completeness"
 msgstr ""
+
+msgid "persons"
+msgstr ""
+
+msgid "corporations"
+msgstr ""
+
+msgid "a contributor must be either a person or a corporation"
+msgstr ""

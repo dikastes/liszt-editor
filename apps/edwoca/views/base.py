@@ -277,7 +277,7 @@ class EventHistoryUpdateView(EntityMixin, UpdateView):
             else:
                 event_form = edwoca_forms.EventForm(instance=event, prefix=prefix)
             contributor_forms = []
-            for relation in event.contributor_relations.select_related('person').order_by('pk'):
+            for relation in event.contributor_relations.select_related('person', 'corporation').order_by('pk'):
                 contributor_prefix = f'event-contributor-{relation.pk}'
                 if data is not None:
                     contributor_form = edwoca_forms.EventContributorForm(data, instance=relation, prefix=contributor_prefix)
@@ -499,6 +499,7 @@ class RelatedEntityAddView(FormView):
 
 class ContributorsUpdateView(UpdateView):
     template_name = 'edwoca/contributor_update.html'
+    include_corporations = False
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -508,13 +509,17 @@ class ContributorsUpdateView(UpdateView):
 
         if search_form.is_valid() and search_form.cleaned_data.get('q'):
             context['query'] = search_form.cleaned_data.get('q')
-            context["found_contributors"] = search_form.search().models(Person)
+            results = search_form.search()
+            context["found_contributors"] = results.models(Person)
+            if self.include_corporations:
+                context["found_corporations"] = results.models(Corporation)
 
         return context
 
 
 class ContributorAddView(EntityMixin, FormView):
     template_name = 'edwoca/contributor_update.html'
+    contributor_type = 'person'
 
     def get_form_name(self):
         return f"{self.model.__name__}Form"
@@ -530,7 +535,7 @@ class ContributorAddView(EntityMixin, FormView):
 
         kwargs['initial'] = {
             f"{self.get_model_name()}": self.kwargs['pk'],
-            'person': self.kwargs['person'],
+            self.contributor_type: self.kwargs[self.contributor_type],
         }
         return kwargs
 
@@ -541,7 +546,10 @@ class ContributorAddView(EntityMixin, FormView):
         context = super().get_context_data(**kwargs)
         model = getattr(edwoca_models, snake_to_camel_case(self.get_model_name()))
         context['show_search_form'] = False
-        context['person'] = Person.objects.get(pk=self.kwargs['person'])
+        contributor_model = Person if self.contributor_type == 'person' else Corporation
+        contributor = contributor_model.objects.get(pk=self.kwargs[self.contributor_type])
+        context[self.contributor_type] = contributor
+        context['contributor'] = contributor
         context['object'] = model.objects.get(pk=self.kwargs["pk"])
         context['entity_type'] = self.get_model_name()
         return context
