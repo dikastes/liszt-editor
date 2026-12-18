@@ -30,13 +30,15 @@ class Work(WeBaseClass, TrackedModel):
             max_length=20,
             unique=True,
             null=True,
-            blank=True
+            blank=True,
+            verbose_name = _('GND number')
         )
     work_catalog_number = models.CharField(
             max_length=20,
             unique=True,
             null=True,
-            blank=True
+            blank=True,
+            verbose_name = _('work catalog number')
         )
     related_work = models.ManyToManyField(
             'Work',

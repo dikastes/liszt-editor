@@ -218,12 +218,19 @@ msgstr ""
 msgid "private head comment"
 msgstr ""
 
-#: apps/edwoca/models/expression.py:16
+#: apps/edwoca/models/expression.py:16 apps/edwoca/models/work.py:35
 msgid "work catalog number"
+msgstr ""
+
+#: apps/edwoca/models/work.py:29
+msgid "GND number"
 msgstr ""
 
 #: apps/edwoca/models/expression.py:19
 msgid "incipit music"
+msgstr ""
+
+msgid "musical incipit"
 msgstr ""
 
 #: apps/edwoca/models/expression.py:22
@@ -1635,4 +1642,16 @@ msgid "search template manifestation"
 msgstr ""
 
 msgid "create expression"
+msgstr ""
+
+msgid "parent work"
+msgstr ""
+
+msgid "parent expression"
+msgstr ""
+
+msgid "under construction"
+msgstr ""
+
+msgid "completeness"
 msgstr ""

@@ -28,14 +28,16 @@
         </div>
     </div>
 {% else %}
-    {% include 'edwoca/partials/htmx/search.html' with label='parent expression' search_type='expression' field_name='parent_expression' app='edwoca' model_name='expression' target_app='edwoca' target_model='expression' target_id='expression' id=object.id placeholder='search expressions' %}
+    {% translate 'parent expression' as parent_expression_label %}
+    {% translate 'search expressions' as search_expressions_placeholder %}
+    {% include 'edwoca/partials/htmx/search.html' with label=parent_expression_label search_type='expression' field_name='parent_expression' app='edwoca' model_name='expression' target_app='edwoca' target_model='expression' target_id='expression' id=object.id placeholder=search_expressions_placeholder %}
 {% endif %}
 
 <h2>
     {% translate 'sibling relations' %}
 </h2>
 
-<p class="note"> 🚧 under construction 🚧 </p>
+<p class="note"> 🚧 {% translate 'under construction' %} 🚧 </p>
 
 {% if object.child_expressions.count %}
     <h2>

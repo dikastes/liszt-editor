@@ -342,9 +342,13 @@ msgstr "<Handschrift>"
 msgid "private head comment"
 msgstr "Kommentar"
 
-#: apps/edwoca/models/expression.py:29
+#: apps/edwoca/models/expression.py:29 apps/edwoca/models/work.py:35
 msgid "work catalog number"
-msgstr "Werkverzeichnisnummer"
+msgstr "LQWV-Nummer"
+
+#: apps/edwoca/models/work.py:29
+msgid "GND number"
+msgstr "GND-Nummer"
 
 #: apps/edwoca/models/expression.py:35
 msgid "opus number"
@@ -352,6 +356,9 @@ msgstr "Opusnummer"
 
 #: apps/edwoca/models/expression.py:38
 msgid "incipit music"
+msgstr "musikalisches Incipit"
+
+msgid "musical incipit"
 msgstr "musikalisches Incipit"
 
 #: apps/edwoca/models/expression.py:41
@@ -851,6 +858,18 @@ msgstr "Werk anlegen"
 #: apps/edwoca/templates/edwoca/work_relations.html:40
 msgid "parent relations"
 msgstr "übergeordnete Bezüge"
+
+msgid "parent work"
+msgstr "übergeordnetes Werk"
+
+msgid "parent expression"
+msgstr "übergeordnete Fassung"
+
+msgid "under construction"
+msgstr "in Arbeit"
+
+msgid "completeness"
+msgstr "Vollständigkeit"
 
 #: apps/edwoca/templates/edwoca/expression_relations.html:31
 #: apps/edwoca/templates/edwoca/manifestation_relations.html:52

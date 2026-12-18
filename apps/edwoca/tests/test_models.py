@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from ..models import (
     Expression,
+    Work,
 )
 
 
@@ -29,6 +30,27 @@ class ExpressionTitleTest(TestCase):
             response,
             '&lt;&lt; ohne Titel &gt;&gt;',
         )
+        self.assertContains(response, 'LQWV-Nummer')
+        self.assertContains(response, 'GND-Nummer')
+        self.assertContains(response, 'musikalisches Incipit')
+        self.assertContains(response, 'Vollständigkeit')
+        self.assertContains(response, '🚧 GND-Nummer 🚧')
+
+    def test_relation_search_labels_are_translated(self):
+        work = Work.objects.create()
+        expression = Expression.objects.create()
+
+        work_response = self.client.get(
+            reverse('edwoca:work_relations', kwargs={'pk': work.pk})
+        )
+        self.assertContains(work_response, 'übergeordnetes Werk')
+        self.assertContains(work_response, 'Werke durchsuchen')
+
+        expression_response = self.client.get(
+            reverse('edwoca:expression_relations', kwargs={'pk': expression.pk})
+        )
+        self.assertContains(expression_response, 'übergeordnete Fassung')
+        self.assertContains(expression_response, 'Fassungen durchsuchen')
 
 
 """
