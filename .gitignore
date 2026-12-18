@@ -2,6 +2,9 @@
 
 error.log*
 
+# local docs
+/docs/
+
 # local prompts/notes
 *.md
 !README.md
