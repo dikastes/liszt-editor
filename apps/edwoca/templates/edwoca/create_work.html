@@ -1,18 +1,17 @@
 {% extends 'edwoca/base.html' %}
 
 {% block content %}
-<div class="bg-white border border-base-300 p-5">
-    <h2 class="card-title mt-0">Neues Werk anlegen</h2>
+<h2 class="my-5">Neues Werk anlegen</h2>
 
-    <form method="post" class="mt-5 mx-2">
-        {% csrf_token %}
-        <label class="input input-bordered flex items-center gap-2">
-            {{ form.temporary_title.label }}
-            <input type="text" name="{{ form.temporary_title.name }}" id="{{ form.temporary_title.id_for_label }}" class="grow" placeholder="{{ form.temporary_title.label }}">
-        </label>
+<form method="post" class="mt-5 mx-2">
+    {% csrf_token %}
+    <label class="form-control w-full my-5">
+        <div class="label">
+            <span class="label-text">{{ form.temporary_title.label }}</span>
+        </div>
+        {{ form.temporary_title }}
+    </label>
 
-        <input type="submit" id="submit-form" value="Speichern" class="hidden">
-    </form>
-
-</div>
+    <input type="submit" id="submit-form" value="Speichern" class="hidden">
+</form>
 {% endblock %}

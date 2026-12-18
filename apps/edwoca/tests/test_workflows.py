@@ -137,6 +137,19 @@ class WorkWorkflowTest(TestCase):
         self.assertEqual(Work.objects.count(), 0)
         self.assertEqual(WorkTitle.objects.count(), 0)
 
+    def test_work_create_form_has_label_outside_and_borderless_field(self):
+        response = self.client.get(reverse('edwoca:work_create'))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('<span class="label-text">Temporärer Titel</span>', html)
+        self.assertIn(
+            'class="input w-full bg-white border-none"',
+            html,
+        )
+        self.assertNotIn('input-bordered', html)
+        self.assertNotIn('border-base-300', html)
+
     def update_work(self, work, **extra_data):
         data = {
             'work_catalog_number': '',

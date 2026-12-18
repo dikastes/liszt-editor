@@ -255,7 +255,7 @@ class WorkBibForm(BaseBibForm):
 
 
 class WorkCreateForm(GenericAsDaisyMixin, forms.Form):
-    temporary_title = forms.CharField(label='Temporärer Titel', max_length=255, required=True, widget=TextInput(attrs={'class': 'input input-bordered w-full'}))
+    temporary_title = forms.CharField(label='Temporärer Titel', max_length=255, required=True, widget=TextInput(attrs={'class': 'input w-full bg-white border-none'}))
 
 
 class WorkForeignCatalogNumberForm(BaseForeingCatalogNumberForm):
