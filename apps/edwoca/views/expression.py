@@ -111,6 +111,7 @@ def expression_update(request, pk):
     foreign_catalog_number_string = 'foreign-catalog-number'
     add_foreign_catalog_number_string = f'add-{foreign_catalog_number_string}'
     remove_foreign_catalog_number_string = f'remove-{foreign_catalog_number_string}'
+    remove_manifestation_string = 'remove-manifestation'
     template = 'edwoca/expression_update.html'
 
     context = {
@@ -120,6 +121,9 @@ def expression_update(request, pk):
         'remove_tag_string': remove_tag_string,
         'add_foreign_catalog_number_string': add_foreign_catalog_number_string,
         'remove_foreign_catalog_number_string': remove_foreign_catalog_number_string,
+        'remove_manifestation_string': remove_manifestation_string,
+        'manuscripts': expression.manifestations.filter(is_singleton=True),
+        'prints': expression.manifestations.filter(is_singleton=False),
         'entity_type': 'expression',
         'tags': Tag.objects.all()
     }
@@ -151,6 +155,14 @@ def expression_update(request, pk):
             tag = get_object_or_404(Tag, pk = tag_pk)
             tag.expressions.remove(expression)
             tag.save()
+
+        if remove_manifestation_string in request.POST:
+            manifestation_pk = request.POST.get(remove_manifestation_string)
+            manifestation = get_object_or_404(
+                expression.manifestations,
+                pk=manifestation_pk,
+            )
+            expression.manifestations.remove(manifestation)
 
         form = ExpressionForm(request.POST, instance=expression)
 

@@ -371,6 +371,18 @@ msgstr "musikalisches Incipit"
 msgid "musical incipit"
 msgstr "musikalisches Incipit"
 
+msgid "condition"
+msgstr "Zustand"
+
+msgid "fragmentary"
+msgstr "fragmentarisch"
+
+msgid "virtual"
+msgstr "virtuell"
+
+msgid "not transmitted"
+msgstr "nicht überliefert"
+
 #: apps/edwoca/models/expression.py:41
 msgid "incipit text"
 msgstr "Textincipit"

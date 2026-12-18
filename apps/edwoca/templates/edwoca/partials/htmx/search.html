@@ -1,4 +1,5 @@
 {% load i18n %}
+{% firstof search_key field_name as result_key %}
 <div class="search-container mb-4">
     <label class="label">
         <span class="label-text">{% translate label %}</span>
@@ -12,8 +13,8 @@
             placeholder="{% translate placeholder %}"
             hx-get="{% url 'edwoca:htmx_search' %}"
             hx-trigger="input delay:300ms"
-            hx-target="#results-{{ model_name }}-{{ id }}-{{ field_name }}"
-            hx-indicator="#indicator-{{ model_name }}-{{ id }}-{{ field_name }}"
+            hx-target="#results-{{ model_name }}-{{ id }}-{{ result_key }}"
+            hx-indicator="#indicator-{{ model_name }}-{{ id }}-{{ result_key }}"
             hx-vals='{
                 "app": "{{ app }}",
                 "target_app": "{{ target_app|default:"dmad" }}",
@@ -23,12 +24,14 @@
                 "search_type": "{{ search_type }}",
                 "field_name": "{{ field_name }}",
                 "multiplicity": "{{ multiplicity }}",
-                "label": "{{ label }}"
+                "label": "{{ label }}",
+                "search_key": "{{ search_key }}",
+                "is_singleton": "{{ is_singleton }}"
             }'
         >
-        <span id="indicator-{{ model_name }}-{{ id }}-{{ field_name }}" class="htmx-indicator loading loading-spinner loading-sm absolute right-3"></span>
+        <span id="indicator-{{ model_name }}-{{ id }}-{{ result_key }}" class="htmx-indicator loading loading-spinner loading-sm absolute right-3"></span>
     </div>
-    <div id="results-{{ model_name }}-{{ id }}-{{ field_name }}">
+    <div id="results-{{ model_name }}-{{ id }}-{{ result_key }}">
         <ul class="p-0 max-h-48 bg-white overflow-auto empty:hidden shadow-lg">
         </ul>
     </div>

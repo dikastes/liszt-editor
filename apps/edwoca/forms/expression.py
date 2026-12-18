@@ -68,6 +68,7 @@ class ExpressionForm(ModelForm):
         fields = [
             'work_catalog_number',
             'opus_number',
+            'condition',
             'private_head_comment'
         ]
         widgets = {
@@ -77,6 +78,10 @@ class ExpressionForm(ModelForm):
                     }),
                 'opus_number': TextInput( attrs = {
                         'class': SimpleFormMixin.text_input_classes,
+                        'form': 'form'
+                    }),
+                'condition': Select( attrs = {
+                        'class': SimpleFormMixin.select_classes,
                         'form': 'form'
                     }),
                 'private_head_comment': Textarea( attrs = {
@@ -108,6 +113,19 @@ class ExpressionForm(ModelForm):
                 with div(cls=SimpleFormMixin.label_classes):
                     span(opus_number_field.label, cls=SimpleFormMixin.label_text_classes)
                 raw(str(opus_number_field))
+
+        return mark_safe(str(form))
+
+    def condition_as_daisy(self):
+        form = div(cls='my-5')
+
+        condition_field = self['condition']
+
+        with form:
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
+                    span(condition_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(condition_field))
 
         return mark_safe(str(form))
 

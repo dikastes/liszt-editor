@@ -52,6 +52,8 @@ def htmx_search(request):
     field_name = request.GET.get('field_name')
     multiplicity = request.GET.get('multiplicity')
     label = request.GET.get('label')
+    search_key = request.GET.get('search_key')
+    is_singleton = request.GET.get('is_singleton')
 
     search_form = SearchForm(request.GET)
 
@@ -62,7 +64,14 @@ def htmx_search(request):
         except LookupError:
             raise Http404
 
-        results = search_form.search().models(model)[:10]
+        results = search_form.search().models(model)
+
+        if is_singleton in ('true', 'True', '1'):
+            results = results.filter(is_singleton=True)
+        elif is_singleton in ('false', 'False', '0'):
+            results = results.filter(is_singleton=False)
+
+        results = results[:10]
 
         return render(request, 'edwoca/partials/htmx/display_results.html', {
             'results': results,
@@ -76,6 +85,8 @@ def htmx_search(request):
             'field_name': field_name,
             'multiplicity': multiplicity,
             'label': label,
+            'search_key': search_key,
+            'is_singleton': is_singleton,
             'no_result_msg': _('no search results') if not results else None
         })
 

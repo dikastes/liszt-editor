@@ -1,4 +1,5 @@
 {% load i18n %}
+{% firstof search_key field_name as result_key %}
 
 <ul class="border border-black border-t-0 p-0 max-h-48 bg-white overflow-auto empty:hidden shadow-lg">
     {% for result in results %}
@@ -6,7 +7,7 @@
             <a class="block p-2 cursor-pointer"
                 hx-post="{% url 'edwoca:htmx_update' %}"
                 hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                hx-target="#search-container-{{ model_name }}-{{ model_id }}-{{ field_name }}"
+                hx-target="#search-container-{{ model_name }}-{{ model_id }}-{{ result_key }}"
                 hx-swap="outerHTML"
                 hx-vals='{
                     "app": "{{ app }}",
@@ -18,7 +19,9 @@
                     "search_type": "{{ search_type }}",
                     "field_name": "{{ field_name }}",
                     "label": "{{ label }}",
-                    "multiplicity": "{{ multiplicity }}"
+                    "multiplicity": "{{ multiplicity }}",
+                    "search_key": "{{ search_key }}",
+                    "is_singleton": "{{ is_singleton }}"
                 }'>
                 {{ result.object }}
             </a>

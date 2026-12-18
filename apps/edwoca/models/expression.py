@@ -16,6 +16,11 @@ from .work import Work
 from dmont.models import Note as DmontNote
 
 class Expression(Sortable, WeBaseClass, TrackedModel):
+    class Condition(models.TextChoices):
+        FRAGMENTARY = 'FR', _('fragmentary')
+        VIRTUAL = 'VI', _('virtual')
+        NOT_TRANSMITTED = 'NT', _('not transmitted')
+
     working_title = models.TextField(
             blank = True,
             null = True,
@@ -39,6 +44,14 @@ class Expression(Sortable, WeBaseClass, TrackedModel):
             null = True,
             blank = True,
             verbose_name = _('opus number')
+        )
+    condition = models.CharField(
+            max_length = 2,
+            choices = Condition.choices,
+            default = None,
+            null = True,
+            blank = True,
+            verbose_name = _('condition')
         )
     incipit_music = models.TextField(
         verbose_name=_('incipit music')

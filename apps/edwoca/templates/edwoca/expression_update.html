@@ -67,12 +67,67 @@
     </button>
 {% endif %}
 
-<p>
-    🚧 Manifestationen 🚧
-</p>
+{% translate 'manuscripts' as manuscripts_label %}
+{% translate 'search manuscripts' as search_manuscripts_placeholder %}
+{% translate 'prints' as prints_label %}
+{% translate 'search prints' as search_prints_placeholder %}
+
+<h3 class="my-5">
+    {% translate 'manuscripts' %}
+</h3>
+
+{% for manifestation in manuscripts %}
+    <div class="flex my-5 items-end gap-5">
+        <div class="flex-1">
+            <a href="{% url 'edwoca:manifestation_update' manifestation.id %}">
+                {{ manifestation }}
+            </a>
+        </div>
+        <button
+            class="flex-0 btn btn-outline btn-primary"
+            name="{{ remove_manifestation_string }}"
+            value="{{ manifestation.pk }}"
+            form="form"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
+
+<div id="search-container-expression-{{ object.id }}-manuscripts" class="my-5">
+    {% include 'edwoca/partials/htmx/search.html' with label=manuscripts_label search_type='manifestation' field_name='manifestations' app='edwoca' model_name='expression' target_app='edwoca' target_model='manifestation' id=object.id placeholder=search_manuscripts_placeholder multiplicity='multiple' search_key='manuscripts' is_singleton='true' %}
+</div>
+
+<h3 class="my-5">
+    {% translate 'prints' %}
+</h3>
+
+{% for manifestation in prints %}
+    <div class="flex my-5 items-end gap-5">
+        <div class="flex-1">
+            <a href="{% url 'edwoca:manifestation_update' manifestation.id %}">
+                {{ manifestation }}
+            </a>
+        </div>
+        <button
+            class="flex-0 btn btn-outline btn-primary"
+            name="{{ remove_manifestation_string }}"
+            value="{{ manifestation.pk }}"
+            form="form"
+            >
+            {% translate 'remove' %}
+        </button>
+    </div>
+{% endfor %}
+
+<div id="search-container-expression-{{ object.id }}-prints" class="my-5">
+    {% include 'edwoca/partials/htmx/search.html' with label=prints_label search_type='manifestation' field_name='manifestations' app='edwoca' model_name='expression' target_app='edwoca' target_model='manifestation' id=object.id placeholder=search_prints_placeholder multiplicity='multiple' search_key='prints' is_singleton='false' %}
+</div>
+
+{{ form.condition_as_daisy }}
 
 <p>
-    🚧 Vollständigkeit 🚧
+    🚧 {% translate 'completeness' %} 🚧
 </p>
 
 {{ form.comment_as_daisy }}

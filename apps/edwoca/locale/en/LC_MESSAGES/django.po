@@ -1674,3 +1674,15 @@ msgstr ""
 
 msgid "a contributor must be either a person or a corporation"
 msgstr ""
+
+msgid "condition"
+msgstr ""
+
+msgid "fragmentary"
+msgstr ""
+
+msgid "virtual"
+msgstr ""
+
+msgid "not transmitted"
+msgstr ""
