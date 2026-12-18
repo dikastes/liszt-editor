@@ -371,6 +371,9 @@ msgstr "musikalisches Incipit"
 msgid "musical incipit"
 msgstr "musikalisches Incipit"
 
+msgid "textual incipit"
+msgstr "Textincipit"
+
 msgid "condition"
 msgstr "Zustand"
 
@@ -2476,12 +2479,6 @@ msgstr "Werke durchsuchen"
 
 #~ msgid "link new manuscript"
 #~ msgstr "Handschrift verknüpfen"
-
-#~ msgid "musical incipit"
-#~ msgstr "musikalisches Incipit"
-
-#~ msgid "textual incipit"
-#~ msgstr "Textincipit"
 
 #~ msgid "English"
 #~ msgstr "Englisch"

@@ -367,6 +367,12 @@ class Movement(models.Model):
             blank=True,
             verbose_name=_('title')
         )
+    subtitle = models.CharField(
+            max_length=100,
+            null=True,
+            blank=True,
+            verbose_name=_('subtitle')
+        )
     language = models.CharField(
             max_length = 15,
             choices = Language,
@@ -377,11 +383,13 @@ class Movement(models.Model):
         )
     textual_incipit = models.TextField(
             null = True,
-            blank = True
+            blank = True,
+            verbose_name = _('textual incipit')
         )
     musical_incipit = models.TextField(
             null = True,
-            blank = True
+            blank = True,
+            verbose_name = _('musical incipit')
         )
     tempo = models.CharField(
             max_length=10,
@@ -396,11 +404,6 @@ class Movement(models.Model):
             null=True,
             blank=True,
             verbose_name=_('meter')
-        )
-    extent = models.CharField(
-            max_length=100,
-            blank = True,
-            null = True
         )
     metronome_note_value = models.CharField(
             max_length=10,

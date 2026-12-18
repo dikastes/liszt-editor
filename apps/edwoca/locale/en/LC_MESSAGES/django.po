@@ -1675,6 +1675,12 @@ msgstr ""
 msgid "a contributor must be either a person or a corporation"
 msgstr ""
 
+msgid "subtitle"
+msgstr ""
+
+msgid "textual incipit"
+msgstr ""
+
 msgid "condition"
 msgstr ""
 

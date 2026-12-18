@@ -236,6 +236,10 @@ class MovementMeterTest(TestCase):
         ):
             self.assertIn(f'<option value="{value}">{label}</option>', html)
         self.assertIn('Note', html)
+        self.assertIn('Musikalisches Incipit', html)
+        self.assertIn('Textincipit', html)
+        self.assertNotIn('musical incipit', html)
+        self.assertNotIn('textual incipit', html)
         self.assertNotIn('Metronom', html)
         self.assertNotIn('text-center', html)
         self.assertNotIn('<h3', html)
@@ -245,6 +249,46 @@ class MovementMeterTest(TestCase):
                 html,
             )
             self.assertIsNotNone(match)
+
+    def test_movement_subtitle_is_saved_and_rendered_below_title(self):
+        url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
+        prefix = f'movement-{self.movement.pk}'
+
+        response = self.client.post(url, {
+            f'{prefix}-title': 'Satz 1',
+            f'{prefix}-subtitle': 'Untertitel 1',
+        })
+
+        self.assertRedirects(response, url)
+        self.movement.refresh_from_db()
+        self.assertEqual(self.movement.subtitle, 'Untertitel 1')
+
+        html = self.client.get(url).content.decode()
+        self.assertIn('Untertitel', html)
+        title_position = html.index(f'name="{prefix}-title"')
+        subtitle_position = html.index(f'name="{prefix}-subtitle"')
+        language_position = html.index(f'name="{prefix}-language"')
+        self.assertLess(title_position, subtitle_position)
+        self.assertLess(subtitle_position, language_position)
+        self.assertIn('Untertitel 1', html)
+
+    def test_movement_has_no_extent_field(self):
+        response = self.client.get(reverse(
+            'edwoca:expression_movements',
+            kwargs={'pk': self.expression.pk},
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(
+            'extent',
+            [field.name for field in Movement._meta.get_fields()],
+        )
+        movement_form = response.context['movement_sections'][0]['form']
+        self.assertNotIn('extent', movement_form.fields)
+        self.assertNotContains(
+            response,
+            f'name="movement-{self.movement.pk}-extent"',
+        )
 
     def test_meter_with_symbol_saves_without_numeric_fields(self):
         url = reverse('edwoca:expression_movements', kwargs={'pk': self.expression.pk})
@@ -264,3 +308,4 @@ class MovementMeterTest(TestCase):
         self.assertEqual(meter.symbol, Meter.Symbol.COMMON)
         self.assertEqual(meter.numerator, 0)
         self.assertEqual(meter.denominator, 0)
+

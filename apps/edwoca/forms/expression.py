@@ -292,10 +292,10 @@ class MovementForm(ModelForm):
         model = Movement
         fields = [
             'title',
+            'subtitle',
             'language',
             'musical_incipit',
             'textual_incipit',
-            'extent',
             'metronome_note_value',
             'metronome_time_value',
             #'tempo',
@@ -303,6 +303,10 @@ class MovementForm(ModelForm):
         ]
         widgets = {
                 'title': Textarea( attrs = {
+                    'class': SimpleFormMixin.text_area_classes,
+                    'form': 'form'
+                }),
+                'subtitle': Textarea( attrs = {
                     'class': SimpleFormMixin.text_area_classes,
                     'form': 'form'
                 }),
@@ -320,10 +324,6 @@ class MovementForm(ModelForm):
                 }),
                 'language': Select( attrs = {
                     'class': SimpleFormMixin.select_classes,
-                    'form': 'form'
-                }),
-                'extent': Textarea( attrs = {
-                    'class': SimpleFormMixin.text_area_classes,
                     'form': 'form'
                 }),
                 'metronome_note_value': Select( attrs = {
@@ -394,10 +394,10 @@ class MovementForm(ModelForm):
         form = div()
 
         title_field = self['title']
+        subtitle_field = self['subtitle']
         language_field = self['language']
         musical_incipit_field = self['musical_incipit']
         textual_incipit_field = self['textual_incipit']
-        extent_field = self['extent']
         metronome_note_value_field = self['metronome_note_value']
         metronome_time_value_field = self['metronome_time_value']
         mode_field = self['mode']
@@ -411,16 +411,16 @@ class MovementForm(ModelForm):
                 raw(str(title_field))
             with label(cls=SimpleFormMixin.form_control_classes):
                 with div(cls=SimpleFormMixin.label_classes):
+                    span(subtitle_field.label, cls=SimpleFormMixin.label_text_classes)
+                raw(str(subtitle_field))
+            with label(cls=SimpleFormMixin.form_control_classes):
+                with div(cls=SimpleFormMixin.label_classes):
                     span(language_field.label, cls=SimpleFormMixin.label_text_classes)
                 raw(str(language_field))
             with label(cls=SimpleFormMixin.form_control_classes):
                 with div(cls=SimpleFormMixin.label_classes):
                     span(musical_incipit_field.label, cls=SimpleFormMixin.label_text_classes)
                 raw(str(musical_incipit_field))
-            with label(cls=SimpleFormMixin.form_control_classes):
-                with div(cls=SimpleFormMixin.label_classes):
-                    span(extent_field.label, cls=SimpleFormMixin.label_text_classes)
-                raw(str(extent_field))
             with div(cls=SimpleFormMixin.palette_classes):
                 with label(cls=SimpleFormMixin.palette_form_control_classes):
                     with div(cls=SimpleFormMixin.label_classes):
