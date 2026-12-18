@@ -152,3 +152,15 @@ msgstr ""
 
 msgid "works"
 msgstr ""
+
+msgid "parent"
+msgstr ""
+
+msgid "medium of performance type"
+msgstr ""
+
+msgid "A dataset cannot be its own parent."
+msgstr ""
+
+msgid "This parent would create a cycle."
+msgstr ""

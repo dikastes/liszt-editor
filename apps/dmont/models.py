@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
@@ -15,7 +16,27 @@ class Note(models.TextChoices):
     G = 'G', _('G')
 
 
-class Genre(models.Model):
+class ParentMixin:
+    def clean(self):
+        super_clean = getattr(super(), 'clean', None)
+        if super_clean is not None:
+            super_clean()
+        if not self.parent_id:
+            return
+        if self.pk and self.parent_id == self.pk:
+            raise ValidationError({'parent': _('A dataset cannot be its own parent.')})
+        visited = set()
+        ancestor = self.parent
+        while ancestor is not None:
+            if self.pk and ancestor.pk == self.pk:
+                raise ValidationError({'parent': _('This parent would create a cycle.')})
+            if ancestor.pk in visited:
+                break
+            visited.add(ancestor.pk)
+            ancestor = ancestor.parent
+
+
+class Genre(ParentMixin, models.Model):
     genre_name = models.CharField(
         max_length=200,
         null=True,
@@ -33,6 +54,14 @@ class Genre(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         verbose_name=_('DMAD genre')
+    )
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='children',
+        verbose_name=_('parent')
     )
 
     class Meta:
@@ -56,11 +85,12 @@ class Genre(models.Model):
         return ' '.join(filter(None, [
             self.genre_name,
             self.definition,
-            self.dmad_genre.get_designator() if self.dmad_genre else ''
+            self.dmad_genre.get_designator() if self.dmad_genre else '',
+            self.parent.get_designator() if self.parent else ''
         ]))
 
 
-class Instrument(models.Model):
+class Instrument(ParentMixin, models.Model):
     name = models.CharField(
         max_length=200,
         null=True,
@@ -85,6 +115,14 @@ class Instrument(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
         verbose_name=_('DMAD instrument')
+    )
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='children',
+        verbose_name=_('parent')
     )
 
     class Meta:
@@ -111,7 +149,8 @@ class Instrument(models.Model):
             self.name,
             self.abbreviation,
             self.definition,
-            self.dmad_instrument.get_designator() if self.dmad_instrument else ''
+            self.dmad_instrument.get_designator() if self.dmad_instrument else '',
+            self.parent.get_designator() if self.parent else ''
         ]))
 
 
@@ -174,12 +213,27 @@ class Work(models.Model):
         ]))
 
 
-class MediumOfPerformance(models.Model):
+class MediumOfPerformance(ParentMixin, models.Model):
     name = models.CharField(
         max_length=200,
         null=True,
         blank=True,
         verbose_name=_('name')
+    )
+    dmad_medium_of_performance_type = models.ForeignKey(
+        'dmad.SubjectTerm',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        verbose_name=_('medium of performance type')
+    )
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='children',
+        verbose_name=_('parent')
     )
     instruments = models.ManyToManyField(
         'Instrument',
@@ -211,10 +265,16 @@ class MediumOfPerformance(models.Model):
             str(assignment.instrument)
             for assignment in self.instrument_assignments.select_related('instrument')
         ]
-        return ' '.join(filter(None, [self.name, *instrument_names]))
+        return ' '.join(filter(None, [
+            self.name,
+            self.dmad_medium_of_performance_type.get_designator()
+            if self.dmad_medium_of_performance_type else '',
+            self.parent.get_designator() if self.parent else '',
+            *instrument_names
+        ]))
 
 
-class MediumOfPerformanceInstrument(models.Model):
+class MediumOfPerformanceInstrument(ParentMixin, models.Model):
     medium_of_performance = models.ForeignKey(
         'MediumOfPerformance',
         on_delete=models.CASCADE,
@@ -241,6 +301,14 @@ class MediumOfPerformanceInstrument(models.Model):
         null=True,
         blank=True,
         verbose_name=_('tuning')
+    )
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='children',
+        verbose_name=_('parent')
     )
 
     class Meta:
@@ -274,5 +342,6 @@ class MediumOfPerformanceInstrument(models.Model):
             str(self.medium_of_performance),
             str(self.instrument),
             str(self.quantity),
-            self.tuning
+            self.tuning,
+            self.parent.get_designator() if self.parent else ''
         ]))

@@ -1,4 +1,5 @@
 from django.apps import apps
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
@@ -134,6 +135,70 @@ class DmontModelTest(TestCase):
                     instrument=instrument,
                     quantity=0,
                 )
+
+    def test_medium_of_performance_references_dmad_subject_term_as_type(self):
+        medium = MediumOfPerformance.objects.create(
+            name='chamber orchestra',
+            dmad_medium_of_performance_type=self.subject_term,
+        )
+
+        self.assertEqual(
+            medium.dmad_medium_of_performance_type,
+            self.subject_term,
+        )
+        self.assertIn(
+            self.subject_term.get_designator(),
+            medium.get_index_title(),
+        )
+
+    def test_dmont_entities_define_superordinate_of_same_category(self):
+        genre_parent = Genre.objects.create(genre_name='instrumental music')
+        genre = Genre.objects.create(
+            genre_name='sonata',
+            parent=genre_parent,
+        )
+        instrument_parent = Instrument.objects.create(name='Strings', abbreviation='str')
+        instrument = Instrument.objects.create(
+            name='Violine',
+            abbreviation='vl',
+            parent=instrument_parent,
+        )
+        medium_parent = MediumOfPerformance.objects.create(name='orchestra')
+        medium = MediumOfPerformance.objects.create(
+            name='chamber orchestra',
+            parent=medium_parent,
+        )
+        assignment_parent = MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium_parent,
+        )
+        assignment = MediumOfPerformanceInstrument.objects.create(
+            medium_of_performance=medium,
+            parent=assignment_parent,
+        )
+
+        self.assertEqual(genre.parent, genre_parent)
+        self.assertIn(genre, genre_parent.children.all())
+        self.assertEqual(instrument.parent, instrument_parent)
+        self.assertIn(instrument, instrument_parent.children.all())
+        self.assertEqual(medium.parent, medium_parent)
+        self.assertIn(medium, medium_parent.children.all())
+        self.assertEqual(assignment.parent, assignment_parent)
+        self.assertIn(assignment, assignment_parent.children.all())
+        self.assertNotIn('parent', [field.name for field in Work._meta.get_fields()])
+
+    def test_superordinate_rejects_self_reference_and_cycles(self):
+        genre = Genre.objects.create(genre_name='sonata')
+
+        genre.parent = genre
+        with self.assertRaises(ValidationError):
+            genre.full_clean()
+
+        parent = Genre.objects.create(genre_name='instrumental music')
+        genre.parent = parent
+        genre.save()
+        parent.parent = genre
+        with self.assertRaises(ValidationError):
+            parent.full_clean()
 
     def test_empty_instrument_assignments_can_be_saved(self):
         medium = MediumOfPerformance.objects.create(name='ensemble')

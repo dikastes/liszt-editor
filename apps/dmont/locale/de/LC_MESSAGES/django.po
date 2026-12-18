@@ -152,3 +152,15 @@ msgstr "Werk"
 
 msgid "works"
 msgstr "Werke"
+
+msgid "parent"
+msgstr "Überbegriff"
+
+msgid "medium of performance type"
+msgstr "Besetzungstyp"
+
+msgid "A dataset cannot be its own parent."
+msgstr "Ein Datensatz kann nicht sein eigener Überbegriff sein."
+
+msgid "This parent would create a cycle."
+msgstr "Dieser Überbegriff würde einen Zyklus erzeugen."

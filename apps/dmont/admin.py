@@ -16,13 +16,13 @@ class MediumOfPerformanceInstrumentInline(admin.TabularInline):
 
 @admin.register(Genre)
 class GenreAdmin(admin.ModelAdmin):
-    list_display = ['genre_name', 'dmad_genre']
+    list_display = ['genre_name', 'dmad_genre', 'parent']
     search_fields = ['genre_name', 'definition']
 
 
 @admin.register(Instrument)
 class InstrumentAdmin(admin.ModelAdmin):
-    list_display = ['name', 'abbreviation', 'dmad_instrument']
+    list_display = ['name', 'abbreviation', 'dmad_instrument', 'parent']
     search_fields = ['name', 'abbreviation', 'definition']
 
 
@@ -34,12 +34,12 @@ class WorkAdmin(admin.ModelAdmin):
 
 @admin.register(MediumOfPerformance)
 class MediumOfPerformanceAdmin(admin.ModelAdmin):
-    list_display = ['name']
+    list_display = ['name', 'dmad_medium_of_performance_type', 'parent']
     search_fields = ['name']
     inlines = [MediumOfPerformanceInstrumentInline]
 
 
 @admin.register(MediumOfPerformanceInstrument)
 class MediumOfPerformanceInstrumentAdmin(admin.ModelAdmin):
-    list_display = ['medium_of_performance', 'instrument', 'quantity', 'tuning']
+    list_display = ['medium_of_performance', 'instrument', 'quantity', 'tuning', 'parent']
     search_fields = ['instrument__name', 'medium_of_performance__name', 'tuning']

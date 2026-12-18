@@ -19,7 +19,7 @@ class DmontModelForm(GenericAsDaisyMixin, ModelForm):
 class GenreForm(DmontModelForm):
     class Meta:
         model = Genre
-        fields = ['genre_name', 'definition', 'dmad_genre']
+        fields = ['genre_name', 'definition', 'dmad_genre', 'parent']
         widgets = {
             'dmad_genre': SubjectTermSearchWidget(),
         }
@@ -28,7 +28,7 @@ class GenreForm(DmontModelForm):
 class InstrumentForm(DmontModelForm):
     class Meta:
         model = Instrument
-        fields = ['name', 'definition', 'abbreviation', 'dmad_instrument']
+        fields = ['name', 'definition', 'abbreviation', 'dmad_instrument', 'parent']
         widgets = {
             'dmad_instrument': SubjectTermSearchWidget(),
         }
@@ -46,13 +46,16 @@ class WorkForm(DmontModelForm):
 class MediumOfPerformanceForm(DmontModelForm):
     class Meta:
         model = MediumOfPerformance
-        fields = ['name']
+        fields = ['name', 'dmad_medium_of_performance_type', 'parent']
+        widgets = {
+            'dmad_medium_of_performance_type': SubjectTermSearchWidget(),
+        }
 
 
 class MediumOfPerformanceInstrumentForm(DmontModelForm):
     class Meta:
         model = MediumOfPerformanceInstrument
-        fields = ['instrument', 'quantity', 'tuning']
+        fields = ['instrument', 'quantity', 'tuning', 'parent']
 
 
 MediumOfPerformanceInstrumentFormSet = inlineformset_factory(

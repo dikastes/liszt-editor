@@ -130,6 +130,62 @@ class DmontViewTest(TestCase):
         self.assertContains(detail_response, 'id_dmad_work')
         self.assertNotContains(detail_response, '<select name="dmad_work"')
 
+    def test_medium_of_performance_form_uses_htmx_search_for_type(self):
+        create_page = self.client.get(reverse('dmont:medium_of_performance_create'))
+        self.assertContains(
+            create_page,
+            '<input type="hidden" name="dmad_medium_of_performance_type"',
+        )
+        self.assertNotContains(
+            create_page,
+            '<select name="dmad_medium_of_performance_type"',
+        )
+        self.assertContains(create_page, reverse('dmont:subject_term_search'))
+
+        response = self.client.post(
+            reverse('dmont:medium_of_performance_create'),
+            {
+                'name': 'string orchestra',
+                'dmad_medium_of_performance_type': self.subject_term.pk,
+            },
+        )
+        medium = MediumOfPerformance.objects.get(name='string orchestra')
+        self.assertRedirects(
+            response,
+            reverse('dmont:medium_of_performance_update', kwargs={'pk': medium.pk}),
+        )
+        self.assertEqual(medium.dmad_medium_of_performance_type, self.subject_term)
+
+    def test_dmont_forms_save_superordinate_of_same_category(self):
+        parent_genre = Genre.objects.create(genre_name='instrumental music')
+        response = self.client.post(reverse('dmont:genre_create'), {
+            'genre_name': 'sonata',
+            'definition': '',
+            'dmad_genre': '',
+            'parent': parent_genre.pk,
+        })
+        genre = Genre.objects.get(genre_name='sonata')
+        self.assertRedirects(
+            response,
+            reverse('dmont:genre_update', kwargs={'pk': genre.pk}),
+        )
+        self.assertEqual(genre.parent, parent_genre)
+
+        parent_instrument = Instrument.objects.create(name='Strings', abbreviation='str')
+        response = self.client.post(reverse('dmont:instrument_create'), {
+            'name': 'Viola',
+            'definition': '',
+            'abbreviation': 'va2',
+            'dmad_instrument': '',
+            'parent': parent_instrument.pk,
+        })
+        instrument = Instrument.objects.get(abbreviation='va2')
+        self.assertRedirects(
+            response,
+            reverse('dmont:instrument_update', kwargs={'pk': instrument.pk}),
+        )
+        self.assertEqual(instrument.parent, parent_instrument)
+
     def test_dmad_work_search_view(self):
         WorkName.objects.create(
             work=self.dmad_work,
