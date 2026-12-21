@@ -1,4 +1,5 @@
 from django.urls import path
+from liszt_util.graphing import graphviz_available
 from liszt_util.tools import snake_to_camel_case
 
 from . import views
@@ -21,6 +22,58 @@ id_bearing_actions = [
 urlpatterns = [
     path('', views.index, name='index'),
 ]
+
+# Tree views are only active when Graphviz is available; without
+# ``dot`` they are disabled entirely (404 views, no navbar links) while
+# the rest of the app keeps running. The URLs must also come before the
+# generic ``<entity>s/<str:type>`` list routes below, otherwise
+# ``genres/graph`` would be read as a list type.
+if graphviz_available():
+    for entity in views.TREE_ENTITIES:
+        urlpatterns.extend([
+            path(
+                f'{entity}s/graph',
+                views.entity_tree,
+                {'entity': entity},
+                name=f'{entity}_tree'
+            ),
+            path(
+                f'{entity}s/graph.svg',
+                views.entity_tree_svg,
+                {'entity': entity},
+                name=f'{entity}_tree_svg'
+            ),
+            path(
+                f'{entity}s/graph.png',
+                views.entity_tree_png,
+                {'entity': entity},
+                name=f'{entity}_tree_png'
+            ),
+        ])
+else:
+    # Reserve the graph paths with a 404 view so they do not fall
+    # through to the generic ``<entity>s/<str:type>`` list routes.
+    for entity in views.TREE_ENTITIES:
+        urlpatterns.extend([
+            path(
+                f'{entity}s/graph',
+                views.entity_tree_disabled,
+                {'entity': entity},
+                name=f'{entity}_tree'
+            ),
+            path(
+                f'{entity}s/graph.svg',
+                views.entity_tree_disabled,
+                {'entity': entity},
+                name=f'{entity}_tree_svg'
+            ),
+            path(
+                f'{entity}s/graph.png',
+                views.entity_tree_disabled,
+                {'entity': entity},
+                name=f'{entity}_tree_png'
+            ),
+        ])
 
 for entity in entities:
     camel = snake_to_camel_case(entity)

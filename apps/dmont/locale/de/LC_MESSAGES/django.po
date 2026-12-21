@@ -164,3 +164,30 @@ msgstr "Ein Datensatz kann nicht sein eigener Überbegriff sein."
 
 msgid "This parent would create a cycle."
 msgstr "Dieser Überbegriff würde einen Zyklus erzeugen."
+
+msgid "All genres"
+msgstr "Alle Gattungen"
+
+msgid "All instruments"
+msgstr "Alle Instrumente"
+
+msgid "All media of performance"
+msgstr "Alle Besetzungen"
+
+msgid "All medium of performance instruments"
+msgstr "Alle Besetzungsinstrumente"
+
+msgid "tree"
+msgstr "Baum"
+
+msgid "tree_hint"
+msgstr "Klicken Sie auf einen Knoten, um ihn zu bearbeiten."
+
+msgid "download svg"
+msgstr "SVG herunterladen"
+
+msgid "download png"
+msgstr "PNG herunterladen"
+
+msgid "Tree rendering is currently unavailable."
+msgstr "Die Baumdarstellung ist derzeit nicht verfügbar."

@@ -1,0 +1,47 @@
+{% extends 'liszt_util/base.html' %}
+
+{% load i18n %}
+
+{% block page_title %}
+    {{ tree_title }}
+    |
+    DMOnt
+{% endblock %}
+
+{% block content %}
+<div class="bg-white p-5 w-full overflow-auto">
+    <h1 class="text-2xl font-bold mb-2">{{ tree_title }}</h1>
+    <p class="mb-4">
+        {% translate 'tree_hint' %}
+        (<a class="link" href="{{ svg_url }}">{% translate 'download svg' %}</a>
+        |
+        <a class="link" href="{{ png_url }}">{% translate 'download png' %}</a>)
+    </p>
+    <div class="tree-graph overflow-x-auto">
+        {{ svg|safe }}
+    </div>
+    <style>
+        .tree-graph svg {
+            width: 100%;
+            height: auto;
+            min-width: 720px;
+        }
+        .tree-graph .node a {
+            cursor: pointer;
+        }
+        .tree-graph .node:hover polygon {
+            stroke-width: 2.5;
+        }
+    </style>
+</div>
+{% endblock %}
+
+{% block menu %}
+    {% include 'dmont/partials/navbar.html' %}
+{% endblock %}
+
+{% block navbar_title %}
+<div class="mt-5 mx-5 md:mx-10 text-lg lg:text-2xl xl:text-3xl flex">
+    &nbsp;
+</div>
+{% endblock %}

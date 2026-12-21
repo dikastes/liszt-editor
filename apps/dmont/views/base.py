@@ -4,6 +4,7 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from haystack.generic_views import SearchView
 from liszt_util.forms import FramedSearchForm
+from liszt_util.graphing import graphviz_available
 from liszt_util.tools import camel_to_snake_case
 
 from dmad_on_django.models import SubjectTerm, Work as DmadWork
@@ -75,6 +76,7 @@ class DmontContextMixin:
             'medium_of_performance_instrument_count':
                 MediumOfPerformanceInstrument.objects.count(),
             'work_count': Work.objects.count(),
+            'graphviz_available': graphviz_available(),
         })
         return context
 

@@ -76,6 +76,15 @@ yellow "Installing python dependencies..."
 
 run uv sync --locked
 
+# === OPTIONAL: GRAPHVIZ ===
+# Tree views are disabled at runtime when `dot` or the graphviz package
+# is missing; this is only a hint, setup continues either way.
+if command -v dot > /dev/null; then
+  green "✔ Graphviz dot found, tree views enabled"
+else
+  yellow "Graphviz dot not found: tree views will be disabled (apt-get install graphviz to enable)"
+fi
+
 # === DJANGO MIGRATIONS ===
 yellow "Running Django migrations..."
 

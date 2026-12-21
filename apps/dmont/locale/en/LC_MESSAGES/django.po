@@ -164,3 +164,30 @@ msgstr ""
 
 msgid "This parent would create a cycle."
 msgstr ""
+
+msgid "All genres"
+msgstr ""
+
+msgid "All instruments"
+msgstr ""
+
+msgid "All media of performance"
+msgstr ""
+
+msgid "All medium of performance instruments"
+msgstr ""
+
+msgid "tree"
+msgstr ""
+
+msgid "tree_hint"
+msgstr ""
+
+msgid "download svg"
+msgstr ""
+
+msgid "download png"
+msgstr ""
+
+msgid "Tree rendering is currently unavailable."
+msgstr ""
