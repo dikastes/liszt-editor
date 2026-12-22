@@ -309,19 +309,22 @@ class MovementMeterTest(TestCase):
         self.assertEqual(meter.numerator, 0)
         self.assertEqual(meter.denominator, 0)
 
-    def test_movements_are_grouped_under_expression_characteristics(self):
-        response = self.client.get(reverse(
+    def test_movements_are_shown_under_expression_characteristics_menu_entry(self):
+        url = reverse(
             'edwoca:expression_movements',
             kwargs={'pk': self.expression.pk},
-        ))
+        )
+        response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        characteristics_position = html.index('Expressionsspezifika')
-        movements_position = html.index('Sätze')
-        self.assertLess(characteristics_position, movements_position)
-        self.assertIn('<details open>', html)
-        self.assertIn(reverse(
-            'edwoca:expression_movements',
-            kwargs={'pk': self.expression.pk},
-        ), html)
+        menu_start = html.index('<ul class="menu p-0 flex-1">')
+        menu_end = html.index('</ul>', menu_start)
+        menu_html = html[menu_start:menu_end]
+
+        self.assertIn('Expressionsspezifika', menu_html)
+        self.assertIn(url, menu_html)
+        self.assertIn('class="active"', menu_html)
+        self.assertNotIn('Sätze', menu_html)
+        self.assertNotIn('<details', menu_html)
+        self.assertIn('Sätze', html[menu_end:])

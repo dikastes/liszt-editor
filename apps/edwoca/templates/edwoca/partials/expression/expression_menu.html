@@ -45,20 +45,11 @@
             </a>
         </li>
         <li>
-            <details{% if 'movements' in request.path %} open{% endif %}>
-                <summary>
-                    {% translate 'expression characteristics' %}
-                </summary>
-                <ul>
-                    <li>
-                        <a href="{% url 'edwoca:expression_movements' object.id %}"
-                            {% if 'movements' in request.path %}class="active"{% endif %}
-                            >
-                            {% translate 'movements' %}
-                        </a>
-                    </li>
-                </ul>
-            </details>
+            <a href="{% url 'edwoca:expression_movements' object.id %}"
+                {% if 'movements' in request.path %}class="active"{% endif %}
+                >
+                {% translate 'expression characteristics' %}
+            </a>
         </li>
         <li>
             <a href="#">
