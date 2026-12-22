@@ -31,7 +31,7 @@ class DmontReverseLinksTest(TestCase):
         )
         self.instrument = Instrument.objects.create(
             name='Violine',
-            abbreviation='vl',
+            abbreviation='vlt',
             dmad_instrument=self.subject_term,
         )
         self.medium = MediumOfPerformance.objects.create(name='string quartet')

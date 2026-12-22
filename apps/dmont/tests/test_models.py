@@ -41,17 +41,17 @@ class DmontModelTest(TestCase):
         instrument = Instrument.objects.create(
             name='Violine',
             definition='bowed string instrument',
-            abbreviation='vl',
+            abbreviation='vlt',
             dmad_instrument=self.subject_term,
         )
-        self.assertEqual(str(instrument), 'Violine (vl)')
+        self.assertEqual(str(instrument), 'Violine (vlt)')
         self.assertEqual(instrument.dmad_instrument, self.subject_term)
 
     def test_instrument_abbreviation_is_unique(self):
-        Instrument.objects.create(name='Violine', abbreviation='vl')
+        Instrument.objects.create(name='Violine', abbreviation='vlt')
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
-                Instrument.objects.create(name='Other', abbreviation='vl')
+                Instrument.objects.create(name='Other', abbreviation='vlt')
 
     def test_work_references_dmad_work_and_has_category(self):
         dmad_work = DmadWork.objects.create(interim_designator='dmad work')
@@ -72,7 +72,7 @@ class DmontModelTest(TestCase):
 
     def test_medium_of_performance_instrument_stores_tuning(self):
         medium = MediumOfPerformance.objects.create(name='orchestra')
-        instrument = Instrument.objects.create(name='Violine', abbreviation='vl')
+        instrument = Instrument.objects.create(name='Violine', abbreviation='vlt')
         assignment = MediumOfPerformanceInstrument.objects.create(
             medium_of_performance=medium,
             instrument=instrument,
@@ -85,8 +85,8 @@ class DmontModelTest(TestCase):
 
     def test_medium_of_performance_has_name_and_instruments_with_quantity(self):
         medium = MediumOfPerformance.objects.create(name='string orchestra')
-        violin = Instrument.objects.create(name='Violine', abbreviation='vl')
-        viola = Instrument.objects.create(name='Viola', abbreviation='va')
+        violin = Instrument.objects.create(name='Violine', abbreviation='vlt')
+        viola = Instrument.objects.create(name='Viola', abbreviation='vat')
         MediumOfPerformanceInstrument.objects.create(
             medium_of_performance=medium,
             instrument=violin,
@@ -105,7 +105,7 @@ class DmontModelTest(TestCase):
 
     def test_same_instrument_can_appear_multiple_times_with_different_tunings(self):
         medium = MediumOfPerformance.objects.create(name='ensemble')
-        instrument = Instrument.objects.create(name='Flöte', abbreviation='fl')
+        instrument = Instrument.objects.create(name='Flöte', abbreviation='flt')
         MediumOfPerformanceInstrument.objects.create(
             medium_of_performance=medium,
             instrument=instrument,
@@ -127,7 +127,7 @@ class DmontModelTest(TestCase):
 
     def test_quantity_must_be_positive_at_database_level(self):
         medium = MediumOfPerformance.objects.create(name='ensemble')
-        instrument = Instrument.objects.create(name='Oboe', abbreviation='ob')
+        instrument = Instrument.objects.create(name='Oboe', abbreviation='obt')
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 MediumOfPerformanceInstrument.objects.create(
@@ -160,7 +160,7 @@ class DmontModelTest(TestCase):
         instrument_parent = Instrument.objects.create(name='Strings', abbreviation='str')
         instrument = Instrument.objects.create(
             name='Violine',
-            abbreviation='vl',
+            abbreviation='vlt',
             parent=instrument_parent,
         )
         medium_parent = MediumOfPerformance.objects.create(name='orchestra')

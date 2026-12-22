@@ -33,7 +33,7 @@ class DmontViewTest(TestCase):
         )
         self.instrument = Instrument.objects.create(
             name='Violine',
-            abbreviation='vl',
+            abbreviation='vlt',
             dmad_instrument=self.subject_term,
         )
         self.medium = MediumOfPerformance.objects.create(name='orchestra')
@@ -229,10 +229,10 @@ class DmontViewTest(TestCase):
         response = self.client.post(create_url, {
             'name': 'Viola',
             'definition': 'bowed string instrument',
-            'abbreviation': 'va',
+            'abbreviation': 'vat',
             'dmad_instrument': self.subject_term.pk,
         })
-        instrument = Instrument.objects.get(abbreviation='va')
+        instrument = Instrument.objects.get(abbreviation='vat')
         self.assertRedirects(
             response,
             reverse('dmont:instrument_update', kwargs={'pk': instrument.pk}),
@@ -302,7 +302,7 @@ class DmontViewTest(TestCase):
         )
 
     def test_medium_of_performance_adds_and_deletes_assignments_with_buttons(self):
-        viola = Instrument.objects.create(name='Viola', abbreviation='va')
+        viola = Instrument.objects.create(name='Viola', abbreviation='vat')
         url = self.medium.get_absolute_url()
 
         page = self.client.get(url)
@@ -434,7 +434,7 @@ class DmontViewTest(TestCase):
         )
 
     def test_medium_of_performance_rejects_non_positive_quantity(self):
-        viola = Instrument.objects.create(name='Viola', abbreviation='va')
+        viola = Instrument.objects.create(name='Viola', abbreviation='vat')
         response = self.client.post(self.medium.get_absolute_url(), {
             'name': 'orchestra',
             **self._assignment_formset_data(
