@@ -109,15 +109,18 @@ class Corporation(DisplayableModel):
         self.save()
 
     def fetch_raw(self):
-        trials = max_trials
         url = f"http://d-nb.info/gnd/{self.gnd_id}"
-        while trials:
+        last_error = None
+        for _attempt in range(max_trials):
             try:
                 pl_corporation = PyLobidOrg(url, fetch_related=False)
-            except GNDAPIError:
-                trials -= 1
-                continue
-            break
+                break
+            except GNDAPIError as exc:
+                last_error = exc
+        else:
+            raise GNDAPIError(
+                f'GND API error for {self.gnd_id} after {max_trials} trials'
+            ) from last_error
         self.raw_data = dumps(pl_corporation.ent_dict)
 
     @staticmethod

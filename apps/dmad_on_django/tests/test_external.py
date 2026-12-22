@@ -3,7 +3,9 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, TestCase
 
-from ..models import Corporation, Person, Place, Period, SubjectTerm, Work
+from slub_pylobid.pylobid import GNDAPIError
+
+from ..models import Corporation, Person, Place, Period, SubjectTerm, Work, max_trials
 
 
 class LobidSearchTest(SimpleTestCase):
@@ -87,6 +89,16 @@ class LobidFetchTest(SimpleTestCase):
             fetch_related=False,
         )
         self.assertIn('Klavier', subject_term.raw_data)
+
+    @patch('dmad_on_django.models.subjectterm.PyLobidClient')
+    def test_subject_term_fetch_raw_raises_api_error_after_retries(self, mock_client):
+        mock_client.side_effect = GNDAPIError('GND API error code: 500')
+
+        subject_term = SubjectTerm(gnd_id='4558162-9')
+
+        with self.assertRaises(GNDAPIError):
+            subject_term.fetch_raw()
+        self.assertEqual(mock_client.call_count, max_trials)
 
     @patch('dmad_on_django.models.work.PyLobidWork')
     def test_work_fetch_raw_stores_entity_dict_from_mocked_api(self, mock_client):
