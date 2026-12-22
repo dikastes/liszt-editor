@@ -1,7 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, SubjectTermName
-from dmont.models import Work as DmontWork
+from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, SubjectTermName, Work as DmadWork
 from dmrism.models import ItemSignature, Publication, PublicationPlace
 from ..models import (
     Manifestation,
@@ -22,7 +21,7 @@ class ReverseRelationViewsTest(TestCase):
         SubjectTermName.objects.create(
             subject_term=self.subject_term, name='Term',
         )
-        self.dmont_work = DmontWork.objects.create(name='Dmont Work', category=DmontWork.Category.MUSIC)
+        self.dmad_work = DmadWork.objects.create(interim_designator='Dmad Work', category=DmadWork.Category.MUSIC)
 
     def _get(self, name, obj):
         return self.client.get(reverse(f'edwoca:{name}', kwargs={'pk': obj.pk}))
@@ -67,7 +66,7 @@ class ReverseRelationViewsTest(TestCase):
                 'subject_term_referencing_works',
                 'subject_term_referencing_expressions',
             ]),
-            (self.dmont_work, [
+            (self.dmad_work, [
                 'work_referencing_works',
                 'work_referencing_expressions',
             ]),
@@ -128,11 +127,11 @@ class ReverseRelationViewsTest(TestCase):
         self.assertEqual(len(response.context['object_list']), 1)
         self.assertIn(manifestation, response.context['object_list'])
 
-    def test_referencing_works_for_dmont_work(self):
+    def test_referencing_works_for_dmad_work(self):
         work = Work.objects.create()
-        work.reference_works.add(self.dmont_work)
+        work.reference_works.add(self.dmad_work)
 
-        response = self._get('work_referencing_works', self.dmont_work)
+        response = self._get('work_referencing_works', self.dmad_work)
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(work, response.context['object_list'])
@@ -144,14 +143,14 @@ class ReverseRelationViewsTest(TestCase):
             period_comment='',
             history='',
         )
-        expression.reference_works.add(self.dmont_work)
+        expression.reference_works.add(self.dmad_work)
         expression.reference_persons.add(self.person)
         expression.reference_corporations.add(self.corporation)
         expression.reference_places.add(self.place)
         expression.reference_subject_terms.add(self.subject_term)
 
         relations = [
-            ('work_referencing_expressions', self.dmont_work),
+            ('work_referencing_expressions', self.dmad_work),
             ('person_referencing_expressions', self.person),
             ('corporation_referencing_expressions', self.corporation),
             ('place_referencing_expressions', self.place),

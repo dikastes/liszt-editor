@@ -20,15 +20,6 @@
         </a>
     </li>
     <li>
-        <a href="{% url 'dmont:work_list' %}"
-            class="{% if active == 'work' %}active{% endif %}">
-            {% translate 'works' %}
-            <span class="badge">
-                {{ work_count }}
-            </span>
-        </a>
-    </li>
-    <li>
         <a href="{% url 'dmont:medium_of_performance_list' %}"
             class="{% if active == 'medium_of_performance' %}active{% endif %}">
             {% translate 'media of performance' %}

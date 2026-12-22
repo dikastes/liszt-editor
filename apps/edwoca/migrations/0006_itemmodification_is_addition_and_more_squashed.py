@@ -7,6 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
+        ('dmrism', '0010_relatedexpression_squashed'),
         ('edwoca', '0005_itemmodification_collection_component_and_more'),
     ]
 

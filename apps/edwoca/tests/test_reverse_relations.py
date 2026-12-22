@@ -7,9 +7,9 @@ from dmad_on_django.models import (
     Status,
     SubjectTerm,
     SubjectTermName,
+    Work as DmadWork,
 )
 from dmad_on_django.registry import get_links
-from dmont.models import Work as DmontWork
 from dmrism.models import (
     Annotation,
     AnnotationHandwriting,
@@ -59,9 +59,9 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             name='Term',
             status=Status.PRIMARY,
         )
-        self.dmont_work = DmontWork.objects.create(
-            name='Dmont Work',
-            category=DmontWork.Category.MUSIC,
+        self.dmad_work = DmadWork.objects.create(
+            interim_designator='Dmad Work',
+            category=DmadWork.Category.MUSIC,
         )
 
         self.manifestation = Manifestation.objects.create(
@@ -136,13 +136,13 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
         self.work.reference_persons.add(self.person)
         self.work.reference_places.add(self.place)
         self.work.reference_subject_terms.add(self.subject_term)
-        self.work.reference_works.add(self.dmont_work)
+        self.work.reference_works.add(self.dmad_work)
 
         self.expression.reference_corporations.add(self.corporation)
         self.expression.reference_persons.add(self.person)
         self.expression.reference_places.add(self.place)
         self.expression.reference_subject_terms.add(self.subject_term)
-        self.expression.reference_works.add(self.dmont_work)
+        self.expression.reference_works.add(self.dmad_work)
 
     def test_all_relation_querysets_return_expected_objects(self):
         cases = [
@@ -176,8 +176,8 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             (self.place, relations.place_referencing_expressions, self.expression),
             (self.subject_term, relations.subject_term_referencing_works, self.work),
             (self.subject_term, relations.subject_term_referencing_expressions, self.expression),
-            (self.dmont_work, relations.work_referencing_works, self.work),
-            (self.dmont_work, relations.work_referencing_expressions, self.expression),
+            (self.dmad_work, relations.work_referencing_works, self.work),
+            (self.dmad_work, relations.work_referencing_expressions, self.expression),
         ]
 
         for obj, function, expected in cases:
@@ -191,7 +191,7 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             self.person,
             self.place,
             self.subject_term,
-            self.dmont_work,
+            self.dmad_work,
         ]
 
         for model, key, url_name, label, queryset_func, order in RELATIONS:
@@ -220,7 +220,7 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             (self.person, 'dmad_on_django:person_delete'),
             (self.place, 'dmad_on_django:place_delete'),
             (self.subject_term, 'dmad_on_django:subject_term_delete'),
-            (self.dmont_work, 'dmont:work_delete'),
+            (self.dmad_work, 'dmad_on_django:work_delete'),
         ]
 
         for obj, url_name in objects:
@@ -238,7 +238,10 @@ class ReverseRelationQuerySetCoverageTest(TestCase):
             (Person.objects.create(interim_designator='Empty Person'), 'dmad_on_django:person_delete'),
             (Place.objects.create(interim_designator='Empty Place'), 'dmad_on_django:place_delete'),
             (SubjectTerm.objects.create(interim_designator='Empty Term'), 'dmad_on_django:subject_term_delete'),
-            (DmontWork.objects.create(name='Empty Work'), 'dmont:work_delete'),
+            (
+                DmadWork.objects.create(interim_designator='Empty Work'),
+                'dmad_on_django:work_delete',
+            ),
         ]
         subject_term = objects[3][0]
         SubjectTermName.objects.create(

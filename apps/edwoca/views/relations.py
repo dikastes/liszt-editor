@@ -3,9 +3,8 @@ from django.utils.translation import gettext_lazy as _
 
 from liszt_util.tools import camel_to_snake_case
 
-from dmad_on_django.models import Corporation, Person, Place, SubjectTerm
+from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, Work as DmadWork
 from dmad_on_django.registry import get_links
-from dmont.models import Work as DmontWork
 
 from .base import EdwocaListView
 from .. import relations
@@ -320,25 +319,21 @@ class SubjectTermReferencingExpressionsView(DmadReverseRelationView):
         return relations.subject_term_referencing_expressions(obj)
 
 
-# Work (dmont)
+# Work (dmad)
 
-class DmontWorkReferencingWorksView(DmadReverseRelationView):
+class DmadWorkReferencingWorksView(DmadReverseRelationView):
     model = Work
-    dmad_model = DmontWork
+    dmad_model = DmadWork
     page_title = _('referencing works')
 
     def get_relation_queryset(self, obj):
         return relations.work_referencing_works(obj)
 
 
-class DmontWorkReferencingExpressionsView(DmadReverseRelationView):
+class DmadWorkReferencingExpressionsView(DmadReverseRelationView):
     model = Expression
-    dmad_model = DmontWork
+    dmad_model = DmadWork
     page_title = _('referencing expressions')
 
     def get_relation_queryset(self, obj):
         return relations.work_referencing_expressions(obj)
-
-
-DmadWorkReferencingWorksView = DmontWorkReferencingWorksView
-DmadWorkReferencingExpressionsView = DmontWorkReferencingExpressionsView

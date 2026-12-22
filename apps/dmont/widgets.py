@@ -3,7 +3,7 @@ import json
 from django import forms
 from django.urls import reverse
 from django.utils.html import format_html
-from dmad_on_django.models import SubjectTerm, Work as DmadWork
+from dmad_on_django.models import SubjectTerm
 
 
 class DmontSearchWidget(forms.Widget):
@@ -60,11 +60,3 @@ class SubjectTermSearchWidget(DmontSearchWidget):
     model = SubjectTerm
     search_url_name = 'dmont:subject_term_search'
     placeholder = SubjectTerm.get_search_placeholder()
-
-
-class DmadWorkSearchWidget(DmontSearchWidget):
-    """Render an HTMX-powered search field for a DMAD work foreign key."""
-
-    model = DmadWork
-    search_url_name = 'dmont:dmad_work_search'
-    placeholder = DmadWork.get_search_placeholder()

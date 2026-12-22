@@ -220,3 +220,15 @@ msgstr ""
 #: apps/dmad_on_django/templates/dmad_on_django/partials/search_results.html:32
 msgid "no search results"
 msgstr ""
+
+msgid "category"
+msgstr ""
+
+msgid "music"
+msgstr ""
+
+msgid "literature"
+msgstr ""
+
+msgid "visual arts"
+msgstr ""

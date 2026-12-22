@@ -2,11 +2,11 @@ from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import ListView
 
-from dmad_on_django.models import SubjectTerm, Work as DmadWork
+from dmad_on_django.models import SubjectTerm
 from dmad_on_django.registry import get_links
 
 from .. import relations
-from ..models import Genre, Instrument, MediumOfPerformance, Work
+from ..models import Genre, Instrument, MediumOfPerformance
 
 
 class DmontReverseRelationView(ListView):
@@ -58,12 +58,3 @@ class InstrumentMediumOfPerformancesView(DmontReverseRelationView):
 
     def get_relation_queryset(self, obj):
         return relations.instrument_medium_of_performances(obj)
-
-
-class DmadWorkWorksView(DmontReverseRelationView):
-    model = Work
-    source_model = DmadWork
-    page_title = _('works')
-
-    def get_relation_queryset(self, obj):
-        return relations.dmad_work_works(obj)

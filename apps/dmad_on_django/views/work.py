@@ -22,6 +22,7 @@ class WorkListView(DmadListView):
 
 class WorkCreateView(DmadCreateView):
     model = Work
+    fields = ['interim_designator', 'category', 'comment', 'gnd_id']
 
     def get_success_url(self):
         return reverse_lazy('dmad_on_django:work_update', kwargs={'pk': self.object.id})
@@ -29,6 +30,9 @@ class WorkCreateView(DmadCreateView):
 
 class WorkUpdateView(DmadUpdateView):
     model = Work
+
+    def get_form_fields(self):
+        return ['category', *super().get_form_fields()]
 
 
 class WorkDeleteView(DmadDeleteView):

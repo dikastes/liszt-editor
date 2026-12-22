@@ -43,6 +43,19 @@ class WorkName(models.Model):
 
 class Work(DisplayableModel):
 
+    class Category(models.TextChoices):
+        MUSIC = 'music', _('music')
+        LITERATURE = 'literature', _('literature')
+        VISUAL_ARTS = 'visual_arts', _('visual arts')
+
+    category = models.CharField(
+        max_length=20,
+        choices=Category,
+        null=True,
+        blank=True,
+        verbose_name=_('category')
+    )
+
     date_of_creation = models.CharField(max_length=10,null=True)
 
     opus = models.CharField(max_length=10,null=True)
@@ -148,6 +161,12 @@ class Work(DisplayableModel):
             return self.get_default_name()
         return getattr(self, 'interim_designator', '') or ''
 
+    def get_index_title(self):
+        return ' '.join(filter(None, [
+            super().get_index_title(),
+            self.get_category_display() if self.category else '',
+        ]))
+
     def get_absolute_url(self):
         return reverse('dmad_on_django:work_update', kwargs={'pk': self.pk})
 
@@ -162,6 +181,9 @@ class Work(DisplayableModel):
 
         if self.work_catalouge_number:
             table.append(("Werkverzeichnisnummer", self.work_catalouge_number))
+
+        if self.category:
+            table.append((str(_('category')), self.get_category_display()))
 
         match self.form_of_work:
             case work_form if work_form:

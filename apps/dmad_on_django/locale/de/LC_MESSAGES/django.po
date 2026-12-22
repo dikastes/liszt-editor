@@ -485,5 +485,17 @@ msgstr "Datensatz entkoppeln"
 #~ msgid "search works"
 #~ msgstr "Werke durchsuchen"
 
+msgid "category"
+msgstr "Kategorie"
+
+msgid "music"
+msgstr "Musik"
+
+msgid "literature"
+msgstr "Literatur"
+
+msgid "visual arts"
+msgstr "Bildende Kunst"
+
 msgid "references"
 msgstr "Verweise"

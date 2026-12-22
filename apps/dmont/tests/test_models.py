@@ -3,14 +3,13 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Status, SubjectTerm, SubjectTermName, Work as DmadWork
+from dmad_on_django.models import Status, SubjectTerm, SubjectTermName
 from ..models import (
     Genre,
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
     Note,
-    Work,
 )
 
 
@@ -27,6 +26,8 @@ class DmontModelTest(TestCase):
         self.assertIs(apps.get_model('dmont', 'Genre'), Genre)
         with self.assertRaises(LookupError):
             apps.get_model('edwoca', 'Genre')
+        with self.assertRaises(LookupError):
+            apps.get_model('dmont', 'Work')
 
     def test_genre_references_dmad_subject_term(self):
         genre = Genre.objects.create(
@@ -52,23 +53,6 @@ class DmontModelTest(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Instrument.objects.create(name='Other', abbreviation='vlt')
-
-    def test_work_references_dmad_work_and_has_category(self):
-        dmad_work = DmadWork.objects.create(interim_designator='dmad work')
-        work = Work.objects.create(
-            name='Sinfonie',
-            definition='definition',
-            category=Work.Category.MUSIC,
-            dmad_work=dmad_work,
-        )
-
-        self.assertEqual(work.dmad_work, dmad_work)
-        self.assertEqual(work.category, Work.Category.MUSIC)
-        self.assertEqual(
-            work.get_absolute_url(),
-            reverse('dmont:work_update', kwargs={'pk': work.pk}),
-        )
-        self.assertIn('Sinfonie', work.get_index_title())
 
     def test_medium_of_performance_instrument_stores_tuning(self):
         medium = MediumOfPerformance.objects.create(name='orchestra')
@@ -184,7 +168,6 @@ class DmontModelTest(TestCase):
         self.assertIn(medium, medium_parent.children.all())
         self.assertEqual(assignment.parent, assignment_parent)
         self.assertIn(assignment, assignment_parent.children.all())
-        self.assertNotIn('parent', [field.name for field in Work._meta.get_fields()])
 
     def test_superordinate_rejects_self_reference_and_cycles(self):
         genre = Genre.objects.create(genre_name='sonata')

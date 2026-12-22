@@ -7,14 +7,12 @@ from ..forms import (
     MediumOfPerformanceForm,
     MediumOfPerformanceInstrumentForm,
     MediumOfPerformanceInstrumentFormSet,
-    WorkForm,
 )
 from ..models import (
     Genre,
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
-    Work,
 )
 from .base import (
     DmontCreateView,
@@ -71,30 +69,6 @@ class InstrumentUpdateView(DmontUpdateView):
 
 class InstrumentDeleteView(DmontDeleteView):
     model = Instrument
-
-
-# Work
-
-class WorkSearchView(DmontSearchView):
-    model = Work
-
-
-class WorkListView(DmontListView):
-    model = Work
-
-
-class WorkCreateView(DmontCreateView):
-    model = Work
-    form_class = WorkForm
-
-
-class WorkUpdateView(DmontUpdateView):
-    model = Work
-    form_class = WorkForm
-
-
-class WorkDeleteView(DmontDeleteView):
-    model = Work
 
 
 # MediumOfPerformance

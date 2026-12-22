@@ -1,7 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, SubjectTermName
-from dmont.models import Work as DmontWork
+from dmad_on_django.models import Corporation, Person, Place, SubjectTerm, SubjectTermName, Work as DmadWork
 from ..models import (
     Work,
     Expression,
@@ -18,7 +17,7 @@ class WorkReferencesTest(TestCase):
 
     def setUp(self):
         self.work = Work.objects.create()
-        self.dmont_work = DmontWork.objects.create(name='Dmont Work', category=DmontWork.Category.MUSIC)
+        self.dmad_work = DmadWork.objects.create(interim_designator='Dmad Work', category=DmadWork.Category.MUSIC)
 
     def test_references_page_add_save_and_remove(self):
         url = reverse('edwoca:work_references', kwargs={'pk': self.work.pk})
@@ -31,10 +30,10 @@ class WorkReferencesTest(TestCase):
             {
                 'app': 'edwoca',
                 'model_name': 'work',
-                'target_app': 'dmont',
+                'target_app': 'dmad',
                 'target_model': 'work',
                 'model_id': self.work.pk,
-                'target_model_id': self.dmont_work.pk,
+                'target_model_id': self.dmad_work.pk,
                 'field_name': 'reference_works',
                 'label': 'reference work',
                 'multiplicity': 'multiple',
@@ -42,7 +41,7 @@ class WorkReferencesTest(TestCase):
         )
         self.assertEqual(add_response.status_code, 200)
         relation = ReferenceWork.objects.get(work=self.work)
-        self.assertEqual(relation.reference_work, self.dmont_work)
+        self.assertEqual(relation.reference_work, self.dmad_work)
         response = self.client.get(url)
         self.assertContains(
             response,
@@ -70,13 +69,13 @@ class WorkReferencesTest(TestCase):
         self.assertFalse(ReferenceWork.objects.filter(pk=relation.pk).exists())
 
     def test_non_music_reference_type_is_fixed_to_inspired(self):
-        dmont_work = DmontWork.objects.create(
-            name='Novel',
-            category=DmontWork.Category.LITERATURE,
+        dmad_work = DmadWork.objects.create(
+            interim_designator='Novel',
+            category=DmadWork.Category.LITERATURE,
         )
         relation = ReferenceWork.objects.create(
             work=self.work,
-            reference_work=dmont_work,
+            reference_work=dmad_work,
             reference_type='FA',
         )
         url = reverse('edwoca:work_references', kwargs={'pk': self.work.pk})
@@ -115,7 +114,7 @@ class ExpressionReferencesTest(TestCase):
         SubjectTermName.objects.create(
             subject_term=self.subject_term, name='Term',
         )
-        self.dmont_work = DmontWork.objects.create(name='Dmont Work', category=DmontWork.Category.MUSIC)
+        self.dmad_work = DmadWork.objects.create(interim_designator='Dmad Work', category=DmadWork.Category.MUSIC)
 
     def test_references_page_and_menu_link(self):
         response = self.client.get(reverse(
@@ -141,7 +140,7 @@ class ExpressionReferencesTest(TestCase):
 
     def test_add_references_via_htmx(self):
         targets = [
-            ('dmont', 'work', self.dmont_work, 'reference_works'),
+            ('dmad', 'work', self.dmad_work, 'reference_works'),
             ('dmad', 'person', self.person, 'reference_persons'),
             ('dmad', 'corporation', self.corporation, 'reference_corporations'),
             ('dmad', 'place', self.place, 'reference_places'),
@@ -172,7 +171,7 @@ class ExpressionReferencesTest(TestCase):
     def test_save_reference_type_and_comment(self):
         relation = ExpressionReferenceWork.objects.create(
             expression=self.expression,
-            reference_work=self.dmont_work,
+            reference_work=self.dmad_work,
         )
 
         response = self.client.post(
@@ -193,13 +192,13 @@ class ExpressionReferencesTest(TestCase):
         self.assertEqual(self.expression.private_reference_comment, 'Reference note')
 
     def test_non_music_reference_type_is_fixed_to_inspired(self):
-        dmont_work = DmontWork.objects.create(
-            name='Painting',
-            category=DmontWork.Category.VISUAL_ARTS,
+        dmad_work = DmadWork.objects.create(
+            interim_designator='Painting',
+            category=DmadWork.Category.VISUAL_ARTS,
         )
         relation = ExpressionReferenceWork.objects.create(
             expression=self.expression,
-            reference_work=dmont_work,
+            reference_work=dmad_work,
             reference_type='FA',
         )
         url = reverse(
@@ -229,7 +228,7 @@ class ExpressionReferencesTest(TestCase):
                 ExpressionReferenceWork,
                 'work',
                 'reference_work',
-                self.dmont_work,
+                self.dmad_work,
             ),
             (
                 ExpressionReferencePerson,

@@ -3,7 +3,7 @@
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from dmad_on_django.models import SubjectTerm, Work as DmadWork
+from dmad_on_django.models import SubjectTerm
 from dmad_on_django.registry import ReverseLink, register
 
 from . import relations
@@ -29,8 +29,6 @@ RELATIONS = [
      relations.subject_term_instruments, 40),
     (Instrument, 'medium_of_performances', 'instrument_medium_of_performances',
      _('media of performance'), relations.instrument_medium_of_performances, 10),
-    (DmadWork, 'works', 'dmad_work_works', _('works'),
-     relations.dmad_work_works, 30),
 ]
 
 

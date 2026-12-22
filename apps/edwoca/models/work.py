@@ -127,7 +127,7 @@ class Work(WeBaseClass, TrackedModel):
             null = True
         )
     reference_works = models.ManyToManyField(
-            'dmont.Work',
+            'dmad.Work',
             through='ReferenceWork',
             related_name = 'referencing_works'
         )
@@ -253,7 +253,7 @@ class ReferenceWork(BaseReferenceWork):
         related_name = 'reference_work_relations'
     )
     reference_work = models.ForeignKey(
-        'dmont.Work',
+        'dmad.Work',
         on_delete=models.SET_NULL,
         null = True,
         related_name = 'referencing_work_relations'

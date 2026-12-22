@@ -9,7 +9,6 @@ app_name = 'dmont'
 entities = [
     'genre',
     'instrument',
-    'work',
     'medium_of_performance',
     'medium_of_performance_instrument',
 ]
@@ -138,11 +137,6 @@ urlpatterns.extend([
         name='subject_term_search'
     ),
     path(
-        'dmad_works/search',
-        views.dmad_work_search,
-        name='dmad_work_search'
-    ),
-    path(
         'subject_terms/<int:pk>/genres',
         views.SubjectTermGenresView.as_view(),
         name='subject_term_genres'
@@ -156,10 +150,5 @@ urlpatterns.extend([
         'instruments/<int:pk>/medium-of-performances',
         views.InstrumentMediumOfPerformancesView.as_view(),
         name='instrument_medium_of_performances'
-    ),
-    path(
-        'dmad_works/<int:pk>/works',
-        views.DmadWorkWorksView.as_view(),
-        name='dmad_work_works'
     ),
 ])

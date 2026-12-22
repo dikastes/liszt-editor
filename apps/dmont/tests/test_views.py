@@ -1,20 +1,18 @@
 from django.contrib import admin
 from django.test import TestCase
 from django.urls import reverse
-from dmad_on_django.models import Status, SubjectTerm, SubjectTermName, Work as DmadWork, WorkName
+from dmad_on_django.models import Status, SubjectTerm, SubjectTermName
 from ..models import (
     Genre,
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
     Note,
-    Work,
 )
 from ..search_indexes import (
     GenreIndex,
     InstrumentIndex,
     MediumOfPerformanceIndex,
-    WorkIndex,
 )
 
 
@@ -26,7 +24,6 @@ class DmontViewTest(TestCase):
             status=Status.PRIMARY,
             subject_term=self.subject_term,
         )
-        self.dmad_work = DmadWork.objects.create(interim_designator='dmad work')
         self.genre = Genre.objects.create(
             genre_name='symphony',
             dmad_genre=self.subject_term,
@@ -47,7 +44,6 @@ class DmontViewTest(TestCase):
         for model in [
             Genre,
             Instrument,
-            Work,
             MediumOfPerformance,
             MediumOfPerformanceInstrument,
         ]:
@@ -57,7 +53,6 @@ class DmontViewTest(TestCase):
         entities = [
             'genre',
             'instrument',
-            'work',
             'medium_of_performance',
             'medium_of_performance_instrument',
         ]
@@ -103,32 +98,6 @@ class DmontViewTest(TestCase):
         create_page = self.client.get(reverse('dmont:instrument_create'))
         self.assertContains(create_page, '<input type="hidden" name="dmad_instrument"')
         self.assertNotContains(create_page, '<select name="dmad_instrument"')
-
-    def test_work_form_uses_htmx_search_for_dmad_work(self):
-        create_page = self.client.get(reverse('dmont:work_create'))
-        self.assertContains(create_page, '<input type="hidden" name="dmad_work"')
-        self.assertNotContains(create_page, '<select name="dmad_work"')
-        self.assertContains(create_page, reverse('dmont:dmad_work_search'))
-
-    def test_work_create_and_detail_views(self):
-        create_url = reverse('dmont:work_create')
-        response = self.client.post(create_url, {
-            'name': 'Concerto',
-            'definition': 'orchestral work',
-            'category': Work.Category.MUSIC,
-            'dmad_work': self.dmad_work.pk,
-        })
-        work = Work.objects.get(name='Concerto')
-        self.assertRedirects(
-            response,
-            reverse('dmont:work_update', kwargs={'pk': work.pk}),
-        )
-
-        detail_response = self.client.get(work.get_absolute_url())
-        self.assertEqual(detail_response.status_code, 200)
-        self.assertContains(detail_response, 'id_name')
-        self.assertContains(detail_response, 'id_dmad_work')
-        self.assertNotContains(detail_response, '<select name="dmad_work"')
 
     def test_medium_of_performance_form_uses_htmx_search_for_type(self):
         create_page = self.client.get(reverse('dmont:medium_of_performance_create'))
@@ -185,29 +154,6 @@ class DmontViewTest(TestCase):
             reverse('dmont:instrument_update', kwargs={'pk': instrument.pk}),
         )
         self.assertEqual(instrument.parent, parent_instrument)
-
-    def test_dmad_work_search_view(self):
-        WorkName.objects.create(
-            work=self.dmad_work,
-            name='Sinfonie',
-            status=Status.PRIMARY,
-        )
-        search_url = reverse('dmont:dmad_work_search')
-        response = self.client.get(search_url, {
-            'q': 'Sinfonie',
-            'field_name': 'dmad_work',
-        })
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'selectDmontDmadWork(')
-        self.assertContains(response, 'dmad_work')
-        self.assertContains(
-            response,
-            f"selectDmontDmadWork('dmad_work', '{self.dmad_work.pk}'",
-        )
-
-        empty_response = self.client.get(search_url, {'q': ''})
-        self.assertEqual(empty_response.status_code, 200)
-        self.assertNotContains(empty_response, 'selectDmontDmadWork(')
 
     def test_subject_term_search_view(self):
         search_url = reverse('dmont:subject_term_search')
@@ -490,4 +436,3 @@ class DmontViewTest(TestCase):
         self.assertIs(GenreIndex().get_model(), Genre)
         self.assertIs(InstrumentIndex().get_model(), Instrument)
         self.assertIs(MediumOfPerformanceIndex().get_model(), MediumOfPerformance)
-        self.assertIs(WorkIndex().get_model(), Work)

@@ -14,7 +14,7 @@ class BaseReferenceWork(models.Model):
         EXCERPT = 'EX', _('excerpt')
 
     reference_work = models.ForeignKey(
-        'dmont.Work',
+        'dmad.Work',
         on_delete=models.SET_NULL,
         null=True
     )

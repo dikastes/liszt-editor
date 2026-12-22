@@ -7,7 +7,7 @@ from liszt_util.forms import FramedSearchForm
 from liszt_util.graphing import graphviz_available
 from liszt_util.tools import camel_to_snake_case
 
-from dmad_on_django.models import SubjectTerm, Work as DmadWork
+from dmad_on_django.models import SubjectTerm
 from dmad_on_django.registry import get_links
 
 from ..models import (
@@ -15,7 +15,6 @@ from ..models import (
     Instrument,
     MediumOfPerformance,
     MediumOfPerformanceInstrument,
-    Work,
 )
 from .graph import TREE_ENTITIES
 
@@ -43,25 +42,6 @@ def subject_term_search(request):
     })
 
 
-def dmad_work_search(request):
-    query = request.GET.get('q', '').strip()
-    field_name = request.GET.get('field_name', 'dmad_work')
-
-    results = DmadWork.objects.none()
-    if query:
-        results = DmadWork.objects.filter(
-            Q(names__name__icontains=query)
-            | Q(gnd_id__icontains=query)
-            | Q(interim_designator__icontains=query)
-        ).distinct()[:10]
-
-    return render(request, 'dmont/partials/dmad_work_search_results.html', {
-        'results': results,
-        'field_name': field_name,
-        'query': query,
-    })
-
-
 class DmontContextMixin:
     def get_entity_type(self):
         return camel_to_snake_case(self.model.__name__)
@@ -77,7 +57,6 @@ class DmontContextMixin:
             'medium_of_performance_count': MediumOfPerformance.objects.count(),
             'medium_of_performance_instrument_count':
                 MediumOfPerformanceInstrument.objects.count(),
-            'work_count': Work.objects.count(),
             'graphviz_available': graphviz_available(),
             'is_tree_view': False,
             'tree_toggle_url': (

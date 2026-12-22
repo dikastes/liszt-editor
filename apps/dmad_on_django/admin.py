@@ -51,6 +51,7 @@ class WorkInline(admin.TabularInline):
 class WorkAdmin(admin.ModelAdmin):
     inlines = [WorkInline]
     actions = [update_from_gnd]
+    list_display = ['interim_designator', 'category']
 
 
 class CorporationInline(admin.TabularInline):

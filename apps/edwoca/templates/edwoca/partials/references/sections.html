@@ -34,7 +34,7 @@
 {% endfor %}
 
 <div id="search-container-{{ entity_type }}-{{ object.id }}-reference_works">
-    {% include 'edwoca/partials/htmx/search.html' with label='reference work' search_type='work' field_name='reference_works' app='edwoca' model_name=entity_type target_app='dmont' target_model='work' target_id='work-results' id=object.id placeholder='search works' multiplicity='multiple' %}
+    {% include 'edwoca/partials/htmx/search.html' with label='reference work' search_type='work' field_name='reference_works' app='edwoca' model_name=entity_type target_app='dmad' target_model='work' target_id='work-results' id=object.id placeholder='search works' multiplicity='multiple' %}
 </div>
 
 <h2 class="my-5">
