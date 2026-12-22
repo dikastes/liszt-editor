@@ -1,0 +1,30 @@
+{% load i18n %}
+
+{% if graphviz_available and tree_toggle_url %}
+<div class="w-48">
+    <ul class="menu bg-base-200 rounded-box w-full">
+        <li>
+            <a href="{{ tree_toggle_url }}">
+                {% if is_tree_view %}
+                    {% translate 'list' %}
+                {% else %}
+                    {% translate 'tree' %}
+                {% endif %}
+            </a>
+        </li>
+        {% if tree_roots %}
+        <li class="menu-title">
+            <span>{% translate 'roots' %}</span>
+        </li>
+        {% for root in tree_roots %}
+            <li>
+                <a href="?root={{ root.pk }}"
+                    class="{% if selected_root and root.pk == selected_root.pk %}active{% endif %}">
+                    {{ root }}
+                </a>
+            </li>
+        {% endfor %}
+        {% endif %}
+    </ul>
+</div>
+{% endif %}

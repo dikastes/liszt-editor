@@ -191,3 +191,12 @@ msgstr ""
 
 msgid "Tree rendering is currently unavailable."
 msgstr ""
+
+msgid "list"
+msgstr ""
+
+msgid "roots"
+msgstr ""
+
+msgid "no subtrees"
+msgstr ""

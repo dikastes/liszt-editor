@@ -39,15 +39,13 @@ if graphviz_available():
             ),
             path(
                 f'{entity}s/graph.svg',
-                views.entity_tree_svg,
+                views.entity_graph_not_found,
                 {'entity': entity},
-                name=f'{entity}_tree_svg'
             ),
             path(
                 f'{entity}s/graph.png',
-                views.entity_tree_png,
+                views.entity_graph_not_found,
                 {'entity': entity},
-                name=f'{entity}_tree_png'
             ),
         ])
 else:
@@ -65,15 +63,35 @@ else:
                 f'{entity}s/graph.svg',
                 views.entity_tree_disabled,
                 {'entity': entity},
-                name=f'{entity}_tree_svg'
             ),
             path(
                 f'{entity}s/graph.png',
                 views.entity_tree_disabled,
                 {'entity': entity},
-                name=f'{entity}_tree_png'
             ),
         ])
+
+# Entities that intentionally have no tree view: reserve their graph
+# paths as 404s so they cannot fall through to the generic list routes.
+for entity in views.DISABLED_TREE_ENTITIES:
+    urlpatterns.extend([
+        path(
+            f'{entity}s/graph',
+            views.entity_tree_disabled,
+            {'entity': entity},
+            name=f'{entity}_tree'
+        ),
+        path(
+            f'{entity}s/graph.svg',
+            views.entity_tree_disabled,
+            {'entity': entity},
+        ),
+        path(
+            f'{entity}s/graph.png',
+            views.entity_tree_disabled,
+            {'entity': entity},
+        ),
+    ])
 
 for entity in entities:
     camel = snake_to_camel_case(entity)

@@ -14,24 +14,13 @@ from functools import lru_cache
 
 # Bump whenever the default styling below changes, so cached SVGs that
 # were rendered with an older palette are not served any longer.
-GRAPH_STYLE_VERSION = '1'
+GRAPH_STYLE_VERSION = '3'
 
 DEFAULT_MAX_DEPTH = 10
 DEFAULT_MAX_NODES = 1000
 
-# Pairs of (fill, border) colors per depth, light theme friendly.
-DEPTH_COLORS = (
-    ('#fef3c7', '#92400e'),
-    ('#e0e7ff', '#3730a3'),
-    ('#d1fae5', '#065f46'),
-    ('#fee2e2', '#991b1b'),
-    ('#f3e8ff', '#6b21a8'),
-    ('#e0f2fe', '#075985'),
-)
-ROOT_FILL_COLOR = '#fde68a'
-ROOT_BORDER_COLOR = '#92400e'
-DEFAULT_FONT_COLOR = '#111827'
-DEFAULT_EDGE_COLOR = '#64748b'
+# Nodes are unfilled with black outlines/text; edges are black as well.
+DEFAULT_COLOR = '#000000'
 TRUNCATED_LABEL = '…'
 
 
@@ -64,23 +53,22 @@ def node_id(node):
 
 
 def default_node_style(depth, *, is_leaf=False, is_root=False):
-    """Return the default DOT attributes for a node at ``depth``."""
+    """Return the default DOT attributes for a node at ``depth``.
+
+    Nodes are unfilled square boxes (diamonds for a single root) with
+    black outlines and black text.
+    """
     if is_root:
         return {
             'shape': 'diamond',
-            'style': 'filled',
-            'fillcolor': ROOT_FILL_COLOR,
-            'color': ROOT_BORDER_COLOR,
-            'fontcolor': DEFAULT_FONT_COLOR,
+            'color': DEFAULT_COLOR,
+            'fontcolor': DEFAULT_COLOR,
             'class': 'tree-node tree-root',
         }
-    fill_color, border_color = DEPTH_COLORS[depth % len(DEPTH_COLORS)]
     return {
         'shape': 'box',
-        'style': 'rounded,filled',
-        'fillcolor': fill_color,
-        'color': border_color,
-        'fontcolor': DEFAULT_FONT_COLOR,
+        'color': DEFAULT_COLOR,
+        'fontcolor': DEFAULT_COLOR,
         'class': 'tree-node tree-leaf' if is_leaf else 'tree-node',
     }
 
@@ -129,20 +117,6 @@ def render_dot_svg(dot, *, strip_prolog=False):
     return strip_svg_prolog(svg) if strip_prolog else svg
 
 
-def render_dot_png(dot, *, dpi=150):
-    """Render a ``graphviz.Digraph`` to PNG bytes (export/download only)."""
-    graphviz = _import_graphviz()
-    if not 48 <= dpi <= 300:
-        raise ValueError('dpi must be between 48 and 300')
-    dot.attr(dpi=str(dpi))
-    try:
-        return dot.pipe(format='png')
-    except (graphviz.ExecutableNotFound, subprocess.CalledProcessError) as exc:
-        raise GraphRenderingUnavailable(
-            'Graphviz "dot" executable is not available or failed to render.'
-        ) from exc
-
-
 def build_forest_dot(
     roots,
     *,
@@ -165,9 +139,9 @@ def build_forest_dot(
     """
     graphviz = _import_graphviz()
     dot = graphviz.Digraph(format='svg')
-    dot.attr(rankdir='TB', nodesep='0.35', ranksep='0.55', splines='true')
+    dot.attr(rankdir='LR', nodesep='0.35', ranksep='0.55', splines='true')
     dot.attr('node', fontname='sans-serif', fontsize='11', ordering='out')
-    dot.attr('edge', color=DEFAULT_EDGE_COLOR, arrowsize='0.7')
+    dot.attr('edge', color=DEFAULT_COLOR, arrowsize='0.7')
 
     visited = set()
     counter = [0]
@@ -181,9 +155,9 @@ def build_forest_dot(
             placeholder_id,
             label=TRUNCATED_LABEL,
             shape='box',
-            style='dotted,rounded',
-            color=DEFAULT_EDGE_COLOR,
-            fontcolor=DEFAULT_EDGE_COLOR,
+            style='dotted',
+            color=DEFAULT_COLOR,
+            fontcolor=DEFAULT_COLOR,
         )
         dot.edge(parent_id, placeholder_id, style='dotted')
 

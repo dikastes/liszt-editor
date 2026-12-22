@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from haystack.generic_views import SearchView
 from liszt_util.forms import FramedSearchForm
@@ -17,6 +17,7 @@ from ..models import (
     MediumOfPerformanceInstrument,
     Work,
 )
+from .graph import TREE_ENTITIES
 
 
 def index(request):
@@ -67,9 +68,10 @@ class DmontContextMixin:
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        entity_type = self.get_entity_type()
         context.update({
-            'active': self.get_entity_type(),
-            'entity_type': self.get_entity_type(),
+            'active': entity_type,
+            'entity_type': entity_type,
             'genre_count': Genre.objects.count(),
             'instrument_count': Instrument.objects.count(),
             'medium_of_performance_count': MediumOfPerformance.objects.count(),
@@ -77,6 +79,12 @@ class DmontContextMixin:
                 MediumOfPerformanceInstrument.objects.count(),
             'work_count': Work.objects.count(),
             'graphviz_available': graphviz_available(),
+            'is_tree_view': False,
+            'tree_toggle_url': (
+                reverse(f'dmont:{entity_type}_tree')
+                if entity_type in TREE_ENTITIES
+                else None
+            ),
         })
         return context
 

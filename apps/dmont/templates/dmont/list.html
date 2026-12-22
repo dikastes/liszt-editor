@@ -34,6 +34,10 @@
     {% include 'dmont/partials/navbar.html' %}
 {% endblock %}
 
+{% block nav %}
+    {% include 'dmont/partials/tree_sidebar.html' %}
+{% endblock %}
+
 {% block navbar_extras %}
     <div class="flex gap-10 items-center items-stretch">
         {% include 'dmont/partials/search_form.html' with action_url=search_url hx_get=search_url %}

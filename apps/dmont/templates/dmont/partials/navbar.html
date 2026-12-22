@@ -9,15 +9,6 @@
                 {{ genre_count }}
             </span>
         </a>
-        {% if graphviz_available %}
-        <ul>
-            <li>
-                <a href="{% url 'dmont:genre_tree' %}">
-                    {% translate 'tree' %}
-                </a>
-            </li>
-        </ul>
-        {% endif %}
     </li>
     <li>
         <a href="{% url 'dmont:instrument_list' %}"
@@ -27,15 +18,6 @@
                 {{ instrument_count }}
             </span>
         </a>
-        {% if graphviz_available %}
-        <ul>
-            <li>
-                <a href="{% url 'dmont:instrument_tree' %}">
-                    {% translate 'tree' %}
-                </a>
-            </li>
-        </ul>
-        {% endif %}
     </li>
     <li>
         <a href="{% url 'dmont:work_list' %}"
@@ -54,14 +36,5 @@
                 {{ medium_of_performance_count }}
             </span>
         </a>
-        {% if graphviz_available %}
-        <ul>
-            <li>
-                <a href="{% url 'dmont:medium_of_performance_tree' %}">
-                    {% translate 'tree' %}
-                </a>
-            </li>
-        </ul>
-        {% endif %}
     </li>
 </ul>

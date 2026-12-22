@@ -191,3 +191,12 @@ msgstr "PNG herunterladen"
 
 msgid "Tree rendering is currently unavailable."
 msgstr "Die Baumdarstellung ist derzeit nicht verfügbar."
+
+msgid "list"
+msgstr "Liste"
+
+msgid "roots"
+msgstr "Wurzeln"
+
+msgid "no subtrees"
+msgstr "Keine Teilbäume"

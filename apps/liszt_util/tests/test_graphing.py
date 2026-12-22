@@ -7,7 +7,6 @@ from liszt_util.graphing import (
     build_tree_dot,
     graphviz_available,
     make_graph_cache_key,
-    render_dot_png,
     render_dot_svg,
     strip_svg_prolog,
 )
@@ -61,6 +60,13 @@ class GraphingTest(SimpleTestCase):
         )
         source = dot.source
         self.assertIn('ordering=out', source)
+        # Nodes are unfilled square boxes with black outlines/text,
+        # edges are black as well.
+        self.assertNotIn('fillcolor', source)
+        self.assertNotIn('rounded', source)
+        self.assertNotIn('filled', source)
+        self.assertIn('color="#000000"', source)
+        self.assertIn('fontcolor="#000000"', source)
 
         svg = render_dot_svg(dot)
         self.assertIn('<svg', svg)
@@ -84,15 +90,6 @@ class GraphingTest(SimpleTestCase):
         self.assertIn('Eins', svg)
         self.assertIn('Zwei', svg)
         self.assertIn('tree&#45;root', svg)
-
-    def test_render_dot_png(self):
-        dot = build_tree_dot(
-            FakeNode(1, 'Wurzel'),
-            children_fn=fake_children,
-            label_fn=lambda node: node.label,
-        )
-        png = render_dot_png(dot)
-        self.assertTrue(png.startswith(b'\x89PNG'))
 
     def test_cycle_does_not_recurse_forever(self):
         first = FakeNode(1, 'Eins')
